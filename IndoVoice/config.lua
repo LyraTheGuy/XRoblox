@@ -170,6 +170,11 @@ return {
         CycleMaxSeconds = 7,
         CastWaitMinSeconds = 1,
         CastWaitMaxSeconds = 3,
+
+        -- Rolling pacing readout in the Auto Fish panel: average (plus min and
+        -- max) over the last N completed fish cycles. 0/absent falls back to
+        -- the module default.
+        CycleStatsWindow = 20,
     },
 
     -- Auto Mine pacing. Once the game starts the crystal's minigame, the mining
@@ -183,6 +188,11 @@ return {
         -- server's "Mining is temporarily disabled" rate limit isn't hit.
         BreakEveryOres = 10,
         BreakSeconds = 30,
+
+        -- Rolling pacing readout in the Auto Mine panel: average (plus min and
+        -- max) over the last N completed crystal cycles. 0/absent falls back to
+        -- the module default.
+        CycleStatsWindow = 20,
     },
 
     -- Wheel event notifier (modules/wheel.lua). When the game's wheel remotes

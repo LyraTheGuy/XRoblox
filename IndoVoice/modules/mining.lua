@@ -44,6 +44,7 @@ return function(ctx)
         -- Rate-limit pacing: pause after every N ores mined (0 disables it).
         BreakEveryOres = 10,
         BreakSeconds = 30,
+        CycleStatsWindow = 20,
     }
 
     -- Current value of a MineTiming key: the configured number when present,
@@ -82,6 +83,46 @@ return function(ctx)
     local function amSetStage(stage)
         autoMineStage = stage
         gui.Mining.Status.Text = "Status: " .. stage
+    end
+
+    -- Rolling pacing readout: average / min / max cycle time over the last
+    -- mt("CycleStatsWindow") completed crystals, shown next to the stage text
+    -- so the real pacing is readable without scrolling the log.
+    local cycleTimes = {}
+
+    local function refreshCycleStats()
+        local n = #cycleTimes
+        if n == 0 then
+            gui.Mining.Pacing.Text = "avg - | - | n0"
+            return
+        end
+
+        local total, minSeconds, maxSeconds = 0, cycleTimes[1], cycleTimes[1]
+        for _, seconds in ipairs(cycleTimes) do
+            total = total + seconds
+            if seconds < minSeconds then minSeconds = seconds end
+            if seconds > maxSeconds then maxSeconds = seconds end
+        end
+
+        gui.Mining.Pacing.Text = string.format(
+            "avg %.1fs | %.1f-%.1fs | n%d",
+            total / n, minSeconds, maxSeconds, n
+        )
+    end
+
+    local function resetCycleStats()
+        cycleTimes = {}
+        refreshCycleStats()
+    end
+
+    local function recordCycle(seconds)
+        -- Window is re-read per crystal, so a loaded profile applies immediately.
+        local window = math.max(1, math.floor(mt("CycleStatsWindow")))
+        cycleTimes[#cycleTimes + 1] = seconds
+        while #cycleTimes > window do
+            table.remove(cycleTimes, 1)
+        end
+        refreshCycleStats()
     end
 
     -- NOTE: We previously hooked the "fully occupied" message via
@@ -367,6 +408,7 @@ return function(ctx)
     local function autoMineLoop()
         log("AutoMine: Engine started", THEME.success)
         gui.Mining.Status.TextColor3 = THEME.success
+        resetCycleStats()
         mineSessionStart = tick()
 
         -- After repeated failed mine attempts in a row:
@@ -764,6 +806,7 @@ return function(ctx)
                 attemptSplit,
                 cycleEnd - caughtAt
             ), THEME.dim)
+            recordCycle(cycleEnd - attemptStartedAt)
         end
 
         isMiningBusy = false

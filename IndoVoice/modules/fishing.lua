@@ -41,6 +41,7 @@ return function(ctx)
         CycleMaxSeconds = 7,
         CastWaitMinSeconds = 1,
         CastWaitMaxSeconds = 3,
+        CycleStatsWindow = 20,
     }
 
     -- Current value of a FishTiming key: the configured number when present,
@@ -134,6 +135,46 @@ return function(ctx)
         gui.AutoFish.Status.Text = "Status: " .. stage
     end
 
+    -- Rolling pacing readout: average / min / max cycle time over the last
+    -- ft("CycleStatsWindow") completed fish, shown next to the stage text so
+    -- the real pacing is readable without scrolling the log.
+    local cycleTimes = {}
+
+    local function refreshCycleStats()
+        local n = #cycleTimes
+        if n == 0 then
+            gui.AutoFish.Pacing.Text = "avg - | - | n0"
+            return
+        end
+
+        local total, minSeconds, maxSeconds = 0, cycleTimes[1], cycleTimes[1]
+        for _, seconds in ipairs(cycleTimes) do
+            total = total + seconds
+            if seconds < minSeconds then minSeconds = seconds end
+            if seconds > maxSeconds then maxSeconds = seconds end
+        end
+
+        gui.AutoFish.Pacing.Text = string.format(
+            "avg %.1fs | %.1f-%.1fs | n%d",
+            total / n, minSeconds, maxSeconds, n
+        )
+    end
+
+    local function resetCycleStats()
+        cycleTimes = {}
+        refreshCycleStats()
+    end
+
+    local function recordCycle(seconds)
+        -- Window is re-read per fish, so a loaded profile applies immediately.
+        local window = math.max(1, math.floor(ft("CycleStatsWindow")))
+        cycleTimes[#cycleTimes + 1] = seconds
+        while #cycleTimes > window do
+            table.remove(cycleTimes, 1)
+        end
+        refreshCycleStats()
+    end
+
     local function afTimeout(reason)
         autoFishTimeouts = autoFishTimeouts + 1
         log("AutoFish: Timeout [" .. reason .. "] #" .. autoFishTimeouts, THEME.warn)
@@ -155,6 +196,7 @@ return function(ctx)
     local function autoFishLoop()
         log("AutoFish: Engine started", THEME.success)
         gui.AutoFish.Status.TextColor3 = THEME.success
+        resetCycleStats()
         fishSessionStart = tick()
 
         while ctx.autoFishEnabled and not ctx.destroyed do
@@ -406,6 +448,7 @@ return function(ctx)
                 attemptSplit,
                 cycleEnd - caughtAt
             ), THEME.dim)
+            recordCycle(cycleEnd - attemptStartedAt)
         end
 
         afSetStage("Idle")

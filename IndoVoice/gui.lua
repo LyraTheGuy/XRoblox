@@ -672,7 +672,7 @@ return function(config, components)
 
     -- AutoFish Status
     local AutoFishStatus = Instance.new("TextLabel")
-    AutoFishStatus.Size = UDim2.new(1, -20, 0, 18)
+    AutoFishStatus.Size = UDim2.new(1, -190, 0, 18)
     AutoFishStatus.Position = UDim2.new(0, 10, 0, 380)
     AutoFishStatus.BackgroundTransparency = 1
     AutoFishStatus.TextColor3 = LYRA.dim
@@ -680,7 +680,21 @@ return function(config, components)
     AutoFishStatus.Font = Enum.Font.GothamBold
     AutoFishStatus.TextSize = 11
     AutoFishStatus.TextXAlignment = Enum.TextXAlignment.Left
+    AutoFishStatus.TextTruncate = Enum.TextTruncate.AtEnd
     AutoFishStatus.Parent = FishScroll
+
+    -- Rolling cycle stats (avg / min-max / samples), right-aligned on the stage
+    -- row. Filled by modules/fishing.lua from the last CycleStatsWindow fish.
+    local AutoFishPacing = Instance.new("TextLabel")
+    AutoFishPacing.Size = UDim2.new(0, 170, 0, 18)
+    AutoFishPacing.Position = UDim2.new(1, -180, 0, 380)
+    AutoFishPacing.BackgroundTransparency = 1
+    AutoFishPacing.TextColor3 = LYRA.dim
+    AutoFishPacing.Text = "avg - | - | n0"
+    AutoFishPacing.Font = Enum.Font.Gotham
+    AutoFishPacing.TextSize = 10
+    AutoFishPacing.TextXAlignment = Enum.TextXAlignment.Right
+    AutoFishPacing.Parent = FishScroll
 
     local AutoFishLastCatch = Instance.new("TextLabel")
     AutoFishLastCatch.Size = UDim2.new(1, -20, 0, 16)
@@ -869,7 +883,7 @@ return function(config, components)
 
     -- Status labels
     local AutoMineStatus = Instance.new("TextLabel")
-    AutoMineStatus.Size = UDim2.new(1, -20, 0, 18)
+    AutoMineStatus.Size = UDim2.new(1, -190, 0, 18)
     AutoMineStatus.Position = UDim2.new(0, 10, 0, 380)
     AutoMineStatus.BackgroundTransparency = 1
     AutoMineStatus.TextColor3 = LYRA.dim
@@ -877,7 +891,21 @@ return function(config, components)
     AutoMineStatus.Font = Enum.Font.GothamBold
     AutoMineStatus.TextSize = 11
     AutoMineStatus.TextXAlignment = Enum.TextXAlignment.Left
+    AutoMineStatus.TextTruncate = Enum.TextTruncate.AtEnd
     AutoMineStatus.Parent = MiningScroll
+
+    -- Rolling cycle stats (avg / min-max / samples), right-aligned on the stage
+    -- row. Filled by modules/mining.lua from the last CycleStatsWindow crystals.
+    local AutoMinePacing = Instance.new("TextLabel")
+    AutoMinePacing.Size = UDim2.new(0, 170, 0, 18)
+    AutoMinePacing.Position = UDim2.new(1, -180, 0, 380)
+    AutoMinePacing.BackgroundTransparency = 1
+    AutoMinePacing.TextColor3 = LYRA.dim
+    AutoMinePacing.Text = "avg - | - | n0"
+    AutoMinePacing.Font = Enum.Font.Gotham
+    AutoMinePacing.TextSize = 10
+    AutoMinePacing.TextXAlignment = Enum.TextXAlignment.Right
+    AutoMinePacing.Parent = MiningScroll
 
     local AutoMineLastOre = Instance.new("TextLabel")
     AutoMineLastOre.Size = UDim2.new(1, -20, 0, 16)
@@ -2148,6 +2176,7 @@ return function(config, components)
         AutoFish = {
             ToggleBtn = AutoFishToggleBtn,
             Status = AutoFishStatus,
+            Pacing = AutoFishPacing,
             Casts = AutoFishCasts,
             LastCatch = AutoFishLastCatch,
             PerfStats = AFPerfStats,
@@ -2188,6 +2217,7 @@ return function(config, components)
         Mining = {
             ToggleBtn = AutoMineToggleBtn,
             Status = AutoMineStatus,
+            Pacing = AutoMinePacing,
             LastOre = AutoMineLastOre,
             FollowBtn = MineFollowBtn,
             FollowPlayerList = MineFollowPlayerList,
