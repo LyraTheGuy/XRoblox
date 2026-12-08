@@ -385,7 +385,7 @@ pcall(function()
 end)
 
 -- Load modules
-local modules = {"adminmenu", "fishing", "mining", "gacha", "shopgacha", "tokenshop", "rodshop", "antiafk", "ui", "settingsintegration"}
+local modules = {"adminmenu", "fishing", "mining", "wheel", "gacha", "shopgacha", "tokenshop", "rodshop", "antiafk", "ui", "settingsintegration"}
 for _, name in ipairs(modules) do
     local ok, err = pcall(function()
         local modChunk = loadModule(name)

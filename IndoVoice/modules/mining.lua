@@ -28,9 +28,101 @@ return function(ctx)
     local AM_POST_MINE_DELAY_MIN = 2
     local AM_POST_MINE_DELAY_MAX = 3
 
+    -- One crystal = a random 5-7 s window measured from the moment the game
+    -- starts the crystal's minigame (tunable in config.MineTiming), the same
+    -- way Auto Fish counts from the bite. Values are read live through mt() on
+    -- every use, so a loaded profile only has to write into that table and a
+    -- new timing key needs no other code.
+    if ctx.config then
+        ctx.config.MineTiming = ctx.config.MineTiming or {}
+    end
+    local MT = (ctx.config and ctx.config.MineTiming) or {}
+
+    local MINE_TIMING_DEFAULTS = {
+        CycleMinSeconds = 5,
+        CycleMaxSeconds = 7,
+        -- Rate-limit pacing: pause after every N ores mined (0 disables it).
+        BreakEveryOres = 10,
+        BreakSeconds = 30,
+        CycleStatsWindow = 20,
+    }
+
+    -- Current value of a MineTiming key: the configured number when present,
+    -- otherwise the default above. Read at every use, never cached.
+    local function mt(key)
+        local v = tonumber(MT[key])
+        if v == nil then v = MINE_TIMING_DEFAULTS[key] end
+        return v
+    end
+
+    -- Random float in [min, max], so the pacing never repeats exactly.
+    local function randomBetween(min, max)
+        if max < min then min, max = max, min end
+        return min + math.random() * (max - min)
+    end
+
+    -- Profile support: settingsintegration saves/restores every numeric key in
+    -- config.MineTiming, so timings added later persist without edits here.
+    ctx.getMineTiming = function()
+        local out = {}
+        for k, v in pairs(MT) do
+            local n = tonumber(v)
+            if n ~= nil then out[k] = n end
+        end
+        return out
+    end
+
+    ctx.setMineTiming = function(t)
+        if type(t) ~= "table" then return end
+        for k, v in pairs(t) do
+            local n = tonumber(v)
+            if n ~= nil then MT[k] = n end
+        end
+    end
+
     local function amSetStage(stage)
         autoMineStage = stage
         gui.Mining.Status.Text = "Status: " .. stage
+    end
+
+    -- Rolling pacing readout: average / min / max cycle time over the last
+    -- mt("CycleStatsWindow") completed crystals, shown next to the stage text
+    -- so the real pacing is readable without scrolling the log.
+    local cycleTimes = {}
+
+    local function refreshCycleStats()
+        local n = #cycleTimes
+        if n == 0 then
+            gui.Mining.Pacing.Text = "avg - | - | n0"
+            return
+        end
+
+        local total, minSeconds, maxSeconds = 0, cycleTimes[1], cycleTimes[1]
+        for _, seconds in ipairs(cycleTimes) do
+            total = total + seconds
+            if seconds < minSeconds then minSeconds = seconds end
+            if seconds > maxSeconds then maxSeconds = seconds end
+        end
+
+        gui.Mining.Pacing.Text = string.format(
+            "avg %.1fs | %.1f-%.1fs | n%d",
+            total / n, minSeconds, maxSeconds, n
+        )
+    end
+
+    local function resetCycleStats()
+        cycleTimes = {}
+        refreshCycleStats()
+    end
+
+    local function recordCycle(seconds)
+        -- Window is re-read per crystal, so a loaded profile applies immediately.
+        local window = math.max(1, math.floor(mt("CycleStatsWindow")))
+        cycleTimes[#cycleTimes + 1] = seconds
+        while #cycleTimes > window do
+            table.remove(cycleTimes, 1)
+        end
+        refreshCycleStats()
     end
 
     -- NOTE: We previously hooked the "fully occupied" message via
@@ -316,6 +408,7 @@ return function(ctx)
     local function autoMineLoop()
         log("AutoMine: Engine started", THEME.success)
         gui.Mining.Status.TextColor3 = THEME.success
+        resetCycleStats()
         mineSessionStart = tick()
 
         -- After repeated failed mine attempts in a row:
@@ -325,6 +418,8 @@ return function(ctx)
         --                  at that point it's likely actually unusable
         --                  regardless of whether "fully occupied" fired.
         local consecutiveFailures = 0
+        -- Ores mined since the last rate-limit pacing break.
+        local minesSinceBreak = 0
         local FAILURE_REEQUIP_THRESHOLD = 3
         local FAILURE_RELEASE_STONE_THRESHOLD = 6
 
@@ -429,6 +524,9 @@ return function(ctx)
             -- or failure), the mine must be completed before any teleport.
             isMiningBusy = true
 
+            -- Start of the end-to-end attempt timing (logged after MineResult).
+            local attemptStartedAt = tick()
+
             if not ctx.autoMineEnabled or ctx.destroyed then
                 isMiningBusy = false
                 break
@@ -524,18 +622,23 @@ return function(ctx)
                 continue
             end
 
-            -- SKIP MINIGAME (random 8-15s delay then fire MineResult)
-            -- Widened from 5-10s to reduce mining rate and avoid server-side
-            -- "Mining is temporarily disabled" rate-limit kicks.
+            -- The 5-7 s window starts here, at the minigame start, not at the
+            -- click — same anchor as Auto Fish's bite, so both features pace
+            -- off the game actually beginning the attempt.
+            local minigameAt = tick()
+
+            -- SKIP MINIGAME (play the effect for 5-7 s from the minigame start,
+            -- then fire MineResult).
             amSetStage("Minigame active, waiting to mine...")
 
             -- ★★★ NEWLY ADDED: Play legit mining animation/effect ★★★
             -- Fired ONLY here — after the stone was clicked AND the minigame
             -- has actually started (all occupied/unequipped/no-response checks
             -- above passed). Repeats once per second for the duration of the
-            -- 8-15s "skip minigame" wait, then stops. Wrapped in pcall so a
-            -- failed effect request never breaks Auto Mining. ★★★
-            local skipDelay = 8 + math.random() * 7
+            -- "skip minigame" wait, then stops. Wrapped in pcall so a failed
+            -- effect request never breaks Auto Mining. ★★★
+            local postMineDelay = AM_POST_MINE_DELAY_MIN + math.random() * (AM_POST_MINE_DELAY_MAX - AM_POST_MINE_DELAY_MIN)
+            local skipDelay = math.max(randomBetween(mt("CycleMinSeconds"), mt("CycleMaxSeconds")) - (tick() - minigameAt), 0.5)
             local effectEnd = tick() + skipDelay
             while tick() < effectEnd and ctx.autoMineEnabled and not ctx.destroyed do
                 -- Re-read position each tick in case the stone/pivot updates
@@ -632,6 +735,15 @@ return function(ctx)
 
             updateMineStats()
 
+            -- Split is captured now; the wall-clock line is logged after the
+            -- post-attempt pause, so it matches the real per-crystal time.
+            local attemptSplit = string.format(
+                "click->minigame +%.1fs, minigame->result +%.1fs",
+                minigameAt - attemptStartedAt,
+                tick() - minigameAt
+            )
+            local caughtAt = tick()
+
             -- Refresh ESP (remove depleted stones, highlight new hotspots)
             if ctx.mineESPOn then
                 refreshMineESP()
@@ -641,8 +753,34 @@ return function(ctx)
             -- avoid hammering the server with back-to-back attempts, which
             -- can trigger anti-cheat measures.
             amSetStage("Resetting...")
-            local postMineDelay = AM_POST_MINE_DELAY_MIN + math.random() * (AM_POST_MINE_DELAY_MAX - AM_POST_MINE_DELAY_MIN)
             task.wait(postMineDelay)
+
+            -- Pacing break: every N ores, pause for a few seconds. Keeps the
+            -- short 5-7 s mining cycle from tripping the server's "Mining is
+            -- temporarily disabled" limit. N and the pause are re-read per ore,
+            -- so a loaded profile applies from the next crystal on.
+            local oresPerBreak = mt("BreakEveryOres")
+            local oreBreakSeconds = mt("BreakSeconds")
+            if oresPerBreak > 0 then
+                minesSinceBreak = minesSinceBreak + 1
+                if minesSinceBreak >= oresPerBreak then
+                    minesSinceBreak = 0
+                    -- Clear the busy flag so Auto TP (if enabled) can still
+                    -- reposition during the pause, as with the 60 min break.
+                    isMiningBusy = false
+                    amSetStage("Break (" .. oreBreakSeconds .. "s)...")
+                    log("AutoMine: " .. oresPerBreak .. " ores mined, pausing " .. oreBreakSeconds .. "s", THEME.warn)
+                    local breakEnd = tick() + oreBreakSeconds
+                    while tick() < breakEnd and ctx.autoMineEnabled and not ctx.destroyed do
+                        task.wait(math.min(1, math.max(breakEnd - tick(), 0)))
+                    end
+                    if not ctx.autoMineEnabled or ctx.destroyed then
+                        isMiningBusy = false
+                        break
+                    end
+                    amSetStage("Mining...")
+                end
+            end
 
             -- Break system: every 60 min, pause 5 min. Clicking/mining stops,
             -- but Auto TP (if enabled) keeps repositioning the player near
@@ -657,6 +795,18 @@ return function(ctx)
                 mineSessionStart = tick()
                 log("AutoMine: Break over, resuming", THEME.success)
             end
+
+            -- Wall-clock cycle time: the attempt plus the 2-3 s reset and any
+            -- pacing or 60 min break that fired — the real per-crystal time.
+            local cycleEnd = tick()
+            log(string.format(
+                "AutoMine: cycle %.1fs = attempt %.1fs (%s) + pause %.1fs",
+                cycleEnd - attemptStartedAt,
+                caughtAt - attemptStartedAt,
+                attemptSplit,
+                cycleEnd - caughtAt
+            ), THEME.dim)
+            recordCycle(cycleEnd - attemptStartedAt)
         end
 
         isMiningBusy = false

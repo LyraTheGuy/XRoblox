@@ -161,6 +161,47 @@ return {
         PostEndDelay = 0.3,
         BreakInterval = 3600, -- 60 min
         BreakDuration = 300,  -- 5 min
+
+        -- Pacing: after the bite, the fish is let go of in a random 5-7 s
+        -- (measured from the bite, so a slow minigame GUI doesn't shorten it).
+        -- The cast wait (release -> bite) is a separate 1-3 s, so one full fish
+        -- takes roughly 6-10 s.
+        CycleMinSeconds = 5,
+        CycleMaxSeconds = 7,
+        CastWaitMinSeconds = 1,
+        CastWaitMaxSeconds = 3,
+
+        -- Rolling pacing readout in the Auto Fish panel: average (plus min and
+        -- max) over the last N completed fish cycles. 0/absent falls back to
+        -- the module default.
+        CycleStatsWindow = 20,
+    },
+
+    -- Auto Mine pacing. Once the game starts the crystal's minigame, the mining
+    -- effect plays and MineResult fires inside a random 5-7 s window measured
+    -- from that minigame start (same anchor as Auto Fish's bite). The 2-3 s
+    -- reset pause comes after the window.
+    MineTiming = {
+        CycleMinSeconds = 5,
+        CycleMaxSeconds = 7,
+        -- Pacing break: after this many mined ores, pause BreakSeconds so the
+        -- server's "Mining is temporarily disabled" rate limit isn't hit.
+        BreakEveryOres = 10,
+        BreakSeconds = 30,
+
+        -- Rolling pacing readout in the Auto Mine panel: average (plus min and
+        -- max) over the last N completed crystal cycles. 0/absent falls back to
+        -- the module default.
+        CycleStatsWindow = 20,
+    },
+
+    -- Wheel event notifier (modules/wheel.lua). When the game's wheel remotes
+    -- (WinterWheelEvent / SpinWheelEvent) fire, a small toast pops up in the
+    -- bottom-right corner with what the wheel picked.
+    WheelToast = {
+        Enabled = true,
+        DurationSeconds = 6, -- how long a toast stays before fading out
+        Width = 250,         -- toast width in pixels
     },
 
     -- ========================================================================
@@ -173,6 +214,20 @@ return {
         MaxNameLength = 24,
         MaxProfiles = 50,
         DefaultName = "Default",
+    },
+
+    -- ========================================================================
+    -- UI SCALE
+    -- ========================================================================
+    -- Uniform zoom for every hub screen: the main window (gui.lua), the loading
+    -- screen (gui.lua), the unload animation (core.lua) and the password gate
+    -- (gate.lua). Each puts a single UIScale with this factor on its ScreenGui,
+    -- which multiplies every descendant (window, tabs, admin menu, drop shadow),
+    -- so the fixed-pixel layouts render 1.2x larger without rescaling each
+    -- offset. Raise it if the hub still feels cramped at 1080p; 1.0 is the
+    -- original size.
+    UI = {
+        Scale = 1.2,
     },
 
     -- ========================================================================

@@ -645,6 +645,11 @@ return function(gui, config)
             pcall(function() CloseGui.Parent = game:GetService("CoreGui") end)
             if not CloseGui.Parent then CloseGui.Parent = lp:WaitForChild("PlayerGui") end
 
+            -- Same uniform zoom as the hub window (config.UI.Scale)
+            local CloseScale = Instance.new("UIScale")
+            CloseScale.Scale = (config.UI and tonumber(config.UI.Scale)) or 1.2
+            CloseScale.Parent = CloseGui
+
             local CloseFrame = Instance.new("Frame")
             CloseFrame.Size = UDim2.new(0, 620, 0, 420)
             CloseFrame.AnchorPoint = Vector2.new(0.5, 0.5)

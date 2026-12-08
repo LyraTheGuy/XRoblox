@@ -23,7 +23,10 @@ return function(theme, shared)
 
     local stacks = {} -- ScreenGui -> stack frame
 
-    local function stackFor(gui)
+    -- Stack position is overridable per call (StackSize / StackPosition /
+    -- StackAnchor) so a caller can park its own ScreenGui in a corner. The
+    -- first show() for a gui wins, since the stack is then cached.
+    local function stackFor(gui, opts)
         local stack = stacks[gui]
         if stack and stack.Parent then
             return stack
@@ -32,9 +35,9 @@ return function(theme, shared)
         if not stack then
             stack = Instance.new("Frame")
             stack.Name = "LyraToastStack"
-            stack.Size = UDim2.new(1, -40, 0, 0)
-            stack.Position = UDim2.new(0.5, 0, 1, -24)
-            stack.AnchorPoint = Vector2.new(0.5, 1)
+            stack.Size = opts.StackSize or UDim2.new(1, -40, 0, 0)
+            stack.Position = opts.StackPosition or UDim2.new(0.5, 0, 1, -24)
+            stack.AnchorPoint = opts.StackAnchor or Vector2.new(0.5, 1)
             stack.BackgroundTransparency = 1
             stack.BorderSizePixel = 0
             stack.AutomaticSize = Enum.AutomaticSize.Y
@@ -72,7 +75,7 @@ return function(theme, shared)
         local variant = VARIANTS[opts.Variant or "warn"] or VARIANTS.warn
         local duration = opts.Duration or 10
         local gui = ensureGui(opts)
-        local stack = stackFor(gui)
+        local stack = stackFor(gui, opts)
 
         local toast = Instance.new("TextButton")
         toast.Size = opts.Size or UDim2.new(0, 400, 0, 46)
