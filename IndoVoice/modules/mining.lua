@@ -482,6 +482,9 @@ return function(ctx)
             -- or failure), the mine must be completed before any teleport.
             isMiningBusy = true
 
+            -- Start of the end-to-end attempt timing (logged after MineResult).
+            local attemptStartedAt = tick()
+
             if not ctx.autoMineEnabled or ctx.destroyed then
                 isMiningBusy = false
                 break
@@ -689,6 +692,16 @@ return function(ctx)
             end
 
             updateMineStats()
+
+            -- End-to-end attempt time, so the 5-7 s window can be tuned from
+            -- real numbers instead of guessed.
+            local attemptEnd = tick()
+            log(string.format(
+                "AutoMine: attempt %.1fs (click->minigame +%.1fs, minigame->result +%.1fs)",
+                attemptEnd - attemptStartedAt,
+                minigameAt - attemptStartedAt,
+                attemptEnd - minigameAt
+            ), THEME.dim)
 
             -- Refresh ESP (remove depleted stones, highlight new hotspots)
             if ctx.mineESPOn then

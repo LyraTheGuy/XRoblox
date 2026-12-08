@@ -158,6 +158,9 @@ return function(ctx)
         fishSessionStart = tick()
 
         while ctx.autoFishEnabled and not ctx.destroyed do
+            -- Start of the end-to-end attempt timing (logged after each catch).
+            local attemptStartedAt = tick()
+
             local char = lp.Character
             local hum = char and char:FindFirstChildOfClass("Humanoid")
 
@@ -348,6 +351,16 @@ return function(ctx)
 
                 webhookFishCaught(fishName, fishRarity, fishWeight, fishPrice)
                 updatePerfMonitor()
+
+                -- End-to-end attempt time, so the 5-7 s window can be tuned from
+                -- real numbers instead of guessed.
+                local attemptEnd = tick()
+                log(string.format(
+                    "AutoFish: attempt %.1fs (cast->bite +%.1fs, bite->catch +%.1fs)",
+                    attemptEnd - attemptStartedAt,
+                    biteAt - attemptStartedAt,
+                    attemptEnd - biteAt
+                ), THEME.dim)
             else
                 log("AutoFish: CatchEvent remote not found", THEME.danger)
                 afTimeout("Catch")
