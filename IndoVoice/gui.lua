@@ -139,7 +139,17 @@ return function(config, components)
     pcall(function() ScreenGui.Parent = game:GetService("CoreGui") end)
     if not ScreenGui.Parent then ScreenGui.Parent = lp:WaitForChild("PlayerGui") end
 
-    -- Main frame: wider (620x420)
+    -- Uniform zoom for the whole hub. A UIScale on the ScreenGui multiplies the
+    -- size and offsets of every descendant (window, tabs, admin menu, drop
+    -- shadow), so the 620x420 layout below renders config.UI.Scale times larger
+    -- without rescaling each offset by hand.
+    local HUB_SCALE = (config.UI and tonumber(config.UI.Scale)) or 1.2
+    local HubScale = Instance.new("UIScale")
+    HubScale.Name = "LyraHubScale"
+    HubScale.Scale = HUB_SCALE
+    HubScale.Parent = ScreenGui
+
+    -- Main frame: wider (620x420 design size; HUB_SCALE renders it larger)
     local Main = Instance.new("Frame")
     Main.Size = UDim2.new(0, 620, 0, 420)
     Main.Position = UDim2.new(0.5, -310, 0.5, -210)
@@ -226,7 +236,9 @@ return function(config, components)
 
     local function updateDrag(input)
         if dragging then
-            local delta = input.Position - dragStart
+            -- Offsets are in unscaled layout units, so divide the cursor delta
+            -- by HUB_SCALE to keep the window under the pointer.
+            local delta = (input.Position - dragStart) / HUB_SCALE
             Main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
             if MainShadow then
                 MainShadow.Position = UDim2.new(Main.Position.X.Scale, Main.Position.X.Offset - 5, Main.Position.Y.Scale, Main.Position.Y.Offset - 5)
@@ -2130,6 +2142,7 @@ return function(config, components)
         Theme = LYRA,
         Toast = components.toast, -- kit toast component (gui.Toast.show({ Text=..., Variant=... }))
         MainGui = ScreenGui,
+        Scale = HUB_SCALE, -- UIScale factor applied to MainGui (config.UI.Scale)
         Main = Main,
         MainShadow = MainShadow,
         Header = Header,

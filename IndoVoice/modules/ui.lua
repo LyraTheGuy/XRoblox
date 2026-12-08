@@ -285,7 +285,10 @@ for _, part in ipairs(getZoneParts()) do
 
     bind(UserInputService.InputChanged, function(input)
         if ctx.draggingUI and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-            local delta = input.Position - ctx.dragStart
+            -- Main's offsets are unscaled layout units (see gui.Scale), so the
+            -- cursor delta has to be divided by the hub scale to track it.
+            local scale = gui.Scale or 1
+            local delta = (input.Position - ctx.dragStart) / scale
             gui.Main.Position = UDim2.new(ctx.startPos.X.Scale, ctx.startPos.X.Offset + delta.X, ctx.startPos.Y.Scale,
                 ctx.startPos.Y.Offset + delta.Y)
             gui.MainShadow.Position = UDim2.new(gui.Main.Position.X.Scale, gui.Main.Position.X.Offset - 5,

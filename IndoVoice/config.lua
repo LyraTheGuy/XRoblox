@@ -217,6 +217,18 @@ return {
     },
 
     -- ========================================================================
+    -- UI SCALE
+    -- ========================================================================
+    -- Uniform zoom for the hub window. gui.lua puts a single UIScale with this
+    -- factor on the hub's ScreenGui, which multiplies every descendant (window,
+    -- tabs, admin menu, drop shadow), so the 620x420 layout renders 1.2x larger
+    -- without rescaling each offset. Raise it if the hub still feels cramped at
+    -- 1080p; 1.0 is the original size.
+    UI = {
+        Scale = 1.2,
+    },
+
+    -- ========================================================================
     -- THEME
     -- ========================================================================
     Theme = toTheme(WINTER_FROST),
