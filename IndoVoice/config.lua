@@ -162,10 +162,10 @@ return {
         BreakInterval = 3600, -- 60 min
         BreakDuration = 300,  -- 5 min
 
-        -- Pacing: one fish takes a random 5-7 s, and the cast wait
-        -- (release -> bite) is a 1-3 s slice of it. The minigame skip gets
-        -- whatever is left of the cycle, so a short cast wait leaves more
-        -- time to skip and the fish always lands inside the window.
+        -- Pacing: after the bite, the fish is let go of in a random 5-7 s
+        -- (measured from the bite, so a slow minigame GUI doesn't shorten it).
+        -- The cast wait (release -> bite) is a separate 1-3 s, so one full fish
+        -- takes roughly 6-10 s.
         CycleMinSeconds = 5,
         CycleMaxSeconds = 7,
         CastWaitMinSeconds = 1,

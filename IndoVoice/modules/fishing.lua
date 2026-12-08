@@ -158,11 +158,6 @@ return function(ctx)
         fishSessionStart = tick()
 
         while ctx.autoFishEnabled and not ctx.destroyed do
-            -- Each fish gets its own cycle length (5-7 s) and the cast wait is
-            -- a 1-3 s slice of it.
-            local cycleSeconds = randomBetween(ft("CycleMinSeconds"), ft("CycleMaxSeconds"))
-            local cycleStartedAt = tick()
-
             local char = lp.Character
             local hum = char and char:FindFirstChildOfClass("Humanoid")
 
@@ -263,10 +258,10 @@ return function(ctx)
                 log("AutoFish: StartMinigame remote not found", THEME.warn)
             end
 
-            -- CAST WAIT (release -> bite): a random 1-3 s slice of this
-            -- cycle. The StartMinigame listener above is already connected,
-            -- so a bite that arrives during the wait is still caught.
-            local castWait = math.min(randomBetween(ft("CastWaitMinSeconds"), ft("CastWaitMaxSeconds")), cycleSeconds)
+            -- CAST WAIT (release -> bite): a random 1-3 s. The StartMinigame
+            -- listener above is already connected, so a bite that arrives
+            -- during the wait is still caught.
+            local castWait = randomBetween(ft("CastWaitMinSeconds"), ft("CastWaitMaxSeconds"))
             local castWaitStart = tick()
             while (tick() - castWaitStart) < castWait and ctx.autoFishEnabled and not ctx.destroyed do
                 task.wait(0.1)
@@ -287,6 +282,10 @@ return function(ctx)
                 afTimeout("Waiting Bite")
                 continue
             end
+
+            -- The 5-7 s landing window starts at the bite, not at the cast, so
+            -- the fish doesn't get caught too early.
+            local biteAt = tick()
 
             -- WAIT FOR MINIGAME GUI
             afSetStage("Fish on! Detecting minigame...")
@@ -314,9 +313,10 @@ return function(ctx)
                 continue
             end
 
-            -- SKIP MINIGAME (rest of the 5-7 s cycle, then catch)
+            -- SKIP MINIGAME (5-7 s after the bite, then catch). Measuring from
+            -- biteAt means a slow minigame GUI doesn't shorten the wait.
             afSetStage("Minigame active, waiting to catch...")
-            local skipDelay = math.max(cycleSeconds - (tick() - cycleStartedAt), 0.25)
+            local skipDelay = math.max(randomBetween(ft("CycleMinSeconds"), ft("CycleMaxSeconds")) - (tick() - biteAt), 0.5)
             task.wait(skipDelay)
 
             if not ctx.autoFishEnabled or ctx.destroyed then break end
