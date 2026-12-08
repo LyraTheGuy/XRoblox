@@ -172,9 +172,10 @@ return {
         CastWaitMaxSeconds = 3,
     },
 
-    -- Auto Mine pacing. One crystal is clicked, has its mining effect played
-    -- and fires MineResult inside a random 5-7 s window measured from the
-    -- click; the post-mine pause takes whatever time is left in it.
+    -- Auto Mine pacing. Once the game starts the crystal's minigame, the mining
+    -- effect plays and MineResult fires inside a random 5-7 s window measured
+    -- from that minigame start (same anchor as Auto Fish's bite). The 2-3 s
+    -- reset pause comes after the window.
     MineTiming = {
         CycleMinSeconds = 5,
         CycleMaxSeconds = 7,

@@ -28,11 +28,11 @@ return function(ctx)
     local AM_POST_MINE_DELAY_MIN = 2
     local AM_POST_MINE_DELAY_MAX = 3
 
-    -- One crystal = a random 5-7 s cycle measured from the click (tunable in
-    -- config.MineTiming). The mining effect plays for most of it and the
-    -- post-mine pause takes whatever time is left. Values are read live through
-    -- mt() on every use, so a loaded profile only has to write into that table
-    -- and a new timing key needs no other code.
+    -- One crystal = a random 5-7 s window measured from the moment the game
+    -- starts the crystal's minigame (tunable in config.MineTiming), the same
+    -- way Auto Fish counts from the bite. Values are read live through mt() on
+    -- every use, so a loaded profile only has to write into that table and a
+    -- new timing key needs no other code.
     if ctx.config then
         ctx.config.MineTiming = ctx.config.MineTiming or {}
     end
@@ -417,9 +417,6 @@ return function(ctx)
         end
 
         while ctx.autoMineEnabled and not ctx.destroyed do
-            -- Each crystal gets its own cycle length so the rate never repeats.
-            local cycleSeconds = randomBetween(mt("CycleMinSeconds"), mt("CycleMaxSeconds"))
-
             -- Default to "not busy" at the top of every iteration. It only
             -- becomes true right after a stone is clicked, and clears again
             -- naturally on the next loop pass (success or failure).
@@ -484,10 +481,6 @@ return function(ctx)
             -- From this point until the mine attempt fully resolves (success
             -- or failure), the mine must be completed before any teleport.
             isMiningBusy = true
-
-            -- Cycle clock starts at the click, so the 5-7 s window covers the
-            -- minigame wait, the mining effect and the post-mine pause.
-            local cycleStartedAt = tick()
 
             if not ctx.autoMineEnabled or ctx.destroyed then
                 isMiningBusy = false
@@ -584,9 +577,13 @@ return function(ctx)
                 continue
             end
 
-            -- SKIP MINIGAME (play the effect for the rest of the 5-7 s cycle,
-            -- then fire MineResult). Kept inside the cycle window so one
-            -- crystal never drags on.
+            -- The 5-7 s window starts here, at the minigame start, not at the
+            -- click — same anchor as Auto Fish's bite, so both features pace
+            -- off the game actually beginning the attempt.
+            local minigameAt = tick()
+
+            -- SKIP MINIGAME (play the effect for 5-7 s from the minigame start,
+            -- then fire MineResult).
             amSetStage("Minigame active, waiting to mine...")
 
             -- ★★★ NEWLY ADDED: Play legit mining animation/effect ★★★
@@ -596,7 +593,7 @@ return function(ctx)
             -- "skip minigame" wait, then stops. Wrapped in pcall so a failed
             -- effect request never breaks Auto Mining. ★★★
             local postMineDelay = AM_POST_MINE_DELAY_MIN + math.random() * (AM_POST_MINE_DELAY_MAX - AM_POST_MINE_DELAY_MIN)
-            local skipDelay = math.max(cycleSeconds - (tick() - cycleStartedAt) - postMineDelay, 0.5)
+            local skipDelay = math.max(randomBetween(mt("CycleMinSeconds"), mt("CycleMaxSeconds")) - (tick() - minigameAt), 0.5)
             local effectEnd = tick() + skipDelay
             while tick() < effectEnd and ctx.autoMineEnabled and not ctx.destroyed do
                 -- Re-read position each tick in case the stone/pivot updates
