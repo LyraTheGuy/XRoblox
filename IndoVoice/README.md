@@ -22,6 +22,7 @@ Comprehensive automation toolkit for IndoVoice on Roblox.
 - Player Admin Menu — Target a player, then drive ESP / Beam / View / TP (see below)
 - Follow Player — Follow a player to fish/mine together (stable camera freeze, wall bypass, faces target direction)
 - Anti-Idle — Defeat idle detection
+- Wheel Event Toast — small bottom-right popup showing what Winter Wheel / Spin Wheel picked
 - Webhook Integration — Discord notifications (customizable)
 
 **Settings**
@@ -104,6 +105,7 @@ The `E` key (config `Keys.ESP`) toggles the global ESP overlay.
 │   ├── adminmenu.lua   # Player Admin Menu (ESP / Beam / View / TP)
 │   ├── fishing.lua     # Auto Fish
 │   ├── mining.lua      # Auto Mine
+│   ├── wheel.lua       # Wheel event toast (Winter / Spin Wheel)
 │   ├── gacha.lua       # Gacha automation
 │   ├── rodshop.lua     # Rod purchasing
 │   ├── tokenshop.lua   # LuckTicket purchasing
@@ -140,6 +142,7 @@ IndoVoice/
 │   ├── adminmenu.lua   # Player Admin Menu (ESP / Beam / View / TP)
 │   ├── fishing.lua     # Auto Fish system
 │   ├── mining.lua      # Auto Mine + Auto Sell Ore
+│   ├── wheel.lua       # Wheel event toast (Winter / Spin Wheel)
 │   ├── gacha.lua       # Auto Gacha (Blind Box)
 │   ├── shopgacha.lua   # Shop Gacha (Pet / Aura / Trail)
 │   ├── tokenshop.lua   # Token Shop (LuckTicket I - VI)

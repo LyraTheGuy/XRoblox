@@ -19,18 +19,62 @@ return function(ctx)
     local fishSessionStart = 0
 
     -- Timing config — centralized in config.FishTiming so the values are part
-    -- of the persisted settings and restorable from a saved profile. Defaults
-    -- match the previous hardcoded constants, so behaviour is unchanged.
+    -- of the persisted settings and restorable from a saved profile. The loops
+    -- read them live through ft() on every use, so a loaded profile only has to
+    -- write into that table and a new timing key needs no other code.
+    if ctx.config then
+        ctx.config.FishTiming = ctx.config.FishTiming or {}
+    end
     local FT = (ctx.config and ctx.config.FishTiming) or {}
-    local FISH_BREAK_INTERVAL = FT.BreakInterval or 3600 -- 60 min
-    local FISH_BREAK_DURATION = FT.BreakDuration or 300 -- 5 min pause
-    local AF_PRE_CAST_DELAY = FT.PreCastDelay or 0.3
-    local AF_CAST_HOLD_MIN = FT.CastHoldMin or 0.4
-    local AF_CAST_HOLD_MAX = FT.CastHoldMax or 0.6
-    local AF_VERIFY_CAST_TIMEOUT = FT.VerifyCastTimeout or 2.5
-    local AF_BAIT_LANDED_TIMEOUT = FT.BaitLandedTimeout or 30
-    local AF_MINIGAME_TIMEOUT = FT.MinigameTimeout or 30
-    local AF_POST_END_DELAY = FT.PostEndDelay or 0.3
+
+    local FISH_TIMING_DEFAULTS = {
+        PreCastDelay = 0.3,
+        CastHoldMin = 0.4,
+        CastHoldMax = 0.6,
+        VerifyCastTimeout = 2.5,
+        BaitLandedTimeout = 30,
+        MinigameTimeout = 30,
+        PostEndDelay = 0.3,
+        BreakInterval = 3600, -- 60 min
+        BreakDuration = 300,  -- 5 min pause
+        CycleMinSeconds = 5,
+        CycleMaxSeconds = 7,
+        CastWaitMinSeconds = 1,
+        CastWaitMaxSeconds = 3,
+    }
+
+    -- Current value of a FishTiming key: the configured number when present,
+    -- otherwise the default above. Read at every use, never cached.
+    local function ft(key)
+        local v = tonumber(FT[key])
+        if v == nil then v = FISH_TIMING_DEFAULTS[key] end
+        return v
+    end
+
+    -- Random float in [min, max], so the pacing never repeats exactly.
+    local function randomBetween(min, max)
+        if max < min then min, max = max, min end
+        return min + math.random() * (max - min)
+    end
+
+    -- Profile support: settingsintegration saves/restores every numeric key in
+    -- config.FishTiming, so timings added later persist without edits here.
+    ctx.getFishTiming = function()
+        local out = {}
+        for k, v in pairs(FT) do
+            local n = tonumber(v)
+            if n ~= nil then out[k] = n end
+        end
+        return out
+    end
+
+    ctx.setFishTiming = function(t)
+        if type(t) ~= "table" then return end
+        for k, v in pairs(t) do
+            local n = tonumber(v)
+            if n ~= nil then FT[k] = n end
+        end
+    end
 
     -- Animation IDs (IndoVoice fishing game)
     local FISHING_ANIM_ID = "rbxassetid://107858786510758"
@@ -114,6 +158,11 @@ return function(ctx)
         fishSessionStart = tick()
 
         while ctx.autoFishEnabled and not ctx.destroyed do
+            -- Each fish gets its own cycle length (5-7 s) and the cast wait is
+            -- a 1-3 s slice of it.
+            local cycleSeconds = randomBetween(ft("CycleMinSeconds"), ft("CycleMaxSeconds"))
+            local cycleStartedAt = tick()
+
             local char = lp.Character
             local hum = char and char:FindFirstChildOfClass("Humanoid")
 
@@ -142,7 +191,7 @@ return function(ctx)
 
             -- PRE-CAST DELAY
             afSetStage("Pre-cast...")
-            task.wait(AF_PRE_CAST_DELAY)
+            task.wait(ft("PreCastDelay"))
             if not ctx.autoFishEnabled or ctx.destroyed then break end
             if hum.MoveDirection.Magnitude > 0.1 then continue end
 
@@ -154,7 +203,7 @@ return function(ctx)
                 VIM:SendMouseButtonEvent(0, 0, 0, true, game, 0)
             end)
 
-            local holdDuration = AF_CAST_HOLD_MIN + math.random() * (AF_CAST_HOLD_MAX - AF_CAST_HOLD_MIN)
+            local holdDuration = ft("CastHoldMin") + math.random() * (ft("CastHoldMax") - ft("CastHoldMin"))
             local holdElapsed = 0
             while holdElapsed < holdDuration and ctx.autoFishEnabled do
                 task.wait(0.05)
@@ -179,7 +228,7 @@ return function(ctx)
             end)
 
             local verifyStart = tick()
-            while not castVerified and (tick() - verifyStart) < AF_VERIFY_CAST_TIMEOUT and ctx.autoFishEnabled do
+            while not castVerified and (tick() - verifyStart) < ft("VerifyCastTimeout") and ctx.autoFishEnabled do
                 task.wait(0.05)
             end
 
@@ -214,8 +263,19 @@ return function(ctx)
                 log("AutoFish: StartMinigame remote not found", THEME.warn)
             end
 
+            -- CAST WAIT (release -> bite): a random 1-3 s slice of this
+            -- cycle. The StartMinigame listener above is already connected,
+            -- so a bite that arrives during the wait is still caught.
+            local castWait = math.min(randomBetween(ft("CastWaitMinSeconds"), ft("CastWaitMaxSeconds")), cycleSeconds)
+            local castWaitStart = tick()
+            while (tick() - castWaitStart) < castWait and ctx.autoFishEnabled and not ctx.destroyed do
+                task.wait(0.1)
+            end
+
+            if not ctx.autoFishEnabled or ctx.destroyed then break end
+
             local biteStart = tick()
-            while not minigameStarted and (tick() - biteStart) < AF_BAIT_LANDED_TIMEOUT and ctx.autoFishEnabled do
+            while not minigameStarted and (tick() - biteStart) < ft("BaitLandedTimeout") and ctx.autoFishEnabled do
                 task.wait(0.1)
             end
 
@@ -254,9 +314,9 @@ return function(ctx)
                 continue
             end
 
-            -- SKIP MINIGAME (random 5-10s delay then catch)
+            -- SKIP MINIGAME (rest of the 5-7 s cycle, then catch)
             afSetStage("Minigame active, waiting to catch...")
-            local skipDelay = 5 + math.random() * 5
+            local skipDelay = math.max(cycleSeconds - (tick() - cycleStartedAt), 0.25)
             task.wait(skipDelay)
 
             if not ctx.autoFishEnabled or ctx.destroyed then break end
@@ -310,14 +370,14 @@ return function(ctx)
 
             -- POST-END DELAY
             afSetStage("Resetting...")
-            task.wait(AF_POST_END_DELAY)
+            task.wait(ft("PostEndDelay"))
 
             -- Break system: every 60 min, pause 5 min (mirrors the mining
             -- engine) to avoid being flagged for continuous long sessions.
-            if (tick() - fishSessionStart) >= FISH_BREAK_INTERVAL then
+            if (tick() - fishSessionStart) >= ft("BreakInterval") then
                 afSetStage("Taking break (5 min)...")
                 log("AutoFish: 60 min reached, pausing 5 min", THEME.warn)
-                task.wait(FISH_BREAK_DURATION)
+                task.wait(ft("BreakDuration"))
                 fishSessionStart = tick()
                 log("AutoFish: Break over, resuming", THEME.success)
             end

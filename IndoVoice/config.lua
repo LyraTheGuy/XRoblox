@@ -161,6 +161,36 @@ return {
         PostEndDelay = 0.3,
         BreakInterval = 3600, -- 60 min
         BreakDuration = 300,  -- 5 min
+
+        -- Pacing: one fish takes a random 5-7 s, and the cast wait
+        -- (release -> bite) is a 1-3 s slice of it. The minigame skip gets
+        -- whatever is left of the cycle, so a short cast wait leaves more
+        -- time to skip and the fish always lands inside the window.
+        CycleMinSeconds = 5,
+        CycleMaxSeconds = 7,
+        CastWaitMinSeconds = 1,
+        CastWaitMaxSeconds = 3,
+    },
+
+    -- Auto Mine pacing. One crystal is clicked, has its mining effect played
+    -- and fires MineResult inside a random 5-7 s window measured from the
+    -- click; the post-mine pause takes whatever time is left in it.
+    MineTiming = {
+        CycleMinSeconds = 5,
+        CycleMaxSeconds = 7,
+        -- Pacing break: after this many mined ores, pause BreakSeconds so the
+        -- server's "Mining is temporarily disabled" rate limit isn't hit.
+        BreakEveryOres = 10,
+        BreakSeconds = 30,
+    },
+
+    -- Wheel event notifier (modules/wheel.lua). When the game's wheel remotes
+    -- (WinterWheelEvent / SpinWheelEvent) fire, a small toast pops up in the
+    -- bottom-right corner with what the wheel picked.
+    WheelToast = {
+        Enabled = true,
+        DurationSeconds = 6, -- how long a toast stays before fading out
+        Width = 250,         -- toast width in pixels
     },
 
     -- ========================================================================

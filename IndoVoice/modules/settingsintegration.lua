@@ -103,7 +103,7 @@ return function(ctx)
             savedY = ctx.savedY,
         }
 
-        -- Auto Fish + FishZone (fishing delays are read from config.FishTiming)
+        -- Auto Fish + FishZone (fishing delays come from config.FishTiming)
         data.fishing = {
             zoneESP = ctx.zoneESPOn and true or false,
             autoTP = ctx.autoTPEnabled and true or false,
@@ -127,6 +127,12 @@ return function(ctx)
             follow = ctx.mineFollowEnabled and true or false,
             followTarget = ctx.mineFollowTargetName,
         }
+
+        -- Pacing timings (config.FishTiming / config.MineTiming). Not shown in
+        -- the UI, but saved so a loaded profile keeps the same mining and
+        -- fishing pacing instead of falling back to the config defaults.
+        if ctx.getFishTiming then data.fishTiming = ctx.getFishTiming() end
+        if ctx.getMineTiming then data.mineTiming = ctx.getMineTiming() end
 
         -- Gacha (selected box / roll type / stop rarities are user values)
         data.gacha = {
@@ -312,6 +318,15 @@ return function(ctx)
             if ctx.setAutoMine and m.autoMine ~= nil then
                 run(function() ctx.setAutoMine(m.autoMine) end)
             end
+        end
+
+        -- Pacing timings — the feature modules read these straight out of
+        -- config on every use, so applying them here takes effect immediately.
+        if type(data.fishTiming) == "table" and ctx.setFishTiming then
+            run(function() ctx.setFishTiming(data.fishTiming) end)
+        end
+        if type(data.mineTiming) == "table" and ctx.setMineTiming then
+            run(function() ctx.setMineTiming(data.mineTiming) end)
         end
 
         -- Gacha
