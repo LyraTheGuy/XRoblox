@@ -58,6 +58,12 @@ return function(config, opts)
     pcall(function() GateGui.Parent = game:GetService("CoreGui") end)
     if not GateGui.Parent then GateGui.Parent = lp:WaitForChild("PlayerGui") end
 
+    -- Same uniform zoom as the hub window (config.UI.Scale), so the gate card
+    -- matches the size of the hub it unlocks.
+    local GateScale = Instance.new("UIScale")
+    GateScale.Scale = (config.UI and tonumber(config.UI.Scale)) or 1.2
+    GateScale.Parent = GateGui
+
     -- Background overlay
     local Overlay = Instance.new("Frame")
     Overlay.Size = UDim2.new(1, 0, 1, 0)

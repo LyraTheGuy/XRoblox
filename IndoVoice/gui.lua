@@ -42,6 +42,11 @@ return function(config, components)
     pcall(function() LoadGui.Parent = game:GetService("CoreGui") end)
     if not LoadGui.Parent then LoadGui.Parent = lp:WaitForChild("PlayerGui") end
 
+    -- Same uniform zoom as the hub window (config.UI.Scale)
+    local LoadScale = Instance.new("UIScale")
+    LoadScale.Scale = (config.UI and tonumber(config.UI.Scale)) or 1.2
+    LoadScale.Parent = LoadGui
+
     local LoadBG = Instance.new("Frame")
     LoadBG.Size = UDim2.new(0, 620, 0, 420)
     LoadBG.AnchorPoint = Vector2.new(0.5, 0.5)
