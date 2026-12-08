@@ -693,15 +693,14 @@ return function(ctx)
 
             updateMineStats()
 
-            -- End-to-end attempt time, so the 5-7 s window can be tuned from
-            -- real numbers instead of guessed.
-            local attemptEnd = tick()
-            log(string.format(
-                "AutoMine: attempt %.1fs (click->minigame +%.1fs, minigame->result +%.1fs)",
-                attemptEnd - attemptStartedAt,
+            -- Split is captured now; the wall-clock line is logged after the
+            -- post-attempt pause, so it matches the real per-crystal time.
+            local attemptSplit = string.format(
+                "click->minigame +%.1fs, minigame->result +%.1fs",
                 minigameAt - attemptStartedAt,
-                attemptEnd - minigameAt
-            ), THEME.dim)
+                tick() - minigameAt
+            )
+            local caughtAt = tick()
 
             -- Refresh ESP (remove depleted stones, highlight new hotspots)
             if ctx.mineESPOn then
@@ -754,6 +753,17 @@ return function(ctx)
                 mineSessionStart = tick()
                 log("AutoMine: Break over, resuming", THEME.success)
             end
+
+            -- Wall-clock cycle time: the attempt plus the 2-3 s reset and any
+            -- pacing or 60 min break that fired — the real per-crystal time.
+            local cycleEnd = tick()
+            log(string.format(
+                "AutoMine: cycle %.1fs = attempt %.1fs (%s) + pause %.1fs",
+                cycleEnd - attemptStartedAt,
+                caughtAt - attemptStartedAt,
+                attemptSplit,
+                cycleEnd - caughtAt
+            ), THEME.dim)
         end
 
         isMiningBusy = false

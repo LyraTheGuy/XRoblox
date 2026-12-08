@@ -326,6 +326,7 @@ return function(ctx)
 
             -- CATCH
             afSetStage("Catching!")
+            local attemptSplit, caughtAt
             local rod3 = getRod()
             local catchRemote = rod3 and (rod3:FindFirstChild("CatchEvent") or rod3:FindFirstChild("Catch"))
 
@@ -352,15 +353,14 @@ return function(ctx)
                 webhookFishCaught(fishName, fishRarity, fishWeight, fishPrice)
                 updatePerfMonitor()
 
-                -- End-to-end attempt time, so the 5-7 s window can be tuned from
-                -- real numbers instead of guessed.
-                local attemptEnd = tick()
-                log(string.format(
-                    "AutoFish: attempt %.1fs (cast->bite +%.1fs, bite->catch +%.1fs)",
-                    attemptEnd - attemptStartedAt,
+                -- Split is captured now; the wall-clock line is logged after
+                -- the post-attempt pause, so it matches the real per-fish time.
+                attemptSplit = string.format(
+                    "cast->bite +%.1fs, bite->catch +%.1fs",
                     biteAt - attemptStartedAt,
-                    attemptEnd - biteAt
-                ), THEME.dim)
+                    tick() - biteAt
+                )
+                caughtAt = tick()
             else
                 log("AutoFish: CatchEvent remote not found", THEME.danger)
                 afTimeout("Catch")
@@ -394,6 +394,18 @@ return function(ctx)
                 fishSessionStart = tick()
                 log("AutoFish: Break over, resuming", THEME.success)
             end
+
+            -- Wall-clock cycle time: the attempt plus its post-attempt pause
+            -- (and the 60 min break, if one fired) — the real per-fish time,
+            -- so the 5-7 s window can be tuned from measured numbers.
+            local cycleEnd = tick()
+            log(string.format(
+                "AutoFish: cycle %.1fs = attempt %.1fs (%s) + pause %.1fs",
+                cycleEnd - attemptStartedAt,
+                caughtAt - attemptStartedAt,
+                attemptSplit,
+                cycleEnd - caughtAt
+            ), THEME.dim)
         end
 
         afSetStage("Idle")
