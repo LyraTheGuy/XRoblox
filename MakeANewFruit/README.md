@@ -55,6 +55,8 @@ workspace.Plants.<garden name>.<plant>.Fruits     -- fruit parts
 fruit:GetAttribute("RipeAt")                       -- compared with workspace:GetServerTimeNow()
 ReplicatedStorage.Assets.Seeds                     -- seed names
 ReplicatedStorage.Remotes.BuySeed                  -- InvokeServer(seed name)
+ReplicatedStorage.Remotes.OpenShop                 -- OnClientEvent("Seeds") opens the shop
+ReplicatedStorage.Remotes.SellFruits               -- InvokeServer("All", false, false)
 PlayerGui.Lounge.Circle                            -- lounge click target
 ```
 
@@ -63,10 +65,11 @@ box to find a seed, then click it to turn it on or off. Only the picked seeds
 get bought. `Max Buys Per Pass` caps every pass, even when `Buy Every Seed` is
 on (default 3, slider 1-25).
 
-A buy pass opens the game's own seed shop panel first, because some builds
-refuse a buy while it is closed. Then it calls the remote:
+A buy pass opens the game's own shop first, the same way the game's button
+does, then it calls the buy remote:
 
 ```lua
+firesignal(game:GetService("ReplicatedStorage").Remotes.OpenShop.OnClientEvent, "Seeds")
 game:GetService("ReplicatedStorage").Remotes.BuySeed:InvokeServer("Nebula Plum")
 ```
 

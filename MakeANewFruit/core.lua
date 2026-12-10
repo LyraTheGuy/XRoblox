@@ -942,10 +942,49 @@ return function(gui, config)
         return false
     end
 
+    -- The game opens a shop window through Remotes.OpenShop OnClientEvent,
+    -- with the shop name as the argument, e.g. "Seeds". firesignal runs the
+    -- local listener the same way the game's own button does.
+    local lastOpenShopAt = 0
+
+    function ctx.openShop(shopName)
+        local remote = resolvePath(ReplicatedStorage, paths.OpenShopRemote)
+        if not remote then
+            return false
+        end
+        local name = shopName or "Seeds"
+        local knownScreen = #seedShopScreens() > 0
+        local now = os.clock()
+        -- Without a shop ScreenGui the remote may toggle, so it is fired at
+        -- most once per cooldown.
+        if not knownScreen and now - lastOpenShopAt < (config.Shop.OpenShopCooldown or 3) then
+            return false
+        end
+        lastOpenShopAt = now
+
+        if type(firesignal) == "function" then
+            local ok = pcall(firesignal, remote.OnClientEvent, name)
+            if ok then
+                return true
+            end
+        end
+        local ok = pcall(function()
+            remote.OnClientEvent:Fire(name)
+        end)
+        return ok
+    end
+
     -- Opens the game's own seed shop panel. Returns true when it is visible.
     function ctx.openSeedShop()
         if ctx.isSeedShopOpen() then
             return true
+        end
+        local fired = ctx.openShop("Seeds")
+        if fired then
+            task.wait(0.25)
+            if ctx.isSeedShopOpen() then
+                return true
+            end
         end
         for _, screen in ipairs(seedShopScreens()) do
             pcall(function() screen.Enabled = true end)
@@ -961,7 +1000,7 @@ return function(gui, config)
             task.wait(0.25)
             return ctx.isSeedShopOpen()
         end
-        return false
+        return fired
     end
 
     -- Finds the Buy button of one seed inside the open shop panel.

@@ -61,6 +61,7 @@ return {
         SeedAssets = { "Assets", "Seeds" },        -- ReplicatedStorage.Assets.Seeds
         SeedRemote = { "Remotes", "BuySeed" },     -- InvokeServer(seedName)
         SellRemote = { "Remotes", "SellFruits" },  -- InvokeServer("All", false, false)
+        OpenShopRemote = { "Remotes", "OpenShop" }, -- OnClientEvent("Seeds")
         LoungeGui = { "Lounge", "Circle" },
         RipeAttribute = "RipeAt",     -- number, compared with workspace:GetServerTimeNow()
     },
@@ -100,6 +101,7 @@ return {
         BuyInterval = 5,             -- seconds between buy passes
         BuyDelay = 0.25,             -- seconds between two seed buys in a pass
         OpenShop = true,             -- open the game's seed shop panel before a buy
+        OpenShopCooldown = 3,        -- minimum seconds between two OpenShop fires
         RetryDelay = 0.4,            -- wait before the one retry of a failed buy
 
         -- Safeguards against overspending:
