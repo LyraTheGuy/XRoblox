@@ -19,7 +19,7 @@ or show the window.
 | Tab | Feature |
 |---|---|
 | Farm | Auto Farm, Auto Sell All, Ripe Fruit Only, Tween Speed slider |
-| Shop | Auto Buy Seeds, Buy Seeds Now, seed counter |
+| Shop | Auto Buy Seeds, Buy Now, Buy Every Seed, Max Buys Per Pass, seed picker |
 | Player | Anti AFK, Auto Lounge Click, Walk Speed slider |
 | Settings | Hide key, build, Unload button |
 
@@ -52,8 +52,19 @@ SellDelay = 2,
 workspace.Gardens.<garden>.OwnerBoard.PlayerName  -- your garden
 workspace.Plants.<garden name>.<plant>.Fruits     -- fruit parts
 fruit:GetAttribute("RipeAt")                       -- compared with workspace:GetServerTimeNow()
-PlayerGui.SeedShop.Panel.Body.List                 -- seed rows
+ReplicatedStorage.Assets.Seeds                     -- seed names
+ReplicatedStorage.Remotes.BuySeed                  -- InvokeServer(seed name)
 PlayerGui.Lounge.Circle                            -- lounge click target
+```
+
+Buying is limited on purpose. The Shop tab has a seed picker: click a seed to
+turn it on or off. Only the picked seeds get bought. `Max Buys Per Pass` caps
+every pass, even when `Buy Every Seed` is on (default 3, slider 1-25).
+
+Buying a seed calls the remote directly, so the shop window can stay closed:
+
+```lua
+game:GetService("ReplicatedStorage").Remotes.BuySeed:InvokeServer("Nebula Plum")
 ```
 
 Harvest tries, in order: a `ProximityPrompt`, a `ClickDetector`, then a

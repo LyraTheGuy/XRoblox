@@ -583,27 +583,166 @@ return function(config)
     shopPage.Name = "ShopPage"
 
     sectionLabel(shopPage, "Shop", 14)
-    hintLabel(shopPage, "Reads the Seed Shop list and buys the seeds.", 36)
+    hintLabel(shopPage, "Buys with the BuySeed remote. Shop window not needed.", 34)
 
     local shopControls = {}
     shopControls.AutoBuy = makeToggle(shopPage, {
-        Text = "Auto Buy Seeds", Y = 62, Default = config.Shop.AutoBuySeeds,
+        Text = "Auto Buy Seeds", Y = 52, Default = config.Shop.AutoBuySeeds,
     })
-    shopControls.BuyNow = makeButton(shopPage, {
-        Text = "Buy Seeds Now", Position = UDim2.fromOffset(16, 108),
-        Size = UDim2.fromOffset(150, 32),
+    shopControls.BuyAllSeeds = makeToggle(shopPage, {
+        Text = "Buy Every Seed", Y = 90, Default = config.Shop.BuyAllSeeds,
+    })
+    shopControls.MaxBuys = makeSlider(shopPage, {
+        Text = "Max Buys Per Pass", Y = 128,
+        Min = config.Shop.MinBuysPerPass, Max = config.Shop.MaxBuysPerPassLimit,
+        Default = config.Shop.MaxBuysPerPass, Step = 1,
     })
 
-    gui.SeedCountLabel = label({
-        Parent = shopPage, Text = "Seeds found: 0", Position = UDim2.fromOffset(178, 112),
-        Size = UDim2.fromOffset(200, 24), TextSize = 11, Color = theme.dim,
+    hintLabel(shopPage, "Seed picker: click a seed to turn it on or off.", 178)
+    shopControls.Refresh = makeButton(shopPage, {
+        Text = "Refresh", Position = UDim2.new(1, -86, 0, 176),
+        Size = UDim2.fromOffset(70, 20), TextSize = 10,
     })
-    gui.ShopStatus = statusLabel(shopPage, 160)
-    label({
-        Parent = shopPage, Text = "Seed list path: PlayerGui.SeedShop.Panel.Body.List",
-        Position = UDim2.fromOffset(16, 300), Size = UDim2.new(1, -32, 0, 14),
-        TextSize = 9, Color = theme.faint,
+
+    -- Seed picker: rows are rebuilt from ReplicatedStorage.Assets.Seeds.
+    local seedPicker = (function()
+        local listeners = {}
+        local rows = {}
+
+        local scroll = Instance.new("ScrollingFrame")
+        scroll.Name = "SeedPicker"
+        scroll.Size = UDim2.new(1, -32, 0, 92)
+        scroll.Position = UDim2.fromOffset(16, 194)
+        scroll.BackgroundColor3 = theme.panel2
+        scroll.BackgroundTransparency = 0.4
+        scroll.BorderSizePixel = 0
+        scroll.ScrollBarThickness = 4
+        scroll.ScrollBarImageColor3 = theme.accent
+        scroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+        scroll.ClipsDescendants = true
+        scroll.Parent = shopPage
+        corner(scroll, UDim.new(0, 8))
+        stroke(scroll, theme.divider, 1, 0.65)
+
+        local layout = Instance.new("UIListLayout")
+        layout.Padding = UDim.new(0, 4)
+        layout.SortOrder = Enum.SortOrder.LayoutOrder
+        layout.Parent = scroll
+
+        local padding = Instance.new("UIPadding")
+        padding.PaddingLeft = UDim.new(0, 6)
+        padding.PaddingRight = UDim.new(0, 6)
+        padding.PaddingTop = UDim.new(0, 6)
+        padding.Parent = scroll
+
+        bind(layout:GetPropertyChangedSignal("AbsoluteContentSize"), function()
+            scroll.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 12)
+        end)
+
+        local view = { Scroll = scroll, Rows = rows }
+
+        local function fire(name, selected)
+            for _, fn in ipairs(listeners) do
+                pcall(fn, name, selected)
+            end
+        end
+
+        function view.SetNames(names)
+            for _, entry in pairs(rows) do
+                entry.Row:Destroy()
+            end
+            for key in pairs(rows) do
+                rows[key] = nil
+            end
+
+            if #names == 0 then
+                local empty = label({
+                    Parent = scroll, Text = "No seeds found yet. Press Refresh.",
+                    Size = UDim2.new(1, -12, 0, 22), TextSize = 9, Color = theme.faint,
+                })
+                empty.LayoutOrder = 1
+                rows["__empty"] = { Row = empty }
+                return
+            end
+
+            for index, name in ipairs(names) do
+                local row = Instance.new("TextButton")
+                row.Name = tostring(name)
+                row.Size = UDim2.new(1, 0, 0, 22)
+                row.BackgroundColor3 = theme.panel
+                row.BackgroundTransparency = 0.15
+                row.Text = ""
+                row.AutoButtonColor = false
+                row.BorderSizePixel = 0
+                row.LayoutOrder = index
+                row.Parent = scroll
+                corner(row, UDim.new(0, 6))
+
+                local nameLabel = label({
+                    Parent = row, Text = tostring(name), Position = UDim2.fromOffset(8, 0),
+                    Size = UDim2.new(1, -60, 1, 0), TextSize = 10, Color = theme.dim,
+                })
+                local stateLabel = label({
+                    Parent = row, Text = "off", Position = UDim2.new(1, -52, 0, 0),
+                    Size = UDim2.fromOffset(44, 22), TextSize = 9, Color = theme.faint,
+                    Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Right,
+                })
+
+                bind(row.MouseButton1Click, function()
+                    fire(tostring(name), not rows[tostring(name)].Selected)
+                end)
+
+                rows[tostring(name)] = {
+                    Row = row, Label = nameLabel, State = stateLabel, Selected = false,
+                }
+            end
+        end
+
+        function view.SetChosen(chosenSet)
+            for name, entry in pairs(rows) do
+                if name ~= "__empty" then
+                    local selected = chosenSet and chosenSet[string.lower(name)] or false
+                    entry.Selected = selected and true or false
+                    if selected then
+                        entry.Row.BackgroundColor3 = theme.accent
+                        entry.Label.TextColor3 = theme.bg
+                        entry.State.Text = "on"
+                        entry.State.TextColor3 = theme.bg
+                    else
+                        entry.Row.BackgroundColor3 = theme.panel
+                        entry.Label.TextColor3 = theme.dim
+                        entry.State.Text = "off"
+                        entry.State.TextColor3 = theme.faint
+                    end
+                end
+            end
+        end
+
+        function view.IsSelected(name)
+            local entry = rows[tostring(name)]
+            return entry and entry.Selected or false
+        end
+
+        function view.OnToggle(fn)
+            if type(fn) == "function" then
+                table.insert(listeners, fn)
+            end
+        end
+
+        return view
+    end)()
+    gui.SeedPicker = seedPicker
+
+    shopControls.BuyNow = makeButton(shopPage, {
+        Text = "Buy Now", Position = UDim2.fromOffset(16, 292),
+        Size = UDim2.fromOffset(96, 24), TextSize = 11,
     })
+
+    gui.SeedChosenLabel = label({
+        Parent = shopPage, Text = "Picked: none", Position = UDim2.fromOffset(120, 290),
+        Size = UDim2.new(1, -136, 0, 28), TextSize = 9, Color = theme.dim, Wrapped = true,
+    })
+    gui.ShopStatus = statusLabel(shopPage, 322)
 
     -- ========================================================================
     -- PLAYER PAGE

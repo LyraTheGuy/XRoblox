@@ -58,6 +58,8 @@ return {
         GardenOwnerLabel = "PlayerName",
         FruitsFolder = "Fruits",
         SeedShopGui = { "SeedShop", "Panel", "Body", "List" },
+        SeedAssets = { "Assets", "Seeds" },        -- ReplicatedStorage.Assets.Seeds
+        SeedRemote = { "Remotes", "BuySeed" },     -- InvokeServer(seedName)
         LoungeGui = { "Lounge", "Circle" },
         RipeAttribute = "RipeAt",     -- number, compared with workspace:GetServerTimeNow()
     },
@@ -91,8 +93,14 @@ return {
     Shop = {
         AutoBuySeeds = false,
         BuyInterval = 5,             -- seconds between buy passes
-        BuyAllSeeds = true,          -- false = only names in SeedWhitelist
-        SeedWhitelist = {},
+        BuyDelay = 0.25,             -- seconds between two seed buys in a pass
+
+        -- Safeguards against overspending:
+        BuyAllSeeds = false,         -- false = only the picked seeds get bought
+        SeedWhitelist = {},          -- picked seed names (Shop tab writes this)
+        MaxBuysPerPass = 3,          -- hard cap per pass, even with Buy Every Seed
+        MinBuysPerPass = 1,
+        MaxBuysPerPassLimit = 25,    -- slider maximum
     },
 
     -- ------------------------------------------------------------------------

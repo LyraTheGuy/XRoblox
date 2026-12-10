@@ -9,6 +9,7 @@ return function(gui, config)
     local UserInputService = game:GetService("UserInputService")
     local VirtualUser = game:GetService("VirtualUser")
     local VirtualInputManager = game:GetService("VirtualInputManager")
+    local ReplicatedStorage = game:GetService("ReplicatedStorage")
     local lp = Players.LocalPlayer
     local THEME = config.Theme
     local paths = config.Paths
@@ -26,6 +27,7 @@ return function(gui, config)
             RipeOnly = config.Farm.RipeOnly,
             TweenSpeed = config.Farm.TweenSpeed,
             AutoBuySeeds = config.Shop.AutoBuySeeds,
+            BuyAllSeeds = config.Shop.BuyAllSeeds,
             AntiAfk = config.Misc.AntiAfk,
             AutoLounge = config.Misc.AutoLounge,
             WalkSpeed = config.Misc.WalkSpeed,
@@ -442,10 +444,12 @@ return function(gui, config)
 
     --------------------------------------------------------------------------
     -- SEED SHOP
+    -- Seed names come from ReplicatedStorage.Assets.Seeds. Buying calls the
+    -- BuySeed RemoteFunction, so the shop window does not need to be open.
     --------------------------------------------------------------------------
-    local function getSeedListGui()
-        local node = lp:FindFirstChild("PlayerGui")
-        for _, name in ipairs(paths.SeedShopGui) do
+    local function resolvePath(root, pathList)
+        local node = root
+        for _, name in ipairs(pathList or {}) do
             node = node and node:FindFirstChild(name)
             if not node then
                 return nil
@@ -453,11 +457,47 @@ return function(gui, config)
         end
         return node
     end
+
+    local function getSeedAssets()
+        return resolvePath(ReplicatedStorage, paths.SeedAssets)
+    end
+    ctx.getSeedAssets = getSeedAssets
+
+    local function getBuyRemote()
+        return resolvePath(ReplicatedStorage, paths.SeedRemote)
+    end
+    ctx.getBuyRemote = getBuyRemote
+
+    local function getSeedListGui()
+        return resolvePath(lp:FindFirstChild("PlayerGui"), paths.SeedShopGui)
+    end
     ctx.getSeedListGui = getSeedListGui
 
+    function ctx.getSeedNames()
+        local names = {}
+        local assets = getSeedAssets()
+        if assets then
+            for _, seed in ipairs(assets:GetChildren()) do
+                table.insert(names, seed.Name)
+            end
+        end
+        return names
+    end
+
     function ctx.getSeedRows()
-        local list = getSeedListGui()
         local rows = {}
+        local assets = getSeedAssets()
+        if assets then
+            for _, seed in ipairs(assets:GetChildren()) do
+                table.insert(rows, { Name = seed.Name, Seed = seed })
+            end
+        end
+        if #rows > 0 then
+            return rows
+        end
+
+        -- Fallback: the Seed Shop list inside PlayerGui.
+        local list = getSeedListGui()
         if not list then
             return rows
         end
@@ -470,10 +510,27 @@ return function(gui, config)
     end
 
     function ctx.buySeed(entry)
-        if not entry or not entry.Row then
+        if not entry then
             return false
         end
+
+        local name = entry.Name
+        local remote = getBuyRemote()
+        if name and remote then
+            local ok = pcall(function()
+                remote:InvokeServer(name)
+            end)
+            if ok then
+                log("Seed: bought '" .. tostring(name) .. "' via BuySeed remote", THEME.success)
+                return true
+            end
+        end
+
+        -- Fallback: click the Seed Shop row.
         local row = entry.Row
+        if not row then
+            return false
+        end
         local target = row:FindFirstChildWhichIsA("TextButton", true) or row:FindFirstChildWhichIsA("ImageButton", true)
         if target and target.Visible then
             return ctx.clickGuiButton(target)
