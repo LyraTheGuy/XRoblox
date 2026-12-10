@@ -39,8 +39,9 @@ All tunables live in `config.lua -> Farm`:
 TweenSpeed = 45,        -- studs per second
 MinTweenSpeed = 10,
 MaxTweenSpeed = 150,
-ClickDelay = 0.15,      -- after arriving
-HarvestDelay = 0.15,    -- after each harvest
+HarvestTimeout = 0.25,  -- wait for the pick to show after one input
+ClickDelay = 0.08,      -- after arriving
+HarvestDelay = 0.08,    -- after each harvest
 IdleWait = 1,           -- no ripe fruit
 MaxFruitsPerCycle = 12,
 SellDelay = 2,
@@ -68,10 +69,24 @@ Buying a seed calls the remote directly, so the shop window can stay closed:
 game:GetService("ReplicatedStorage").Remotes.BuySeed:InvokeServer("Nebula Plum")
 ```
 
-Harvest tries, in order: a `ProximityPrompt`, a `ClickDetector`, a real mouse
-click on the fruit (with the camera aimed at it), then an `E` key press. A pick
-counts only when the fruit is gone. Sell tries a GUI button whose name or text contains
-"sell", then a sell `ProximityPrompt` in the workspace.
+Harvest sends one input at a time, and the next input only goes out when the
+first one shows no change after `HarvestTimeout` (0.25 s by default). The order
+is: a real mouse click on the fruit (camera aimed at it), an `E` key press, the
+prompt input hold, `fireproximityprompt`, then `fireclickdetector`. The method
+that picks a fruit is remembered and tried first on the next fruit, so a normal
+pick costs one input and one frame check.
+
+What the game does after a pick is not the same in every build. A pick counts as
+done on the first of these signals:
+
+- the fruit is deleted
+- the fruit leaves the plant's `Fruits` folder
+- the game sets `Picked`, `Harvested`, `Collected` or `IsPicked` on it
+- the fruit was ripe and is no longer ripe (its `RipeAt` moved into the future)
+- any attribute on the fruit changes or appears
+
+Sell tries a GUI button whose name or text contains "sell", then a sell
+`ProximityPrompt` in the workspace.
 
 ## Files
 

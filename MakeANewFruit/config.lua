@@ -80,9 +80,9 @@ return {
         MaxTweenSpeed = 150,
 
         HarvestKey = Enum.KeyCode.E, -- key the game uses to pick a fruit
-        HarvestTimeout = 0.5,        -- wait for the fruit to vanish after one input
-        ClickDelay = 0.15,           -- wait after arriving before harvesting
-        HarvestDelay = 0.15,         -- wait after each harvest
+        HarvestTimeout = 0.25,       -- wait for the pick to show after one input
+        ClickDelay = 0.08,           -- wait after arriving before harvesting
+        HarvestDelay = 0.08,         -- wait after each harvest
         IdleWait = 1,                -- wait when no ripe fruit is found
         MaxFruitsPerCycle = 12,      -- safety cap per loop pass
         SellAfterCycle = true,       -- sell once the ripe list is empty

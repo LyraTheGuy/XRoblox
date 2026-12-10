@@ -373,6 +373,9 @@ return function(gui, config)
         end)
     end
 
+    -- One click on a part. The camera is aimed at the part first, so when the
+    -- part is off screen the click goes to the middle of the view (where the
+    -- aimed camera puts it) instead of failing.
     function ctx.clickPart(part)
         if not part then
             return false
@@ -382,98 +385,191 @@ return function(gui, config)
             return false
         end
         ctx.aimAt(part.Position)
-        task.wait(0.08)
+        RunService.RenderStepped:Wait()
         local point, onScreen = camera:WorldToViewportPoint(part.Position)
-        if not onScreen then
-            return false
+        if onScreen then
+            return sendClick(point.X, point.Y)
         end
-        return sendClick(point.X, point.Y)
+        local viewport = camera.ViewportSize
+        return sendClick(viewport.X / 2, viewport.Y / 2)
     end
 
     --------------------------------------------------------------------------
     -- HARVEST
-    -- In this game a fruit is picked with a click on it, or with the E key when
-    -- a prompt shows. Each method is tried in turn and the next method only runs
-    -- when the fruit is still there, so the farm sends the input the game wants.
+    -- The game picks a fruit with a click on it, or with the E key when a
+    -- prompt shows. What happens after a pick is not the same in every build:
+    -- the fruit can be deleted, the model can stay and the plant grows a new
+    -- one, or the game can set a flag on it. So a pick counts as done when any
+    -- of these changes is seen, and the check stops at the first change.
     --------------------------------------------------------------------------
-    function ctx.fruitGone(instance, timeout)
+    local function fruitFolderOf(instance)
+        local node = instance
+        while node and node ~= workspace do
+            if node.Name == paths.FruitsFolder then
+                return node
+            end
+            node = node.Parent
+        end
+        return nil
+    end
+
+    local function attributeSnapshot(instance)
+        local copy = {}
+        for name, value in pairs(instance:GetAttributes()) do
+            copy[name] = value
+        end
+        return copy
+    end
+
+    -- True when the fruit shows a change that means it was picked.
+    -- `wasRipe` = the fruit was ripe before the input was sent.
+    function ctx.isPicked(instance, origin, before, wasRipe)
         if not instance then
             return true
         end
-        local deadline = os.clock() + (tonumber(timeout) or 0.5)
-        while os.clock() < deadline and not ctx.destroyed do
-            if not instance.Parent then
+        if not instance.Parent then
+            return true
+        end
+        if origin and origin.Parent and not instance:IsDescendantOf(origin) then
+            return true
+        end
+        for _, name in ipairs({ "Picked", "Harvested", "Collected", "IsPicked" }) do
+            if instance:GetAttribute(name) == true then
                 return true
             end
-            task.wait(0.05)
         end
-        return instance.Parent == nil
+        if wasRipe and not ctx.isRipe(instance) then
+            return true
+        end
+        if before then
+            for name, value in pairs(instance:GetAttributes()) do
+                if before[name] == nil then
+                    return true
+                end
+                local old = before[name]
+                if typeof(old) ~= typeof(value) or old ~= value then
+                    return true
+                end
+            end
+        end
+        return false
     end
+
+    -- Waits (one frame at a time, up to `timeout`) for the pick to show.
+    function ctx.waitPicked(instance, origin, before, wasRipe, timeout)
+        local deadline = os.clock() + (tonumber(timeout) or 0.25)
+        while not ctx.destroyed do
+            if ctx.isPicked(instance, origin, before, wasRipe) then
+                return true
+            end
+            if os.clock() >= deadline then
+                break
+            end
+            RunService.Heartbeat:Wait()
+        end
+        return ctx.isPicked(instance, origin, before, wasRipe)
+    end
+
+    -- Keep the method that worked last time, so the next fruit tries it first.
+    ctx.harvestMethod = nil
 
     function ctx.harvest(entry)
         local instance = entry and (entry.Fruit or entry) or nil
         if not instance or not instance.Parent then
             return false
         end
-        local timeout = tonumber(config.Farm.HarvestTimeout) or 0.5
 
-        local function try(fn)
-            local ok = pcall(fn)
+        local timeout = tonumber(config.Farm.HarvestTimeout) or 0.25
+        local origin = fruitFolderOf(instance)
+        local before = attributeSnapshot(instance)
+        local wasRipe = ctx.isRipe(instance)
+
+        local prompt = instance:FindFirstChildWhichIsA("ProximityPrompt", true)
+        if not prompt then
+            local parent = instance.Parent
+            prompt = parent and parent:FindFirstChildWhichIsA("ProximityPrompt", true) or nil
+        end
+        local detector = instance:FindFirstChildWhichIsA("ClickDetector", true)
+        if not detector then
+            local parent = instance.Parent
+            detector = parent and parent:FindFirstChildWhichIsA("ClickDetector", true) or nil
+        end
+
+        local methods = {}
+
+        -- 1. A real mouse click on the fruit, with the camera aimed at it.
+        methods.click = function()
+            local part = instance:IsA("BasePart") and instance
+                or instance:FindFirstChildWhichIsA("BasePart", true)
+            if not part then
+                error("no part")
+            end
+            ctx.clickPart(part)
+        end
+
+        -- 2. A real key press, the same as a player pressing E on the prompt.
+        methods.key = function()
+            local key = (prompt and prompt.KeyboardKeyCode) or config.Farm.HarvestKey
+            if not key then
+                error("no key")
+            end
+            VirtualInputManager:SendKeyEvent(true, key, false, game)
+            task.wait(0.05)
+            VirtualInputManager:SendKeyEvent(false, key, false, game)
+        end
+
+        -- 3. Hold the prompt the way the game expects.
+        methods.prompt = function()
+            if not prompt then
+                error("no prompt")
+            end
+            prompt:InputHoldBegin()
+            task.wait(math.max(tonumber(prompt.HoldDuration) or 0.1, 0.1))
+            prompt:InputHoldEnd()
+        end
+
+        -- 4. Executor helpers and the click detector.
+        methods.fireprompt = function()
+            if not prompt or type(fireproximityprompt) ~= "function" then
+                error("no helper")
+            end
+            fireproximityprompt(prompt)
+        end
+
+        methods.detector = function()
+            if not detector or type(fireclickdetector) ~= "function" then
+                error("no helper")
+            end
+            fireclickdetector(detector)
+        end
+
+        local order = { "click", "key", "prompt", "fireprompt", "detector" }
+
+        local function attempt(name)
+            local ok = pcall(methods[name])
             if not ok then
                 return false
             end
-            return ctx.fruitGone(instance, timeout)
+            if ctx.waitPicked(instance, origin, before, wasRipe, timeout) then
+                ctx.harvestMethod = name
+                return true
+            end
+            return false
         end
 
-        local prompt = instance:FindFirstChildWhichIsA("ProximityPrompt", true)
-        if not prompt and instance.Parent then
-            prompt = instance.Parent:FindFirstChildWhichIsA("ProximityPrompt", true)
+        -- The method that worked on the last fruit goes first.
+        if ctx.harvestMethod and attempt(ctx.harvestMethod) then
+            return true
         end
 
-        -- 1. The prompt itself (executor helper, then the client input hold).
-        if prompt then
-            if type(fireproximityprompt) == "function" then
-                if try(function() fireproximityprompt(prompt) end) then
+        for _, name in ipairs(order) do
+            if not ctx.destroyed and name ~= ctx.harvestMethod then
+                if attempt(name) then
                     return true
                 end
             end
-            if try(function()
-                prompt:InputHoldBegin()
-                task.wait(math.max(tonumber(prompt.HoldDuration) or 0.1, 0.1))
-                prompt:InputHoldEnd()
-            end) then
-                return true
-            end
-        end
-
-        -- 2. The click detector on the fruit.
-        local detector = instance:FindFirstChildWhichIsA("ClickDetector", true)
-        if not detector and instance.Parent then
-            detector = instance.Parent:FindFirstChildWhichIsA("ClickDetector", true)
-        end
-        if detector and type(fireclickdetector) == "function" then
-            if try(function() fireclickdetector(detector) end) then
-                return true
-            end
-        end
-
-        -- 3. A real mouse click on the fruit (camera aimed at it).
-        local part = instance:IsA("BasePart") and instance or instance:FindFirstChildWhichIsA("BasePart", true)
-        if part then
-            if try(function() ctx.clickPart(part) end) then
-                return true
-            end
-        end
-
-        -- 4. A real E key press, the same as a player pressing E on the prompt.
-        local key = (prompt and prompt.KeyboardKeyCode) or config.Farm.HarvestKey
-        if key then
-            if try(function()
-                VirtualInputManager:SendKeyEvent(true, key, false, game)
-                task.wait(0.08)
-                VirtualInputManager:SendKeyEvent(false, key, false, game)
-            end) then
-                return true
+            if ctx.destroyed then
+                break
             end
         end
 
