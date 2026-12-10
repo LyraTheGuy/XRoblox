@@ -598,21 +598,46 @@ return function(config)
         Default = config.Shop.MaxBuysPerPass, Step = 1,
     })
 
-    hintLabel(shopPage, "Seed picker: click a seed to turn it on or off.", 178)
     shopControls.Refresh = makeButton(shopPage, {
-        Text = "Refresh", Position = UDim2.new(1, -86, 0, 176),
-        Size = UDim2.fromOffset(70, 20), TextSize = 10,
+        Text = "Refresh", Position = UDim2.new(1, -86, 0, 174),
+        Size = UDim2.fromOffset(70, 22), TextSize = 10,
     })
 
     -- Seed picker: rows are rebuilt from ReplicatedStorage.Assets.Seeds.
+    -- The search box above the list hides every seed that does not match.
     local seedPicker = (function()
         local listeners = {}
         local rows = {}
+        local seedCount = 0
+
+        local search = Instance.new("TextBox")
+        search.Name = "SeedSearch"
+        search.Size = UDim2.new(1, -110, 0, 22)
+        search.Position = UDim2.fromOffset(16, 174)
+        search.BackgroundColor3 = theme.panel2
+        search.BackgroundTransparency = 0.4
+        search.BorderSizePixel = 0
+        search.Text = ""
+        search.PlaceholderText = "Search seeds"
+        search.PlaceholderColor3 = theme.faint
+        search.TextColor3 = theme.text
+        search.Font = Enum.Font.Gotham
+        search.TextSize = 10
+        search.TextXAlignment = Enum.TextXAlignment.Left
+        search.ClearTextOnFocus = false
+        search.ZIndex = 2
+        search.Parent = shopPage
+        corner(search, UDim.new(0, 6))
+        stroke(search, theme.divider, 1, 0.65)
+        local searchPad = Instance.new("UIPadding")
+        searchPad.PaddingLeft = UDim.new(0, 8)
+        searchPad.PaddingRight = UDim.new(0, 8)
+        searchPad.Parent = search
 
         local scroll = Instance.new("ScrollingFrame")
         scroll.Name = "SeedPicker"
-        scroll.Size = UDim2.new(1, -32, 0, 92)
-        scroll.Position = UDim2.fromOffset(16, 194)
+        scroll.Size = UDim2.new(1, -32, 0, 88)
+        scroll.Position = UDim2.fromOffset(16, 202)
         scroll.BackgroundColor3 = theme.panel2
         scroll.BackgroundTransparency = 0.4
         scroll.BorderSizePixel = 0
@@ -639,7 +664,53 @@ return function(config)
             scroll.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 12)
         end)
 
-        local view = { Scroll = scroll, Rows = rows }
+        local emptyRow = label({
+            Parent = scroll, Text = "No seeds found yet. Press Refresh.",
+            Size = UDim2.new(1, -12, 0, 22), TextSize = 9, Color = theme.faint,
+            Wrapped = true,
+        })
+        emptyRow.LayoutOrder = 0
+        emptyRow.Visible = false
+        rows["__empty"] = { Row = emptyRow, Label = emptyRow }
+
+        local view = { Scroll = scroll, Rows = rows, Search = search }
+
+        local function query()
+            return string.lower(tostring(search.Text or "")):gsub("^%s+", ""):gsub("%s+$", "")
+        end
+
+        -- Shows the rows that contain the search text and hides the rest.
+        local function applyFilter()
+            local text = query()
+            local shown = 0
+            for name, entry in pairs(rows) do
+                if name ~= "__empty" then
+                    local visible = text == "" or string.find(string.lower(name), text, 1, true) ~= nil
+                    entry.Row.Visible = visible
+                    if visible then
+                        shown = shown + 1
+                    end
+                end
+            end
+            local empty = rows["__empty"]
+            if empty then
+                if shown > 0 then
+                    empty.Row.Visible = false
+                else
+                    empty.Row.Visible = true
+                    empty.Label.Text = seedCount == 0
+                        and "No seeds found yet. Press Refresh."
+                        or ("No seed matches '" .. tostring(search.Text) .. "'.")
+                end
+            end
+        end
+
+        function view.SetFilter(text)
+            search.Text = tostring(text or "")
+            applyFilter()
+        end
+
+        bind(search:GetPropertyChangedSignal("Text"), applyFilter)
 
         local function fire(name, selected)
             for _, fn in ipairs(listeners) do
@@ -648,22 +719,13 @@ return function(config)
         end
 
         function view.SetNames(names)
-            for _, entry in pairs(rows) do
-                entry.Row:Destroy()
+            for name, entry in pairs(rows) do
+                if name ~= "__empty" then
+                    entry.Row:Destroy()
+                    rows[name] = nil
+                end
             end
-            for key in pairs(rows) do
-                rows[key] = nil
-            end
-
-            if #names == 0 then
-                local empty = label({
-                    Parent = scroll, Text = "No seeds found yet. Press Refresh.",
-                    Size = UDim2.new(1, -12, 0, 22), TextSize = 9, Color = theme.faint,
-                })
-                empty.LayoutOrder = 1
-                rows["__empty"] = { Row = empty }
-                return
-            end
+            seedCount = #names
 
             for index, name in ipairs(names) do
                 local row = Instance.new("TextButton")
@@ -696,6 +758,8 @@ return function(config)
                     Row = row, Label = nameLabel, State = stateLabel, Selected = false,
                 }
             end
+
+            applyFilter()
         end
 
         function view.SetChosen(chosenSet)

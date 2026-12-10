@@ -19,7 +19,7 @@ or show the window.
 | Tab | Feature |
 |---|---|
 | Farm | Auto Farm, Auto Sell All, Ripe Fruit Only, Tween Speed slider |
-| Shop | Auto Buy Seeds, Buy Now, Buy Every Seed, Max Buys Per Pass, seed picker |
+| Shop | Auto Buy Seeds, Buy Now, Buy Every Seed, Max Buys Per Pass, seed picker with a search box |
 | Player | Anti AFK, Auto Lounge Click, Walk Speed slider |
 | Settings | Hide key, build, Unload button |
 
@@ -57,9 +57,10 @@ ReplicatedStorage.Remotes.BuySeed                  -- InvokeServer(seed name)
 PlayerGui.Lounge.Circle                            -- lounge click target
 ```
 
-Buying is limited on purpose. The Shop tab has a seed picker: click a seed to
-turn it on or off. Only the picked seeds get bought. `Max Buys Per Pass` caps
-every pass, even when `Buy Every Seed` is on (default 3, slider 1-25).
+Buying is limited on purpose. The Shop tab has a seed picker: type in the search
+box to find a seed, then click it to turn it on or off. Only the picked seeds
+get bought. `Max Buys Per Pass` caps every pass, even when `Buy Every Seed` is
+on (default 3, slider 1-25).
 
 Buying a seed calls the remote directly, so the shop window can stay closed:
 
@@ -67,8 +68,9 @@ Buying a seed calls the remote directly, so the shop window can stay closed:
 game:GetService("ReplicatedStorage").Remotes.BuySeed:InvokeServer("Nebula Plum")
 ```
 
-Harvest tries, in order: a `ProximityPrompt`, a `ClickDetector`, then a
-simulated screen click. Sell tries a GUI button whose name or text contains
+Harvest tries, in order: a `ProximityPrompt`, a `ClickDetector`, a real mouse
+click on the fruit (with the camera aimed at it), then an `E` key press. A pick
+counts only when the fruit is gone. Sell tries a GUI button whose name or text contains
 "sell", then a sell `ProximityPrompt` in the workspace.
 
 ## Files
