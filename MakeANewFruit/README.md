@@ -5,8 +5,14 @@ reconstructed *Mix 2 Fruit V1* behaviour.
 
 ## Load
 
-Paste `bootstrap.lua` into your executor. It fetches everything from GitHub.
-Press **K** to hide or show the window.
+Paste this line into your executor:
+
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/LyraTheGuy/XRoblox/staging/MakeANewFruit/bootstrap.lua"))()
+```
+
+It fetches everything from the `staging` branch on GitHub. Press **K** to hide
+or show the window.
 
 ## Features
 
