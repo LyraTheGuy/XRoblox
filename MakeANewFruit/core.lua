@@ -883,85 +883,17 @@ return function(gui, config)
     end
     ctx.seedShopScreens = seedShopScreens
 
-    local function shopRootOf(screen)
-        for _, name in ipairs({ "Panel", "Main", "Root", "Window" }) do
-            local found = screen:FindFirstChild(name)
-            if found and found:IsA("GuiObject") then
-                return found
-            end
-        end
-        for _, child in ipairs(screen:GetChildren()) do
-            if child:IsA("Frame") then
-                return child
-            end
-        end
-        return screen
-    end
-    ctx.shopRootOf = shopRootOf
-
-    function ctx.isSeedShopOpen()
-        for _, screen in ipairs(seedShopScreens()) do
-            if screen.Enabled then
-                local root = shopRootOf(screen)
-                if root == screen or root.Visible then
-                    return true
-                end
-            end
-        end
-        return false
-    end
-
-    -- Clicks a button that opens the shop, when the panel is closed.
-    local function clickShopOpenButton()
-        local playerGui = lp:FindFirstChild("PlayerGui")
-        if not playerGui then
-            return false
-        end
-        local screens = seedShopScreens()
-        for _, item in ipairs(playerGui:GetDescendants()) do
-            local isButton = item:IsA("TextButton") or item:IsA("ImageButton")
-            if isButton and item.Visible and item.Enabled then
-                local insideShop = false
-                for _, screen in ipairs(screens) do
-                    if item:IsDescendantOf(screen) then
-                        insideShop = true
-                        break
-                    end
-                end
-                if not insideShop then
-                    local text = (tostring(item.Name) .. " " .. tostring(item.Text or "")):lower()
-                    if string.find(text, "seed", 1, true)
-                        and (string.find(text, "shop", 1, true)
-                            or string.find(text, "open", 1, true)
-                            or string.find(text, "buy", 1, true)) then
-                        return ctx.clickGuiButton(item)
-                    end
-                end
-            end
-        end
-        return false
-    end
-
     -- The game opens a shop window through Remotes.OpenShop OnClientEvent,
     -- with the shop name as the argument, e.g. "Seeds". firesignal runs the
-    -- local listener the same way the game's own button does.
-    local lastOpenShopAt = 0
-
+    -- local listener the same way the game's own button does. This is the only
+    -- way the hub opens the shop: no GUI flags and no button clicks, so a
+    -- second fire cannot close the panel by mistake.
     function ctx.openShop(shopName)
         local remote = resolvePath(ReplicatedStorage, paths.OpenShopRemote)
         if not remote then
             return false
         end
         local name = shopName or "Seeds"
-        local knownScreen = #seedShopScreens() > 0
-        local now = os.clock()
-        -- Without a shop ScreenGui the remote may toggle, so it is fired at
-        -- most once per cooldown.
-        if not knownScreen and now - lastOpenShopAt < (config.Shop.OpenShopCooldown or 3) then
-            return false
-        end
-        lastOpenShopAt = now
-
         if type(firesignal) == "function" then
             local ok = pcall(firesignal, remote.OnClientEvent, name)
             if ok then
@@ -974,33 +906,8 @@ return function(gui, config)
         return ok
     end
 
-    -- Opens the game's own seed shop panel. Returns true when it is visible.
     function ctx.openSeedShop()
-        if ctx.isSeedShopOpen() then
-            return true
-        end
-        local fired = ctx.openShop("Seeds")
-        if fired then
-            task.wait(0.25)
-            if ctx.isSeedShopOpen() then
-                return true
-            end
-        end
-        for _, screen in ipairs(seedShopScreens()) do
-            pcall(function() screen.Enabled = true end)
-            local root = shopRootOf(screen)
-            if root ~= screen then
-                pcall(function() root.Visible = true end)
-            end
-        end
-        if ctx.isSeedShopOpen() then
-            return true
-        end
-        if clickShopOpenButton() then
-            task.wait(0.25)
-            return ctx.isSeedShopOpen()
-        end
-        return fired
+        return ctx.openShop("Seeds")
     end
 
     -- Finds the Buy button of one seed inside the open shop panel.
@@ -1041,10 +948,6 @@ return function(gui, config)
         local name = entry.Name
         if not name then
             return false
-        end
-
-        if config.Shop.OpenShop then
-            ctx.openSeedShop()
         end
 
         local remote = getBuyRemote()

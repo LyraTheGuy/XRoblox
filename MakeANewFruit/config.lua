@@ -100,8 +100,7 @@ return {
         AutoBuySeeds = false,
         BuyInterval = 5,             -- seconds between buy passes
         BuyDelay = 0.25,             -- seconds between two seed buys in a pass
-        OpenShop = true,             -- open the game's seed shop panel before a buy
-        OpenShopCooldown = 3,        -- minimum seconds between two OpenShop fires
+        OpenShop = true,             -- fire OpenShop once at the start of a pass
         RetryDelay = 0.4,            -- wait before the one retry of a failed buy
 
         -- Safeguards against overspending:

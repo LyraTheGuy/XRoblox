@@ -15,7 +15,6 @@ return function(ctx)
     local chosen = {}      -- lowercased seed name -> true
     local seedNames = {}   -- names found in Assets.Seeds, in order
     local limit = math.max(config.Shop.MinBuysPerPass, config.Shop.MaxBuysPerPass)
-    local shopWarned = false
 
     for _, name in ipairs(config.Shop.SeedWhitelist or {}) do
         chosen[string.lower(tostring(name))] = true
@@ -106,10 +105,10 @@ return function(ctx)
             return 0
         end
 
-        -- The game can need its own shop panel open before it accepts a buy.
-        if config.Shop.OpenShop and not ctx.openSeedShop() and not shopWarned then
-            shopWarned = true
-            setStatus("Shop did not open. The buy remote is still used.", THEME.warn)
+        -- One fire of the OpenShop signal at the start of the pass. A second
+        -- fire could close the panel, so it is never repeated in the pass.
+        if config.Shop.OpenShop then
+            ctx.openSeedShop()
         end
 
         local rows = ctx.getSeedRows()
@@ -123,17 +122,9 @@ return function(ctx)
                 break
             end
             if isAllowed(entry.Name) then
-                -- The game can close the panel after one buy, so it is
-                -- checked again before every seed.
-                if config.Shop.OpenShop then
-                    ctx.openSeedShop()
-                end
                 local ok = ctx.buySeed(entry)
                 if not ok then
                     task.wait(math.max(config.Shop.RetryDelay, 0.1))
-                    if config.Shop.OpenShop then
-                        ctx.openSeedShop()
-                    end
                     ok = ctx.buySeed(entry)
                 end
                 if ok then

@@ -65,8 +65,8 @@ box to find a seed, then click it to turn it on or off. Only the picked seeds
 get bought. `Max Buys Per Pass` caps every pass, even when `Buy Every Seed` is
 on (default 3, slider 1-25).
 
-A buy pass opens the game's own shop first, the same way the game's button
-does, then it calls the buy remote:
+A buy pass fires the game's OpenShop signal once, the same way the game's own
+button does, then it calls the buy remote:
 
 ```lua
 firesignal(game:GetService("ReplicatedStorage").Remotes.OpenShop.OnClientEvent, "Seeds")
