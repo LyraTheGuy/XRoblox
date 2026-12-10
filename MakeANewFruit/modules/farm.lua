@@ -41,7 +41,11 @@ return function(ctx)
             return "no plants in workspace.Plants." .. tostring(info.OwnGarden)
         end
         if info.Ripe == 0 then
-            return tostring(info.Fruits) .. " fruit(s), none ripe"
+            local text = tostring(info.Fruits) .. " fruit(s), none ripe"
+            if info.FruitSample then
+                text = text .. " | first spot " .. info.FruitSample
+            end
+            return text
         end
         return "no fruit found"
     end

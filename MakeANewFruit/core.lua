@@ -367,6 +367,30 @@ return function(gui, config)
         return results
     end
 
+    -- The attributes of one instance as a short text, for the debug output.
+    local function attributeSummary(instance, limit)
+        if not instance then
+            return ""
+        end
+        local parts = {}
+        for name, value in pairs(instance:GetAttributes()) do
+            table.insert(parts, tostring(name) .. "=" .. tostring(value))
+        end
+        table.sort(parts)
+        local shown = {}
+        for index = 1, math.min(#parts, limit or 6) do
+            shown[index] = parts[index]
+        end
+        if #parts > (limit or 6) then
+            table.insert(shown, "... " .. tostring(#parts - (limit or 6)) .. " more")
+        end
+        if #shown == 0 then
+            return "(no attributes)"
+        end
+        return table.concat(shown, ", ")
+    end
+    ctx.attributeSummary = attributeSummary
+
     -- A short report of what the farm can see. The farm prints it while it
     -- waits, so a wrong path shows a reason instead of silence.
     function ctx.farmInfo()
@@ -375,11 +399,19 @@ return function(gui, config)
         local plants = ctx.getPlantList()
         local fruits = 0
         local ripe = 0
+        local fruitSample = nil
+        local plantSample = nil
         for _, plant in ipairs(plants) do
+            if not plantSample then
+                plantSample = tostring(plant.Name) .. ": " .. attributeSummary(plant, 6)
+            end
             local folder = fruitsFolderOf(plant)
             if folder then
                 for _, fruit in ipairs(folder:GetChildren()) do
                     fruits = fruits + 1
+                    if not fruitSample then
+                        fruitSample = tostring(fruit.Name) .. ": " .. attributeSummary(fruit, 8)
+                    end
                     if ctx.isRipe(fruit) then
                         ripe = ripe + 1
                     end
@@ -392,6 +424,8 @@ return function(gui, config)
             Plants = #plants,
             Fruits = fruits,
             Ripe = ripe,
+            FruitSample = fruitSample,
+            PlantSample = plantSample,
         }
     end
 
@@ -1088,7 +1122,52 @@ return function(gui, config)
             print("[MakeANewFruit] workspace.Plants not found")
         end
 
-        -- 5. Seed shop GUI tree
+        -- 5. Own garden, its plants and their fruit spots
+        local ownGarden = ctx.getOwnGarden()
+        print("[MakeANewFruit] Own garden: " .. (ownGarden and ownGarden.Name or "not found")
+            .. " | ServerTimeNow=" .. tostring(workspace:GetServerTimeNow()))
+        local ownPlants = ctx.getPlantList()
+        print("[MakeANewFruit] Own plants (" .. tostring(#ownPlants) .. ")")
+        for index, plant in ipairs(ownPlants) do
+            if index > 4 then
+                print("[MakeANewFruit]   ... " .. tostring(#ownPlants - 4) .. " more")
+                break
+            end
+            print("[MakeANewFruit]   " .. tostring(plant.Name) .. " [" .. plant.ClassName .. "] "
+                .. attributeSummary(plant, 8))
+            local fruits = fruitsFolderOf(plant)
+            local spots = fruits and fruits:GetChildren() or {}
+            for spotIndex, spot in ipairs(spots) do
+                if spotIndex > 3 then
+                    break
+                end
+                local extra = ""
+                if spot:IsA("BasePart") then
+                    extra = " size=" .. tostring(spot.Size) .. " transparency=" .. tostring(spot.Transparency)
+                end
+                local children = {}
+                for _, child in ipairs(spot:GetChildren()) do
+                    table.insert(children, tostring(child.Name) .. " [" .. child.ClassName .. "]")
+                end
+                print("[MakeANewFruit]     " .. tostring(spot.Name) .. " [" .. spot.ClassName .. "]" .. extra
+                    .. " | " .. attributeSummary(spot, 10)
+                    .. " | children: " .. table.concat(children, ", "))
+            end
+        end
+
+        -- 6. Seed names in ReplicatedStorage.Assets.Seeds
+        local assets = getSeedAssets()
+        if assets then
+            local names = {}
+            for _, seed in ipairs(assets:GetChildren()) do
+                table.insert(names, seed.Name)
+            end
+            print("[MakeANewFruit] Assets.Seeds (" .. tostring(#names) .. "): " .. sortedList(names))
+        else
+            print("[MakeANewFruit] ReplicatedStorage.Assets.Seeds not found")
+        end
+
+        -- 7. Seed shop GUI tree
         local seedScreens = seedShopScreens()
         if #seedScreens == 0 then
             print("[MakeANewFruit] Seed shop GUI: no ScreenGui with 'seed' in its name")
