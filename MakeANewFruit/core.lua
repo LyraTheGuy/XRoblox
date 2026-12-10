@@ -307,6 +307,72 @@ return function(gui, config)
         return ok
     end
 
+    local function screenGuiOf(object)
+        local node = object
+        while node and not node:IsA("ScreenGui") do
+            node = node.Parent
+        end
+        return node
+    end
+
+    -- Sends one left click at a screen point. GUI windows under the point are
+    -- hidden for the click, so the click reaches the world and not the hub.
+    local function sendClick(x, y)
+        local hidden = {}
+        local playerGui = lp:FindFirstChild("PlayerGui")
+        if playerGui then
+            local ok = pcall(function()
+                for _, object in ipairs(playerGui:GetGuiObjectsAtPosition(x, y)) do
+                    local screenGui = screenGuiOf(object)
+                    if screenGui and screenGui.Enabled and not table.find(hidden, screenGui) then
+                        table.insert(hidden, screenGui)
+                    end
+                end
+            end)
+            if not ok and gui.ScreenGui and gui.ScreenGui.Enabled then
+                table.insert(hidden, gui.ScreenGui)
+            end
+        end
+        for _, screenGui in ipairs(hidden) do
+            pcall(function() screenGui.Enabled = false end)
+        end
+
+        local sent = pcall(function()
+            VirtualInputManager:SendMouseMoveEvent(x, y, game)
+            VirtualInputManager:SendMouseButtonEvent(x, y, 1, true, game, 1)
+            task.wait(0.05)
+            VirtualInputManager:SendMouseButtonEvent(x, y, 1, false, game, 1)
+        end)
+
+        for _, screenGui in ipairs(hidden) do
+            pcall(function() screenGui.Enabled = true end)
+        end
+        return sent
+    end
+    ctx.sendClick = sendClick
+
+    -- Points the camera at `position`, so the target is on screen and can be
+    -- clicked even when the camera looked the other way.
+    function ctx.aimAt(position)
+        if not position then
+            return false
+        end
+        local camera = workspace.CurrentCamera
+        if not camera then
+            return false
+        end
+        local eye = camera.CFrame.Position
+        local distance = (eye - position).Magnitude
+        if distance < 1 then
+            local root = ctx.getRoot()
+            local from = root and root.Position or Vector3.new(position.X, position.Y + 4, position.Z + 6)
+            eye = from + Vector3.new(0, 2, 0)
+        end
+        return pcall(function()
+            camera.CFrame = CFrame.lookAt(eye, position)
+        end)
+    end
+
     function ctx.clickPart(part)
         if not part then
             return false
@@ -315,57 +381,102 @@ return function(gui, config)
         if not camera then
             return false
         end
+        ctx.aimAt(part.Position)
+        task.wait(0.08)
         local point, onScreen = camera:WorldToViewportPoint(part.Position)
         if not onScreen then
             return false
         end
-        local ok = pcall(function()
-            VirtualInputManager:SendMouseMoveEvent(point.X, point.Y, game)
-            VirtualInputManager:SendMouseButtonEvent(point.X, point.Y, 1, true, game, 1)
-            task.wait(0.05)
-            VirtualInputManager:SendMouseButtonEvent(point.X, point.Y, 1, false, game, 1)
-        end)
-        return ok
+        return sendClick(point.X, point.Y)
     end
 
     --------------------------------------------------------------------------
-    -- HARVEST (prompt -> click detector -> screen click)
+    -- HARVEST
+    -- In this game a fruit is picked with a click on it, or with the E key when
+    -- a prompt shows. Each method is tried in turn and the next method only runs
+    -- when the fruit is still there, so the farm sends the input the game wants.
     --------------------------------------------------------------------------
+    function ctx.fruitGone(instance, timeout)
+        if not instance then
+            return true
+        end
+        local deadline = os.clock() + (tonumber(timeout) or 0.5)
+        while os.clock() < deadline and not ctx.destroyed do
+            if not instance.Parent then
+                return true
+            end
+            task.wait(0.05)
+        end
+        return instance.Parent == nil
+    end
+
     function ctx.harvest(entry)
         local instance = entry and (entry.Fruit or entry) or nil
-        if not instance then
+        if not instance or not instance.Parent then
             return false
+        end
+        local timeout = tonumber(config.Farm.HarvestTimeout) or 0.5
+
+        local function try(fn)
+            local ok = pcall(fn)
+            if not ok then
+                return false
+            end
+            return ctx.fruitGone(instance, timeout)
         end
 
         local prompt = instance:FindFirstChildWhichIsA("ProximityPrompt", true)
         if not prompt and instance.Parent then
             prompt = instance.Parent:FindFirstChildWhichIsA("ProximityPrompt", true)
         end
+
+        -- 1. The prompt itself (executor helper, then the client input hold).
         if prompt then
             if type(fireproximityprompt) == "function" then
-                local ok = pcall(fireproximityprompt, prompt)
-                if ok then
+                if try(function() fireproximityprompt(prompt) end) then
                     return true
                 end
             end
-            pcall(function() prompt:InputHoldBegin() end)
-            task.wait(math.max(tonumber(prompt.HoldDuration) or 0.1, 0.1))
-            pcall(function() prompt:InputHoldEnd() end)
-            return true
-        end
-
-        local detector = instance:FindFirstChildWhichIsA("ClickDetector", true)
-        if detector and type(fireclickdetector) == "function" then
-            local ok = pcall(fireclickdetector, detector)
-            if ok then
+            if try(function()
+                prompt:InputHoldBegin()
+                task.wait(math.max(tonumber(prompt.HoldDuration) or 0.1, 0.1))
+                prompt:InputHoldEnd()
+            end) then
                 return true
             end
         end
 
+        -- 2. The click detector on the fruit.
+        local detector = instance:FindFirstChildWhichIsA("ClickDetector", true)
+        if not detector and instance.Parent then
+            detector = instance.Parent:FindFirstChildWhichIsA("ClickDetector", true)
+        end
+        if detector and type(fireclickdetector) == "function" then
+            if try(function() fireclickdetector(detector) end) then
+                return true
+            end
+        end
+
+        -- 3. A real mouse click on the fruit (camera aimed at it).
         local part = instance:IsA("BasePart") and instance or instance:FindFirstChildWhichIsA("BasePart", true)
         if part then
-            return ctx.clickPart(part)
+            if try(function() ctx.clickPart(part) end) then
+                return true
+            end
         end
+
+        -- 4. A real E key press, the same as a player pressing E on the prompt.
+        local key = (prompt and prompt.KeyboardKeyCode) or config.Farm.HarvestKey
+        if key then
+            if try(function()
+                VirtualInputManager:SendKeyEvent(true, key, false, game)
+                task.wait(0.08)
+                VirtualInputManager:SendKeyEvent(false, key, false, game)
+            end) then
+                return true
+            end
+        end
+
         return false
     end
 

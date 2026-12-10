@@ -47,6 +47,8 @@ return function(ctx)
                     if ctx.harvest(entry) then
                         ctx.stats.Harvested = ctx.stats.Harvested + 1
                         gui.Tiles.Fruits.Text = tostring(ctx.stats.Harvested)
+                    else
+                        ctx.log("Could not pick '" .. tostring(entry.Fruit.Name) .. "' (click and E failed)", THEME.warn)
                     end
                     task.wait(config.Farm.HarvestDelay)
                 end
