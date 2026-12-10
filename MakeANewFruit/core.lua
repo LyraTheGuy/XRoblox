@@ -991,18 +991,24 @@ return function(gui, config)
     function ctx.debugPrint()
         print("[MakeANewFruit] ===== DEBUG =====")
 
+        local function sortedList(names)
+            table.sort(names)
+            return table.concat(names, ", ")
+        end
+
+        -- 1. Remotes
         local remotes = ReplicatedStorage:FindFirstChild("Remotes")
         if remotes then
             local names = {}
             for _, item in ipairs(remotes:GetChildren()) do
                 table.insert(names, item.Name .. " (" .. item.ClassName .. ")")
             end
-            table.sort(names)
-            print("[MakeANewFruit] Remotes (" .. tostring(#names) .. "): " .. table.concat(names, ", "))
+            print("[MakeANewFruit] Remotes (" .. tostring(#names) .. "): " .. sortedList(names))
         else
             print("[MakeANewFruit] ReplicatedStorage.Remotes not found")
         end
 
+        -- 2. PlayerGui ScreenGuis
         local playerGui = lp:FindFirstChild("PlayerGui")
         local screens = {}
         if playerGui then
@@ -1012,8 +1018,109 @@ return function(gui, config)
                 end
             end
         end
-        table.sort(screens)
-        print("[MakeANewFruit] PlayerGui ScreenGui (" .. tostring(#screens) .. "): " .. table.concat(screens, ", "))
+        print("[MakeANewFruit] PlayerGui ScreenGui (" .. tostring(#screens) .. "): " .. sortedList(screens))
+
+        -- 3. Gardens and the OwnerBoard text
+        local gardens = workspace:FindFirstChild(paths.Gardens)
+        if gardens then
+            local children = gardens:GetChildren()
+            print("[MakeANewFruit] workspace.Gardens (" .. tostring(#children) .. " garden(s))")
+            for index, garden in ipairs(children) do
+                if index > 12 then
+                    print("[MakeANewFruit]   ... " .. tostring(#children - 12) .. " more")
+                    break
+                end
+                local board = garden:FindFirstChild("OwnerBoard")
+                local texts = {}
+                if board then
+                    for _, item in ipairs(board:GetDescendants()) do
+                        if item:IsA("TextLabel") and tostring(item.Text) ~= "" then
+                            table.insert(texts, tostring(item.Name) .. "=\"" .. tostring(item.Text) .. "\"")
+                            if #texts >= 3 then
+                                break
+                            end
+                        end
+                    end
+                    if #texts == 0 then
+                        table.insert(texts, "(OwnerBoard has no text)")
+                    end
+                else
+                    table.insert(texts, "(no OwnerBoard)")
+                end
+                print("[MakeANewFruit]   " .. tostring(garden.Name) .. " | " .. table.concat(texts, " | "))
+            end
+        else
+            print("[MakeANewFruit] workspace.Gardens not found")
+        end
+
+        -- 4. Plant folders and their fruit folders
+        local plantsRoot = workspace:FindFirstChild(paths.Plants)
+        if plantsRoot then
+            local folders = plantsRoot:GetChildren()
+            print("[MakeANewFruit] workspace.Plants (" .. tostring(#folders) .. " folder(s))")
+            for _, folder in ipairs(folders) do
+                local plants = folder:GetChildren()
+                print("[MakeANewFruit]   " .. tostring(folder.Name) .. " (" .. tostring(#plants) .. " plant(s))")
+                local shown = 0
+                for _, plant in ipairs(plants) do
+                    if shown >= 6 then
+                        print("[MakeANewFruit]     ... " .. tostring(#plants - shown) .. " more")
+                        break
+                    end
+                    shown = shown + 1
+                    local detail = "no fruit folder"
+                    local fruits = fruitsFolderOf(plant)
+                    if fruits then
+                        local list = fruits:GetChildren()
+                        local fruitNames = {}
+                        for index, fruit in ipairs(list) do
+                            if index > 4 then
+                                break
+                            end
+                            table.insert(fruitNames, tostring(fruit.Name) .. " [" .. fruit.ClassName .. "]")
+                        end
+                        detail = tostring(fruits.Name) .. " (" .. tostring(#list) .. "): " .. table.concat(fruitNames, ", ")
+                    end
+                    print("[MakeANewFruit]     " .. tostring(plant.Name) .. " -> " .. detail)
+                end
+            end
+        else
+            print("[MakeANewFruit] workspace.Plants not found")
+        end
+
+        -- 5. Seed shop GUI tree
+        local seedScreens = seedShopScreens()
+        if #seedScreens == 0 then
+            print("[MakeANewFruit] Seed shop GUI: no ScreenGui with 'seed' in its name")
+        end
+        local budget = 120
+        for _, screen in ipairs(seedScreens) do
+            print("[MakeANewFruit] Seed shop GUI '" .. tostring(screen.Name) .. "' Enabled=" .. tostring(screen.Enabled))
+            local function walk(node, depth)
+                if budget <= 0 then
+                    return
+                end
+                for _, child in ipairs(node:GetChildren()) do
+                    if budget <= 0 then
+                        return
+                    end
+                    budget = budget - 1
+                    local extra = ""
+                    if child:IsA("GuiObject") then
+                        extra = " Visible=" .. tostring(child.Visible)
+                    end
+                    print("[MakeANewFruit]   " .. string.rep("  ", depth)
+                        .. tostring(child.Name) .. " [" .. child.ClassName .. "]" .. extra)
+                    if child:IsA("GuiObject") or child:IsA("Folder") then
+                        walk(child, depth + 1)
+                    end
+                end
+            end
+            walk(screen, 0)
+        end
+        local listGui = getSeedListGui()
+        print("[MakeANewFruit] Configured seed list path: " .. (listGui and listGui:GetFullName() or "not found"))
+
         print("[MakeANewFruit] ====================")
         log("Debug printed to the output window", THEME.accent2)
     end
