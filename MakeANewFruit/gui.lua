@@ -571,7 +571,17 @@ return function(config)
         Status = tile("STATE", 288),
     }
 
+    -- The log line stops 10 px left of the Sell Now button, so they do not
+    -- overlap. The stats panel ends at y 308 and the page at y 347.
     gui.LogLabel = statusLabel(farmPage, 316)
+    gui.LogLabel.Size = UDim2.new(1, -132, 0, 16)
+    farmControls.SellNow = makeButton(farmPage, {
+        Text = "Sell Now", Position = UDim2.new(1, -106, 0, 310),
+        Size = UDim2.fromOffset(90, 24), TextSize = 10,
+        Color = Color3.fromRGB(24, 48, 26), TextColor = theme.success,
+        HoverColor = Color3.fromRGB(34, 66, 36), Glow = false,
+    })
+
     gui.Tiles.Speed.Text = tostring(config.Farm.TweenSpeed)
     gui.Tiles.Status.Text = "IDLE"
     gui.Tiles.Fruits.Text = "0"

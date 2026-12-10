@@ -163,7 +163,16 @@ return function(ctx)
         controls.AutoFarm.Set(false, false)
     end
 
+    -- Sells right away, even when the Auto Sell cooldown is active.
+    local function sellNow()
+        local sold = ctx.sellAll(true)
+        if sold then
+            setState("SOLD", THEME.success)
+        end
+    end
+
     function Farm.Init()
+        controls.SellNow.Instance.MouseButton1Click:Connect(sellNow)
         controls.AutoFarm.OnChanged(function(value) Farm.SetAutoFarm(value) end)
         controls.AutoSell.OnChanged(function(value) Farm.SetAutoSell(value) end)
         controls.RipeOnly.OnChanged(function(value) Farm.SetRipeOnly(value) end)

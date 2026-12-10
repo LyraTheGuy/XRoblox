@@ -742,11 +742,12 @@ return function(gui, config)
     -- Sell all fruit. The game sells through Remotes.SellFruits with
     -- ("All", false, false) and answers (true, message, count, coins).
     -- A UI button or a sell prompt is only the fallback.
-    function ctx.sellAll()
+    -- `force` skips the cooldown, for the Sell Now button.
+    function ctx.sellAll(force)
         if ctx.destroyed then
             return false
         end
-        if os.clock() - lastSell < config.Farm.SellDelay then
+        if not force and os.clock() - lastSell < config.Farm.SellDelay then
             return false
         end
         lastSell = os.clock()
