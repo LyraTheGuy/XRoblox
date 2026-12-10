@@ -63,11 +63,16 @@ box to find a seed, then click it to turn it on or off. Only the picked seeds
 get bought. `Max Buys Per Pass` caps every pass, even when `Buy Every Seed` is
 on (default 3, slider 1-25).
 
-Buying a seed calls the remote directly, so the shop window can stay closed:
+A buy pass opens the game's own seed shop panel first, because some builds
+refuse a buy while it is closed. Then it calls the remote:
 
 ```lua
 game:GetService("ReplicatedStorage").Remotes.BuySeed:InvokeServer("Nebula Plum")
 ```
+
+When the remote returns `false`, the seed row's Buy button is clicked in the
+open panel. A seed that still fails gets one retry after `RetryDelay`, and the
+pass goes on to the next picked seed.
 
 Harvest sends one input at a time, and the next input only goes out when the
 first one shows no change after `HarvestTimeout` (0.25 s by default). The order

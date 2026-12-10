@@ -583,7 +583,7 @@ return function(config)
     shopPage.Name = "ShopPage"
 
     sectionLabel(shopPage, "Shop", 14)
-    hintLabel(shopPage, "Buys with the BuySeed remote. Shop window not needed.", 34)
+    hintLabel(shopPage, "Opens the seed shop, then buys your picked seeds.", 34)
 
     local shopControls = {}
     -- Vertical layout of this page (page height 347). Gaps are 4 px so nothing

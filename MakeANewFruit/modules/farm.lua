@@ -23,10 +23,36 @@ return function(ctx)
         gui.Tiles.Speed.Text = tostring(math.floor(ctx.state.TweenSpeed + 0.5))
     end
 
+    local lastReport = 0
+
+    -- Says why there is nothing to farm, so a wrong game path is visible.
+    local function farmProblem()
+        local info = ctx.farmInfo and ctx.farmInfo()
+        if not info then
+            return "farm data not available"
+        end
+        if not info.Gardens then
+            return "workspace.Gardens not found"
+        end
+        if not info.OwnGarden then
+            return "own garden not found in workspace.Gardens"
+        end
+        if info.Plants == 0 then
+            return "no plants in workspace.Plants." .. tostring(info.OwnGarden)
+        end
+        if info.Ripe == 0 then
+            return tostring(info.Fruits) .. " fruit(s), none ripe"
+        end
+        return "no fruit found"
+    end
+
     local function harvestCycle()
         local fruits = ctx.getRipeFruits(ctx.state.RipeOnly)
         if #fruits == 0 then
-            ctx.log("No ripe fruit yet — waiting", THEME.faint)
+            if os.clock() - lastReport > 5 then
+                lastReport = os.clock()
+                ctx.log("Auto farm waiting: " .. farmProblem(), THEME.faint)
+            end
             setState("WAITING", THEME.warn)
             task.wait(config.Farm.IdleWait)
             return false
@@ -69,6 +95,9 @@ return function(ctx)
         while running and not ctx.destroyed do
             local ok, err = pcall(harvestCycle)
             if not ok then
+                -- A step that failed in the middle of a trip must not leave the
+                -- character anchored and stuck.
+                pcall(ctx.stopTravel)
                 ctx.log("Farm error: " .. tostring(err), THEME.danger)
                 task.wait(1)
             end

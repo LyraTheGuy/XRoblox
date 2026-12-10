@@ -105,8 +105,14 @@ return function(ctx)
             return 0
         end
 
+        -- The game can need its own shop panel open before it accepts a buy.
+        if config.Shop.OpenShop and not ctx.openSeedShop() then
+            setStatus("Seed shop panel not found. Open the shop by hand once.", THEME.warn)
+        end
+
         local rows = ctx.getSeedRows()
         local bought = 0
+        local failed = 0
         for _, entry in ipairs(rows) do
             if ctx.destroyed or bought >= limit then
                 break
@@ -115,17 +121,34 @@ return function(ctx)
                 break
             end
             if isAllowed(entry.Name) then
-                if ctx.buySeed(entry) then
+                -- The game can close the panel after one buy, so it is
+                -- checked again before every seed.
+                if config.Shop.OpenShop then
+                    ctx.openSeedShop()
+                end
+                local ok = ctx.buySeed(entry)
+                if not ok then
+                    task.wait(math.max(config.Shop.RetryDelay, 0.1))
+                    if config.Shop.OpenShop then
+                        ctx.openSeedShop()
+                    end
+                    ok = ctx.buySeed(entry)
+                end
+                if ok then
                     bought = bought + 1
+                else
+                    failed = failed + 1
                 end
                 task.wait(math.max(config.Shop.BuyDelay, 0.05))
             end
         end
 
         if bought > 0 then
-            setStatus("Bought " .. tostring(bought) .. " seed(s). Limit " .. tostring(limit) .. " per pass.", THEME.success)
+            setStatus("Bought " .. tostring(bought) .. " seed(s) of the picked list. Limit " .. tostring(limit) .. " per pass.", THEME.success)
+        elseif failed > 0 then
+            setStatus("No seed bought. Open the seed shop or check your cash.", THEME.warn)
         else
-            setStatus("No seed bought. Check your picks and your cash.", THEME.warn)
+            setStatus("No seed matched the picks. Limit " .. tostring(limit) .. " per pass.", THEME.warn)
         end
         return bought
     end

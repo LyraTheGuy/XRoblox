@@ -194,24 +194,92 @@ return function(gui, config)
     end
     ctx.normalize = normalize
 
+    local function nameMatches(text, names)
+        local value = normalize(text)
+        if value == "" then
+            return false
+        end
+        for _, name in ipairs(names) do
+            if name ~= "" and (value == name or string.find(value, name, 1, true) ~= nil) then
+                return true
+            end
+        end
+        return false
+    end
+
+    local function findFolderCaseInsensitive(root, name)
+        local wanted = normalize(name)
+        if wanted == "" then
+            return nil
+        end
+        local direct = root:FindFirstChild(name)
+        if direct then
+            return direct
+        end
+        for _, child in ipairs(root:GetChildren()) do
+            if normalize(child.Name) == wanted then
+                return child
+            end
+        end
+        return nil
+    end
+    ctx.findFolderCaseInsensitive = findFolderCaseInsensitive
+
+    -- The own garden is found through several routes, because builds differ:
+    -- owner board label, a value object on the board, a garden attribute, the
+    -- garden name, and finally the only garden when it has no owner board.
     function ctx.getOwnGarden()
         local gardens = workspace:FindFirstChild(paths.Gardens)
         if not gardens then
             return nil
         end
         local names = { normalize(lp.Name), normalize(lp.DisplayName) }
-        for _, garden in ipairs(gardens:GetChildren()) do
+        local children = gardens:GetChildren()
+
+        for _, garden in ipairs(children) do
             local board = garden:FindFirstChild("OwnerBoard")
             local nameLabel = (board and board:FindFirstChild(paths.GardenOwnerLabel, true))
                 or garden:FindFirstChild(paths.GardenOwnerLabel, true)
-            if nameLabel and nameLabel:IsA("TextLabel") then
-                local owner = normalize(nameLabel.Text)
-                for _, name in ipairs(names) do
-                    if name ~= "" and owner == name then
+            if nameLabel and nameLabel:IsA("TextLabel") and nameMatches(nameLabel.Text, names) then
+                return garden
+            end
+            local ownerValue = board and board:FindFirstChildWhichIsA("ValueBase", true)
+            if ownerValue then
+                local value = ownerValue.Value
+                if typeof(value) == "Instance" then
+                    if value == lp then
                         return garden
                     end
+                elseif typeof(value) == "number" then
+                    if value == lp.UserId then
+                        return garden
+                    end
+                elseif typeof(value) == "string" and nameMatches(value, names) then
+                    return garden
                 end
             end
+        end
+
+        for _, garden in ipairs(children) do
+            for _, attribute in ipairs({ "Owner", "OwnerName", "OwnerUserId", "UserId" }) do
+                local value = garden:GetAttribute(attribute)
+                if typeof(value) == "number" and value == lp.UserId then
+                    return garden
+                elseif typeof(value) == "string" and nameMatches(value, names) then
+                    return garden
+                end
+            end
+        end
+
+        for _, garden in ipairs(children) do
+            if nameMatches(garden.Name, names) then
+                return garden
+            end
+        end
+
+        -- Only one garden, and it has no board: it must be this player's.
+        if #children == 1 and not children[1]:FindFirstChild("OwnerBoard") then
+            return children[1]
         end
         return nil
     end
@@ -221,8 +289,16 @@ return function(gui, config)
         if not plantsRoot then
             return {}
         end
+        local folder = nil
         local garden = ctx.getOwnGarden()
-        local folder = garden and plantsRoot:FindFirstChild(garden.Name)
+        if garden then
+            folder = plantsRoot:FindFirstChild(garden.Name)
+                or findFolderCaseInsensitive(plantsRoot, garden.Name)
+        end
+        if not folder then
+            folder = findFolderCaseInsensitive(plantsRoot, lp.Name)
+                or findFolderCaseInsensitive(plantsRoot, lp.DisplayName)
+        end
         if not folder then
             return {}
         end
@@ -258,10 +334,24 @@ return function(gui, config)
         return true
     end
 
+    local function fruitsFolderOf(plant)
+        local folder = plant:FindFirstChild(paths.FruitsFolder)
+        if folder then
+            return folder
+        end
+        for _, child in ipairs(plant:GetChildren()) do
+            if child:IsA("Folder") and string.find(normalize(child.Name), "fruit", 1, true) then
+                return child
+            end
+        end
+        return nil
+    end
+    ctx.fruitsFolderOf = fruitsFolderOf
+
     function ctx.getRipeFruits(ripeOnly)
         local results = {}
         for _, plant in ipairs(ctx.getPlantList()) do
-            local fruits = plant:FindFirstChild(paths.FruitsFolder)
+            local fruits = fruitsFolderOf(plant)
             if fruits then
                 for _, fruit in ipairs(fruits:GetChildren()) do
                     if not ripeOnly or ctx.isRipe(fruit) then
@@ -275,6 +365,34 @@ return function(gui, config)
             end
         end
         return results
+    end
+
+    -- A short report of what the farm can see. The farm prints it while it
+    -- waits, so a wrong path shows a reason instead of silence.
+    function ctx.farmInfo()
+        local gardens = workspace:FindFirstChild(paths.Gardens)
+        local garden = ctx.getOwnGarden()
+        local plants = ctx.getPlantList()
+        local fruits = 0
+        local ripe = 0
+        for _, plant in ipairs(plants) do
+            local folder = fruitsFolderOf(plant)
+            if folder then
+                for _, fruit in ipairs(folder:GetChildren()) do
+                    fruits = fruits + 1
+                    if ctx.isRipe(fruit) then
+                        ripe = ripe + 1
+                    end
+                end
+            end
+        end
+        return {
+            Gardens = gardens ~= nil,
+            OwnGarden = garden and garden.Name or nil,
+            Plants = #plants,
+            Fruits = fruits,
+            Ripe = ripe,
+        }
     end
 
     --------------------------------------------------------------------------
@@ -651,8 +769,9 @@ return function(gui, config)
 
     --------------------------------------------------------------------------
     -- SEED SHOP
-    -- Seed names come from ReplicatedStorage.Assets.Seeds. Buying calls the
-    -- BuySeed RemoteFunction, so the shop window does not need to be open.
+    -- Seed names come from ReplicatedStorage.Assets.Seeds. Buying opens the
+    -- game's shop panel first, then calls the BuySeed RemoteFunction. A shop
+    -- row click is the fallback when the remote refuses.
     --------------------------------------------------------------------------
     local function resolvePath(root, pathList)
         local node = root
@@ -716,35 +835,184 @@ return function(gui, config)
         return rows
     end
 
+    --------------------------------------------------------------------------
+    -- SEED SHOP WINDOW
+    -- Some builds only accept a seed buy while their own shop panel is open,
+    -- so a buy opens the panel first.
+    --------------------------------------------------------------------------
+    local function seedShopScreens()
+        local list = {}
+        local playerGui = lp:FindFirstChild("PlayerGui")
+        if not playerGui then
+            return list
+        end
+        local wanted = normalize(paths.SeedShopGui and paths.SeedShopGui[1] or "SeedShop")
+        for _, item in ipairs(playerGui:GetChildren()) do
+            if item:IsA("ScreenGui") then
+                local name = normalize(item.Name)
+                if name == wanted or string.find(name, "seed", 1, true) then
+                    table.insert(list, item)
+                end
+            end
+        end
+        return list
+    end
+    ctx.seedShopScreens = seedShopScreens
+
+    local function shopRootOf(screen)
+        for _, name in ipairs({ "Panel", "Main", "Root", "Window" }) do
+            local found = screen:FindFirstChild(name)
+            if found and found:IsA("GuiObject") then
+                return found
+            end
+        end
+        for _, child in ipairs(screen:GetChildren()) do
+            if child:IsA("Frame") then
+                return child
+            end
+        end
+        return screen
+    end
+    ctx.shopRootOf = shopRootOf
+
+    function ctx.isSeedShopOpen()
+        for _, screen in ipairs(seedShopScreens()) do
+            if screen.Enabled then
+                local root = shopRootOf(screen)
+                if root == screen or root.Visible then
+                    return true
+                end
+            end
+        end
+        return false
+    end
+
+    -- Clicks a button that opens the shop, when the panel is closed.
+    local function clickShopOpenButton()
+        local playerGui = lp:FindFirstChild("PlayerGui")
+        if not playerGui then
+            return false
+        end
+        local screens = seedShopScreens()
+        for _, item in ipairs(playerGui:GetDescendants()) do
+            local isButton = item:IsA("TextButton") or item:IsA("ImageButton")
+            if isButton and item.Visible and item.Enabled then
+                local insideShop = false
+                for _, screen in ipairs(screens) do
+                    if item:IsDescendantOf(screen) then
+                        insideShop = true
+                        break
+                    end
+                end
+                if not insideShop then
+                    local text = (tostring(item.Name) .. " " .. tostring(item.Text or "")):lower()
+                    if string.find(text, "seed", 1, true)
+                        and (string.find(text, "shop", 1, true)
+                            or string.find(text, "open", 1, true)
+                            or string.find(text, "buy", 1, true)) then
+                        return ctx.clickGuiButton(item)
+                    end
+                end
+            end
+        end
+        return false
+    end
+
+    -- Opens the game's own seed shop panel. Returns true when it is visible.
+    function ctx.openSeedShop()
+        if ctx.isSeedShopOpen() then
+            return true
+        end
+        for _, screen in ipairs(seedShopScreens()) do
+            pcall(function() screen.Enabled = true end)
+            local root = shopRootOf(screen)
+            if root ~= screen then
+                pcall(function() root.Visible = true end)
+            end
+        end
+        if ctx.isSeedShopOpen() then
+            return true
+        end
+        if clickShopOpenButton() then
+            task.wait(0.25)
+            return ctx.isSeedShopOpen()
+        end
+        return false
+    end
+
+    -- Finds the Buy button of one seed inside the open shop panel.
+    local function panelBuyButton(name)
+        local wanted = normalize(name)
+        if wanted == "" then
+            return nil
+        end
+        for _, screen in ipairs(seedShopScreens()) do
+            if screen.Enabled then
+                for _, item in ipairs(screen:GetDescendants()) do
+                    if normalize(item.Name) == wanted then
+                        local node = item
+                        local depth = 0
+                        while node and node ~= screen and depth < 4 do
+                            for _, child in ipairs(node:GetDescendants()) do
+                                if child:IsA("TextButton") or child:IsA("ImageButton") then
+                                    local text = (tostring(child.Name) .. " " .. tostring(child.Text or "")):lower()
+                                    if string.find(text, "buy", 1, true) or string.find(text, "purchase", 1, true) then
+                                        return child
+                                    end
+                                end
+                            end
+                            node = node.Parent
+                            depth = depth + 1
+                        end
+                    end
+                end
+            end
+        end
+        return nil
+    end
+
     function ctx.buySeed(entry)
         if not entry then
             return false
         end
-
         local name = entry.Name
+        if not name then
+            return false
+        end
+
+        if config.Shop.OpenShop then
+            ctx.openSeedShop()
+        end
+
         local remote = getBuyRemote()
-        if name and remote then
-            local ok = pcall(function()
-                remote:InvokeServer(name)
+        if remote then
+            local ok, result = pcall(function()
+                return remote:InvokeServer(name)
             end)
-            if ok then
+            if ok and result ~= false then
                 log("Seed: bought '" .. tostring(name) .. "' via BuySeed remote", THEME.success)
                 return true
             end
         end
 
-        -- Fallback: click the Seed Shop row.
-        local row = entry.Row
-        if not row then
-            return false
+        -- Fallback: click the seed row or its Buy button in the shop panel.
+        local row = entry.Row or panelBuyButton(name)
+        local target = nil
+        if row then
+            if row:IsA("TextButton") or row:IsA("ImageButton") then
+                target = row
+            else
+                target = row:FindFirstChildWhichIsA("TextButton", true)
+                    or row:FindFirstChildWhichIsA("ImageButton", true)
+            end
         end
-        local target = row:FindFirstChildWhichIsA("TextButton", true) or row:FindFirstChildWhichIsA("ImageButton", true)
         if target and target.Visible then
-            return ctx.clickGuiButton(target)
+            if ctx.clickGuiButton(target) then
+                log("Seed: bought '" .. tostring(name) .. "' with a shop click", THEME.success)
+                return true
+            end
         end
-        if row:IsA("TextButton") or row:IsA("ImageButton") then
-            return ctx.clickGuiButton(row)
-        end
+        log("Seed: buy failed for '" .. tostring(name) .. "'", THEME.warn)
         return false
     end
 
@@ -787,12 +1055,16 @@ return function(gui, config)
     -- WINDOW CHROME: DRAG, MINIMIZE, HIDE KEY
     --------------------------------------------------------------------------
     do
+        -- The window sits inside a CanvasGroup, and a CanvasGroup cuts every
+        -- child that goes outside its own size. So the drag moves the Canvas,
+        -- and the window stays at 0,0 inside it. The window cannot be cut or
+        -- lost at a screen edge, and 40 px always stay on screen.
         local dragConn
         bind(gui.DragHit.InputBegan, function(input)
             if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then
                 return
             end
-            local startPos = gui.Main.Position
+            local startPos = gui.Canvas.Position
             local startMouse = input.Position
             if dragConn then
                 pcall(function() dragConn:Disconnect() end)
@@ -802,9 +1074,13 @@ return function(gui, config)
                     return
                 end
                 local delta = changed.Position - startMouse
-                gui.Main.Position = UDim2.new(
-                    startPos.X.Scale, startPos.X.Offset + delta.X,
-                    startPos.Y.Scale, startPos.Y.Offset + delta.Y
+                local camera = workspace.CurrentCamera
+                local viewport = (camera and camera.ViewportSize) or Vector2.new(1280, 720)
+                local limitX = math.max(viewport.X / 2 - 48, 0)
+                local limitY = math.max(viewport.Y / 2 - 28, 0)
+                gui.Canvas.Position = UDim2.new(
+                    startPos.X.Scale, math.clamp(startPos.X.Offset + delta.X, -limitX, limitX),
+                    startPos.Y.Scale, math.clamp(startPos.Y.Offset + delta.Y, -limitY, limitY)
                 )
             end)
         end)
