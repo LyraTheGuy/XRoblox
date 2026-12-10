@@ -60,6 +60,7 @@ return {
         SeedShopGui = { "SeedShop", "Panel", "Body", "List" },
         SeedAssets = { "Assets", "Seeds" },        -- ReplicatedStorage.Assets.Seeds
         SeedRemote = { "Remotes", "BuySeed" },     -- InvokeServer(seedName)
+        SellRemote = { "Remotes", "SellFruits" },  -- InvokeServer("All", false, false)
         LoungeGui = { "Lounge", "Circle" },
         RipeAttribute = "RipeAt",     -- number, compared with workspace:GetServerTimeNow()
     },
@@ -87,6 +88,8 @@ return {
         MaxFruitsPerCycle = 12,      -- safety cap per loop pass
         SellAfterCycle = true,       -- sell once the ripe list is empty
         SellDelay = 2,               -- cooldown between sell calls
+        -- Arguments for Remotes.SellFruits. Returns (true, message, count, coins).
+        SellArgs = { "All", false, false },
     },
 
     -- ------------------------------------------------------------------------

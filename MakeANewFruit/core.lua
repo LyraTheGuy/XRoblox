@@ -694,6 +694,18 @@ return function(gui, config)
         return false
     end
 
+    -- Follows a list of child names, e.g. { "Remotes", "SellFruits" }.
+    local function resolvePath(root, pathList)
+        local node = root
+        for _, name in ipairs(pathList or {}) do
+            node = node and node:FindFirstChild(name)
+            if not node then
+                return nil
+            end
+        end
+        return node
+    end
+
     --------------------------------------------------------------------------
     -- SELL ALL
     --------------------------------------------------------------------------
@@ -727,6 +739,9 @@ return function(gui, config)
 
     local lastSell = 0
 
+    -- Sell all fruit. The game sells through Remotes.SellFruits with
+    -- ("All", false, false) and answers (true, message, count, coins).
+    -- A UI button or a sell prompt is only the fallback.
     function ctx.sellAll()
         if ctx.destroyed then
             return false
@@ -735,6 +750,26 @@ return function(gui, config)
             return false
         end
         lastSell = os.clock()
+
+        local remote = resolvePath(ReplicatedStorage, paths.SellRemote)
+        if remote and (remote:IsA("RemoteFunction") or remote:IsA("RemoteEvent")) then
+            local args = config.Farm.SellArgs or { "All", false, false }
+            local ok, success, message, count, coins = pcall(function()
+                return remote:InvokeServer(table.unpack(args))
+            end)
+            if ok and success ~= false then
+                local soldCount = tonumber(count) or 0
+                local earned = tonumber(coins) or 0
+                if soldCount > 0 then
+                    ctx.stats.Sold = ctx.stats.Sold + soldCount
+                    log("Sell: " .. tostring(soldCount) .. " fruit for " .. tostring(earned) .. " coins", THEME.success)
+                else
+                    log("Sell: " .. tostring(message or "nothing to sell"), THEME.dim)
+                end
+                return soldCount > 0
+            end
+            log("Sell remote failed, trying the UI", THEME.warn)
+        end
 
         local button = ctx.findSellButton()
         if button then
@@ -773,17 +808,6 @@ return function(gui, config)
     -- game's shop panel first, then calls the BuySeed RemoteFunction. A shop
     -- row click is the fallback when the remote refuses.
     --------------------------------------------------------------------------
-    local function resolvePath(root, pathList)
-        local node = root
-        for _, name in ipairs(pathList or {}) do
-            node = node and node:FindFirstChild(name)
-            if not node then
-                return nil
-            end
-        end
-        return node
-    end
-
     local function getSeedAssets()
         return resolvePath(ReplicatedStorage, paths.SeedAssets)
     end
