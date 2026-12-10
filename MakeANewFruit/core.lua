@@ -187,6 +187,94 @@ return function(gui, config)
     end
 
     --------------------------------------------------------------------------
+    -- SHOP POSITION / TRAVEL
+    -- Buy and sell can need the character near the shop, so the shop object is
+    -- found once in the workspace and reached with the same tween travel as
+    -- the farm. There is no teleport.
+    --------------------------------------------------------------------------
+    local shopTarget = nil
+    local lastShopScan = 0
+
+    function ctx.findShop(force)
+        if shopTarget then
+            return shopTarget
+        end
+        -- The world can load late, so a miss is retried, but not every pass.
+        local now = os.clock()
+        if not force and now - lastShopScan < 10 then
+            return nil
+        end
+        lastShopScan = now
+        local keywords = (config.Travel and config.Travel.ShopKeywords) or { "shop" }
+        local root = ctx.getRoot()
+        local from = root and root.Position or Vector3.new()
+        local best, bestRank, bestDistance = nil, math.huge, math.huge
+        local queue = { { workspace, 0 } }
+        local index = 1
+        local visited = 0
+        while index <= #queue and visited < 5000 do
+            local entry = queue[index]
+            index = index + 1
+            local node, depth = entry[1], entry[2]
+            visited = visited + 1
+            if node ~= workspace then
+                local name = normalize(node.Name)
+                for rank, keyword in ipairs(keywords) do
+                    if string.find(name, normalize(keyword), 1, true) then
+                        local position = nil
+                        if node:IsA("BasePart") or node:IsA("Model") then
+                            position = ctx.getPosition(node)
+                        end
+                        if position then
+                            local distance = (position - from).Magnitude
+                            if rank < bestRank or (rank == bestRank and distance < bestDistance) then
+                                best = { Instance = node, Position = position, Name = node:GetFullName() }
+                                bestRank = rank
+                                bestDistance = distance
+                            end
+                        end
+                        break
+                    end
+                end
+            end
+            if depth < 4 then
+                for _, child in ipairs(node:GetChildren()) do
+                    if child:IsA("Model") or child:IsA("BasePart") or child:IsA("Folder") then
+                        table.insert(queue, { child, depth + 1 })
+                    end
+                end
+            end
+        end
+        shopTarget = best
+        return shopTarget
+    end
+
+    -- Moves near the shop and returns true when the character is close.
+    function ctx.gotoShop()
+        if ctx.destroyed or not (config.Travel and config.Travel.ToShop) then
+            return false
+        end
+        local root = ctx.getRoot()
+        if not root then
+            return false
+        end
+        local target = ctx.findShop()
+        if not target or not target.Position then
+            return false
+        end
+        local stop = tonumber(config.Travel.ShopDistance) or 12
+        local here = Vector3.new(root.Position.X, 0, root.Position.Z)
+        local there = Vector3.new(target.Position.X, 0, target.Position.Z)
+        local offset = there - here
+        local distance = offset.Magnitude
+        if distance <= stop then
+            return true
+        end
+        local goal = here + offset.Unit * (distance - stop)
+        return ctx.travelTo(Vector3.new(goal.X, root.Position.Y, goal.Z), ctx.state.TweenSpeed)
+    end
+
+    --------------------------------------------------------------------------
     -- GARDEN / PLANT / FRUIT LOOKUP
     --------------------------------------------------------------------------
     local function normalize(text)
@@ -786,6 +874,11 @@ return function(gui, config)
         end
         lastSell = os.clock()
 
+        -- Sell near the shop, like a player would.
+        if config.Travel and config.Travel.ToShop then
+            ctx.gotoShop()
+        end
+
         local remote = resolvePath(ReplicatedStorage, paths.SellRemote)
         if remote and (remote:IsA("RemoteFunction") or remote:IsA("RemoteEvent")) then
             local args = config.Farm.SellArgs or { "All", false, false }
@@ -1122,7 +1215,9 @@ return function(gui, config)
             print("[MakeANewFruit] workspace.Plants not found")
         end
 
-        -- 5. Own garden, its plants and their fruit spots
+        -- 5. Shop object and own garden
+        local shop = ctx.findShop(true)
+        print("[MakeANewFruit] Shop object: " .. (shop and (shop.Name .. " at " .. tostring(shop.Position)) or "not found"))
         local ownGarden = ctx.getOwnGarden()
         print("[MakeANewFruit] Own garden: " .. (ownGarden and ownGarden.Name or "not found")
             .. " | ServerTimeNow=" .. tostring(workspace:GetServerTimeNow()))

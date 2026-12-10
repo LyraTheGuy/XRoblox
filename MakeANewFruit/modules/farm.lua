@@ -97,7 +97,7 @@ return function(ctx)
     local function loop()
         setState("FARMING", THEME.success)
         while running and not ctx.destroyed do
-            local ok, err = pcall(harvestCycle)
+            local ok, harvested = pcall(harvestCycle)
             if not ok then
                 -- A step that failed in the middle of a trip must not leave the
                 -- character anchored and stuck.
@@ -105,7 +105,9 @@ return function(ctx)
                 ctx.log("Farm error: " .. tostring(err), THEME.danger)
                 task.wait(1)
             end
-            if running and not ctx.destroyed and ctx.state.AutoSell and config.Farm.SellAfterCycle and ok then
+            -- Sell only after a pass that picked fruit, so the trip to the shop
+            -- does not cancel every farm trip.
+            if running and not ctx.destroyed and ctx.state.AutoSell and config.Farm.SellAfterCycle and ok and harvested then
                 pcall(ctx.sellAll)
             end
             task.wait(0.2)

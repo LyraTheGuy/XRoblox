@@ -73,6 +73,11 @@ firesignal(game:GetService("ReplicatedStorage").Remotes.OpenShop.OnClientEvent, 
 game:GetService("ReplicatedStorage").Remotes.BuySeed:InvokeServer("Nebula Plum")
 ```
 
+Before a buy pass and before a sell, the character moves near the shop object
+with the same tween travel as the farm. The shop is the first workspace part or
+model whose name matches `Travel.ShopKeywords`; the character stops
+`Travel.ShopDistance` studs away. There is no teleport.
+
 When the remote returns `false`, the seed row's Buy button is clicked in the
 open panel. A seed that still fails gets one retry after `RetryDelay`, and the
 pass goes on to the next picked seed.

@@ -105,8 +105,13 @@ return function(ctx)
             return 0
         end
 
-        -- One fire of the OpenShop signal at the start of the pass. A second
-        -- fire could close the panel, so it is never repeated in the pass.
+        -- Move near the shop, then open it once. A second fire could close the
+        -- panel, so it is never repeated in the pass.
+        if config.Travel and config.Travel.ToShop then
+            if not ctx.gotoShop() then
+                setStatus("Could not reach the shop. Buying from here.", THEME.warn)
+            end
+        end
         if config.Shop.OpenShop then
             ctx.openSeedShop()
         end

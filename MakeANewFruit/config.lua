@@ -112,6 +112,16 @@ return {
     },
 
     -- ------------------------------------------------------------------------
+    -- TRAVEL
+    -- ------------------------------------------------------------------------
+    Travel = {
+        ToShop = true,       -- move near the shop before a buy pass or a sell
+        ShopDistance = 12,   -- stop this many studs from the shop object
+        -- Names looked for in the workspace, best first.
+        ShopKeywords = { "seed shop", "seedshop", "shop", "market", "store" },
+    },
+
+    -- ------------------------------------------------------------------------
     -- MISC
     -- ------------------------------------------------------------------------
     Misc = {
