@@ -586,14 +586,18 @@ return function(config)
     hintLabel(shopPage, "Buys with the BuySeed remote. Shop window not needed.", 34)
 
     local shopControls = {}
+    -- Vertical layout of this page (page height 347). Gaps are 4 px so nothing
+    -- sits on top of the next row:
+    --   toggles 50..84 and 86..120 | slider 124..170 | search 174..196
+    --   picker 200..286 | Buy Now 290..314 | status 320..336
     shopControls.AutoBuy = makeToggle(shopPage, {
-        Text = "Auto Buy Seeds", Y = 52, Default = config.Shop.AutoBuySeeds,
+        Text = "Auto Buy Seeds", Y = 50, Default = config.Shop.AutoBuySeeds,
     })
     shopControls.BuyAllSeeds = makeToggle(shopPage, {
-        Text = "Buy Every Seed", Y = 90, Default = config.Shop.BuyAllSeeds,
+        Text = "Buy Every Seed", Y = 86, Default = config.Shop.BuyAllSeeds,
     })
     shopControls.MaxBuys = makeSlider(shopPage, {
-        Text = "Max Buys Per Pass", Y = 128,
+        Text = "Max Buys Per Pass", Y = 124,
         Min = config.Shop.MinBuysPerPass, Max = config.Shop.MaxBuysPerPassLimit,
         Default = config.Shop.MaxBuysPerPass, Step = 1,
     })
@@ -612,6 +616,7 @@ return function(config)
 
         local search = Instance.new("TextBox")
         search.Name = "SeedSearch"
+        -- Ends 8 px left of the Refresh button at x = width - 86.
         search.Size = UDim2.new(1, -110, 0, 22)
         search.Position = UDim2.fromOffset(16, 174)
         search.BackgroundColor3 = theme.panel2
@@ -636,8 +641,8 @@ return function(config)
 
         local scroll = Instance.new("ScrollingFrame")
         scroll.Name = "SeedPicker"
-        scroll.Size = UDim2.new(1, -32, 0, 88)
-        scroll.Position = UDim2.fromOffset(16, 202)
+        scroll.Size = UDim2.new(1, -32, 0, 86)
+        scroll.Position = UDim2.fromOffset(16, 200)
         scroll.BackgroundColor3 = theme.panel2
         scroll.BackgroundTransparency = 0.4
         scroll.BorderSizePixel = 0
@@ -798,15 +803,16 @@ return function(config)
     gui.SeedPicker = seedPicker
 
     shopControls.BuyNow = makeButton(shopPage, {
-        Text = "Buy Now", Position = UDim2.fromOffset(16, 292),
+        Text = "Buy Now", Position = UDim2.fromOffset(16, 290),
         Size = UDim2.fromOffset(96, 24), TextSize = 11,
     })
 
+    -- Starts at x = 120, right of the Buy Now button (which ends at x = 112).
     gui.SeedChosenLabel = label({
         Parent = shopPage, Text = "Picked: none", Position = UDim2.fromOffset(120, 290),
-        Size = UDim2.new(1, -136, 0, 28), TextSize = 9, Color = theme.dim, Wrapped = true,
+        Size = UDim2.new(1, -136, 0, 24), TextSize = 9, Color = theme.dim, Wrapped = true,
     })
-    gui.ShopStatus = statusLabel(shopPage, 322)
+    gui.ShopStatus = statusLabel(shopPage, 320)
 
     -- ========================================================================
     -- PLAYER PAGE
