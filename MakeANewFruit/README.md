@@ -21,7 +21,7 @@ or show the window.
 | Farm | Auto Farm, Auto Sell All, Sell Now, Ripe Fruit Only, Tween Speed slider |
 | Shop | Auto Buy Seeds, Buy Now, Buy Every Seed, Max Buys Per Pass, seed picker with a search box |
 | Player | Anti AFK, Auto Lounge Click, Walk Speed slider |
-| Settings | Hide key, build, Unload button |
+| Settings | Hide key, build, Debug Print button, Unload button |
 
 ## Auto farm movement
 

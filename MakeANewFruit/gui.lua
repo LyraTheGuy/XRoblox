@@ -884,6 +884,18 @@ return function(config)
         TextSize = 9, Color = theme.faint,
     })
 
+    settingsControls.Debug = makeButton(settingsPage, {
+        Text = "Debug Print", Position = UDim2.fromOffset(16, 240),
+        Size = UDim2.fromOffset(200, 32),
+        Color = theme.panel2, TextColor = theme.accent2,
+        HoverColor = theme.border, Glow = false,
+    })
+    label({
+        Parent = settingsPage, Text = "Prints the remotes and the PlayerGui names.",
+        Position = UDim2.fromOffset(228, 248), Size = UDim2.fromOffset(220, 16),
+        TextSize = 9, Color = theme.faint,
+    })
+
     gui.Controls = {
         Farm = farmControls,
         Shop = shopControls,

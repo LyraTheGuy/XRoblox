@@ -984,6 +984,41 @@ return function(gui, config)
     end
 
     --------------------------------------------------------------------------
+    -- DEBUG
+    -- Prints the real game structure to the output window, so the paths in
+    -- config.lua can be checked against the game and not guessed.
+    --------------------------------------------------------------------------
+    function ctx.debugPrint()
+        print("[MakeANewFruit] ===== DEBUG =====")
+
+        local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+        if remotes then
+            local names = {}
+            for _, item in ipairs(remotes:GetChildren()) do
+                table.insert(names, item.Name .. " (" .. item.ClassName .. ")")
+            end
+            table.sort(names)
+            print("[MakeANewFruit] Remotes (" .. tostring(#names) .. "): " .. table.concat(names, ", "))
+        else
+            print("[MakeANewFruit] ReplicatedStorage.Remotes not found")
+        end
+
+        local playerGui = lp:FindFirstChild("PlayerGui")
+        local screens = {}
+        if playerGui then
+            for _, item in ipairs(playerGui:GetChildren()) do
+                if item:IsA("ScreenGui") then
+                    table.insert(screens, item.Name .. (item.Enabled and "" or " (off)"))
+                end
+            end
+        end
+        table.sort(screens)
+        print("[MakeANewFruit] PlayerGui ScreenGui (" .. tostring(#screens) .. "): " .. table.concat(screens, ", "))
+        print("[MakeANewFruit] ====================")
+        log("Debug printed to the output window", THEME.accent2)
+    end
+
+    --------------------------------------------------------------------------
     -- CHARACTER TRACKING
     --------------------------------------------------------------------------
     function ctx.applyWalkSpeed()
@@ -1151,13 +1186,20 @@ return function(gui, config)
     -- The Settings page builds its Unload button before this context exists,
     -- so its click handler is connected here.
     do
-        local unload = gui.Controls and gui.Controls.Settings and gui.Controls.Settings.Unload
+        local settings = gui.Controls and gui.Controls.Settings
+        local unload = settings and settings.Unload
         local button = unload and unload.Instance
         if button then
             bind(button.MouseButton1Click, function() ctx.destroyAll() end)
             bind(button.Activated, function() ctx.destroyAll() end)
         else
             warn("[MakeANewFruit] Unload button not found")
+        end
+        local debugButton = settings and settings.Debug and settings.Debug.Instance
+        if debugButton then
+            bind(debugButton.MouseButton1Click, function() ctx.debugPrint() end)
+        else
+            warn("[MakeANewFruit] Debug button not found")
         end
     end
 
