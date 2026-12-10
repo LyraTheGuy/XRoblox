@@ -905,6 +905,19 @@ return function(gui, config)
 
     bind(gui.CloseBtn.MouseButton1Click, function() ctx.destroyAll() end)
 
+    -- The Settings page builds its Unload button before this context exists,
+    -- so its click handler is connected here.
+    do
+        local unload = gui.Controls and gui.Controls.Settings and gui.Controls.Settings.Unload
+        local button = unload and unload.Instance
+        if button then
+            bind(button.MouseButton1Click, function() ctx.destroyAll() end)
+            bind(button.Activated, function() ctx.destroyAll() end)
+        else
+            warn("[MakeANewFruit] Unload button not found")
+        end
+    end
+
     log("MakeANewFruit loaded", THEME.accent2)
     return ctx
 end
