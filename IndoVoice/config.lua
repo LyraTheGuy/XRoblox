@@ -175,6 +175,15 @@ return {
         -- max) over the last N completed fish cycles. 0/absent falls back to
         -- the module default.
         CycleStatsWindow = 20,
+
+        -- Distance argument for the backup cast (Cast:InvokeServer(distance,
+        -- timestamp)). The loop casts with the mouse first, so this only runs
+        -- when the click produced no BaitLanded and no fishing animation.
+        CastDistance = 1.1,
+
+        -- How long to wait for BaitLanded / the fishing animation after the
+        -- backup Cast call before the attempt counts as a timeout.
+        CastSignalWait = 1.5,
     },
 
     -- Auto Mine pacing. Once the game starts the crystal's minigame, the mining
