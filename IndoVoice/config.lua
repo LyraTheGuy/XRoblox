@@ -180,6 +180,11 @@ return {
         -- (Cast:InvokeServer(distance, timestamp)). Only affects the cast; the
         -- timestamp is generated per cast.
         CastDistance = 1.1,
+
+        -- After a Cast call, how long to wait for BaitLanded / the fishing
+        -- animation before falling back to the mouse-hold cast. The server also
+        -- answers false for casts it still runs, so the answer alone is not used.
+        CastSignalWait = 1.5,
     },
 
     -- Auto Mine pacing. Once the game starts the crystal's minigame, the mining
