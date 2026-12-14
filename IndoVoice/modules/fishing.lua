@@ -270,15 +270,15 @@ return function(ctx)
             if not ctx.autoFishEnabled or ctx.destroyed then break end
             if hum.MoveDirection.Magnitude > 0.1 then continue end
 
-            -- CASTING — call the rod's Cast remote directly, then let the game's
-            -- own signals decide: BaitLanded (server -> client) or the fishing
-            -- animation. A false answer from Cast does not mean the cast failed,
-            -- so the mouse-hold fallback runs only when neither signal appears;
-            -- clicking after a good remote cast cast twice and delayed the bite.
+            -- CASTING — the mouse hold is the game's own cast path and it works,
+            -- so it goes first. Calling Cast:InvokeServer() directly made the
+            -- game print "Cast failed! Please re-equip your rod." for ~1 s and
+            -- then cast on the click anyway, so the remote is only a backup for
+            -- when the click is swallowed (for example by the hub window).
             afSetStage("Casting...")
             local castRod = getRod() or getRodFromBackpack()
             local baitLanded = false
-            local castVerified = false
+            local castVerified2 = false
 
             local baitRemote = castRod and castRod:FindFirstChild("BaitLanded")
             local baitConn = nil
@@ -290,57 +290,46 @@ return function(ctx)
 
             activeAnimConn = hum.AnimationPlayed:Connect(function(track)
                 if track.Animation and track.Animation.AnimationId == FISHING_ANIM_ID then
-                    castVerified = true
+                    castVerified2 = true
                 end
             end)
 
-            invokeCast(castRod)
+            pcall(function()
+                VIM:SendMouseButtonEvent(0, 0, 0, true, game, 0)
+            end)
 
-            if not baitLanded and not castVerified then
-                -- Small pause so a remote cast that answered false can still
-                -- show its bait before the fallback click.
-                local giveStart = tick()
-                while not baitLanded and not castVerified
-                    and (tick() - giveStart) < ft("CastSignalWait")
-                    and ctx.autoFishEnabled do
-                    task.wait(0.05)
-                end
-
-                if not baitLanded and not castVerified then
-                    pcall(function()
-                        VIM:SendMouseButtonEvent(0, 0, 0, true, game, 0)
-                    end)
-
-                    local holdDuration = ft("CastHoldMin") + math.random() * (ft("CastHoldMax") - ft("CastHoldMin"))
-                    local holdElapsed = 0
-                    while holdElapsed < holdDuration and ctx.autoFishEnabled do
-                        task.wait(0.05)
-                        holdElapsed = holdElapsed + 0.05
-                    end
-
-                    pcall(function()
-                        VIM:SendMouseButtonEvent(0, 0, 0, false, game, 0)
-                    end)
-                end
+            local holdDuration = ft("CastHoldMin") + math.random() * (ft("CastHoldMax") - ft("CastHoldMin"))
+            local holdElapsed = 0
+            while holdElapsed < holdDuration and ctx.autoFishEnabled do
+                task.wait(0.05)
+                holdElapsed = holdElapsed + 0.05
             end
 
-            if not ctx.autoFishEnabled or ctx.destroyed then
-                if baitConn then baitConn:Disconnect() end
-                if activeAnimConn then activeAnimConn:Disconnect(); activeAnimConn = nil end
-                break
-            end
+            pcall(function()
+                VIM:SendMouseButtonEvent(0, 0, 0, false, game, 0)
+            end)
 
-            -- VERIFY CAST, sharing the listeners opened before the cast
+            -- VERIFY CAST: BaitLanded (server -> client) or the fishing animation.
             afSetStage("Verify Cast...")
-
             local verifyStart = tick()
-            while not baitLanded and not castVerified
+            while not baitLanded and not castVerified2
                 and (tick() - verifyStart) < ft("VerifyCastTimeout")
                 and ctx.autoFishEnabled do
                 task.wait(0.05)
             end
 
-            castVerified = baitLanded or castVerified
+            if not baitLanded and not castVerified2 and ctx.autoFishEnabled then
+                -- Backup: the click did nothing, so ask the server directly.
+                invokeCast(castRod)
+                local backupStart = tick()
+                while not baitLanded and not castVerified2
+                    and (tick() - backupStart) < ft("CastSignalWait")
+                    and ctx.autoFishEnabled do
+                    task.wait(0.05)
+                end
+            end
+
+            local castVerified = baitLanded or castVerified2 -- click or backup cast worked
             if baitConn then baitConn:Disconnect() end
             if activeAnimConn then activeAnimConn:Disconnect(); activeAnimConn = nil end
 
