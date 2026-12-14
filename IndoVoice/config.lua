@@ -175,6 +175,11 @@ return {
         -- max) over the last N completed fish cycles. 0/absent falls back to
         -- the module default.
         CycleStatsWindow = 20,
+
+        -- Distance argument sent to the rod's Cast remote
+        -- (Cast:InvokeServer(distance, timestamp)). Only affects the cast; the
+        -- timestamp is generated per cast.
+        CastDistance = 1.1,
     },
 
     -- Auto Mine pacing. Once the game starts the crystal's minigame, the mining
