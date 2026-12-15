@@ -181,6 +181,20 @@ return function(gui, config)
     end
     ctx.log = log
 
+    -- Log colors for item rarities (pet / blind box). Unknown rarities use grey.
+    local RARITY_LOG_COLORS = {
+        common = Color3.fromRGB(160, 170, 184),
+        uncommon = Color3.fromRGB(88, 200, 110),
+        rare = Color3.fromRGB(84, 156, 255),
+        epic = Color3.fromRGB(176, 108, 255),
+        mythic = Color3.fromRGB(235, 76, 76),
+    }
+    local function rarityColor(rarity)
+        local key = string.lower(tostring(rarity or ""))
+        return RARITY_LOG_COLORS[key] or RARITY_LOG_COLORS.common
+    end
+    ctx.rarityColor = rarityColor
+
     -- Clear logs button
     bind(gui.Logs.ClearLogsBtn.MouseButton1Click, function()
         for _, child in ipairs(gui.Logs.LogScroll:GetChildren()) do

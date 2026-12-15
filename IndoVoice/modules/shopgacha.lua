@@ -7,6 +7,7 @@ return function(ctx)
     local bind = ctx.bind
     local log = ctx.log
     local sendWebhookRaw = ctx.sendWebhookRaw
+    local rarityColor = ctx.rarityColor or function() return THEME.dim end
 
     local shopGachaRolls = 0
     local shopGachaType = "Pet"
@@ -186,7 +187,10 @@ return function(ctx)
 
             gui.ShopGacha.LastResult.Text = "Last: " .. lastItemName .. " [" .. lastRarity .. "]"
             if #receivedRarities > 0 then
-                log("ShopGacha: Roll #" .. shopGachaRolls .. " → " .. table.concat(receivedRarities, ", "), THEME.dim)
+                for i, r in ipairs(receivedRarities) do
+                    local itemName = receivedNames[i] or "?"
+                    log("ShopGacha: Roll #" .. shopGachaRolls .. " → " .. itemName .. " [" .. r .. "]", rarityColor(r))
+                end
             else
                 log("ShopGacha: Roll #" .. shopGachaRolls .. " (done)", THEME.dim)
             end
@@ -195,7 +199,7 @@ return function(ctx)
             if gotStopRarity then
                 gui.ShopGacha.Status.Text = "Status: STOPPED! Got " .. lastItemName .. " [" .. lastRarity .. "]!"
                 gui.ShopGacha.Status.TextColor3 = THEME.success
-                log("ShopGacha: STOPPED - " .. lastItemName .. " (" .. lastRarity .. ") after " .. shopGachaRolls .. " rolls!", THEME.success)
+                log("ShopGacha: STOPPED - " .. lastItemName .. " (" .. lastRarity .. ") after " .. shopGachaRolls .. " rolls!", rarityColor(lastRarity))
                 ctx.shopGachaEnabled = false
                 gui.ShopGacha.ToggleBtn.Text = "Shop Gacha: OFF"
                 gui.ShopGacha.ToggleBtn.BackgroundColor3 = THEME.accent

@@ -7,6 +7,7 @@ return function(ctx)
     local bind = ctx.bind
     local log = ctx.log
     local sendWebhookRaw = ctx.sendWebhookRaw
+    local rarityColor = ctx.rarityColor or function() return THEME.dim end
 
     local autoGachaRolls = 0
     local gachaStopRarities = {}
@@ -182,7 +183,10 @@ return function(ctx)
 
             gui.Gacha.LastResult.Text = "Last: " .. lastPetName .. " [" .. lastRarity .. "]"
             if #receivedRarities > 0 then
-                log("AutoGacha: Roll #" .. autoGachaRolls .. " → " .. table.concat(receivedRarities, ", "), THEME.dim)
+                for i, r in ipairs(receivedRarities) do
+                    local petName = receivedNames[i] or "?"
+                    log("AutoGacha: Roll #" .. autoGachaRolls .. " → " .. petName .. " [" .. r .. "]", rarityColor(r))
+                end
             else
                 log("AutoGacha: Roll #" .. autoGachaRolls .. " (no rarity data)", THEME.dim)
             end
@@ -191,7 +195,7 @@ return function(ctx)
             if gotStopRarity then
                 gui.Gacha.Status.Text = "Status: STOPPED! Got " .. lastPetName .. " [" .. lastRarity .. "]!"
                 gui.Gacha.Status.TextColor3 = THEME.success
-                log("AutoGacha: STOPPED - obtained " .. lastPetName .. " (" .. lastRarity .. ") after " .. autoGachaRolls .. " rolls!", THEME.success)
+                log("AutoGacha: STOPPED - obtained " .. lastPetName .. " (" .. lastRarity .. ") after " .. autoGachaRolls .. " rolls!", rarityColor(lastRarity))
                 ctx.autoGachaEnabled = false
                 gui.Gacha.ToggleBtn.Text = "Auto Gacha: OFF"
                 gui.Gacha.ToggleBtn.BackgroundColor3 = THEME.accent
