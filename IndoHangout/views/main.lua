@@ -88,9 +88,9 @@ return function(config, components)
     main.ZIndex = 1
     main.ClipsDescendants = true
     main.Parent = canvas
-    shared.corner(main, UDim.new(0, 12))
-    shared.stroke(main, theme.divider, 1, 0.45)
-    shared.glow(main, theme.glow, 4, 0.92)
+    shared.corner(main, UDim.new(0, 14))
+    shared.stroke(main, theme.divider, 1, 0.85)
+    shared.glow(main, theme.glow, 3, 0.92)
     shared.gradient(main, theme.bg, theme.bg2, 90)
     view.Main = main
     view.MainFrame = main
@@ -107,25 +107,27 @@ return function(config, components)
     --------------------------------------------------------------------
     local topbar = Instance.new("Frame")
     topbar.Name = "TopBar"
-    topbar.Size = UDim2.new(1, 0, 0, 48)
-    topbar.BackgroundTransparency = 1
+    topbar.Size = UDim2.new(1, 0, 0, 52)
+    topbar.BackgroundColor3 = theme.topbar
+    topbar.BorderSizePixel = 0
     topbar.ZIndex = 2
     topbar.Parent = main
+    shared.corner(topbar, UDim.new(0, 14))
     view.TopBar = topbar
 
     local logo = Instance.new("Frame")
-    logo.Size = UDim2.fromOffset(12, 12)
-    logo.Position = UDim2.fromOffset(18, 18)
+    logo.Size = UDim2.fromOffset(9, 9)
+    logo.Position = UDim2.fromOffset(18, 22)
     logo.BackgroundColor3 = theme.accent
     logo.BorderSizePixel = 0
-    logo.ZIndex = 2
+    logo.ZIndex = 4
     logo.Parent = topbar
     shared.corner(logo, UDim.new(1, 0))
-    shared.glow(logo, theme.glow, 2, 0.55)
+    shared.glow(logo, theme.glow, 2, 0.45)
 
     local title = Instance.new("TextLabel")
-    title.Size = UDim2.fromOffset(220, 20)
-    title.Position = UDim2.fromOffset(38, 12)
+    title.Size = UDim2.fromOffset(240, 18)
+    title.Position = UDim2.fromOffset(36, 10)
     title.BackgroundTransparency = 1
     title.Text = win.Title
     title.TextColor3 = theme.text
@@ -136,8 +138,8 @@ return function(config, components)
     title.Parent = topbar
 
     local subtitle = Instance.new("TextLabel")
-    subtitle.Size = UDim2.fromOffset(220, 12)
-    subtitle.Position = UDim2.fromOffset(38, 32)
+    subtitle.Size = UDim2.fromOffset(240, 12)
+    subtitle.Position = UDim2.fromOffset(36, 28)
     subtitle.BackgroundTransparency = 1
     subtitle.Text = string.upper(win.Subtitle or "")
     subtitle.TextColor3 = theme.faint
@@ -149,8 +151,8 @@ return function(config, components)
 
     local minBtn = Instance.new("TextButton")
     minBtn.Name = "MinBtn"
-    minBtn.Size = UDim2.fromOffset(28, 28)
-    minBtn.Position = UDim2.fromOffset(W - 76, 10)
+    minBtn.Size = UDim2.fromOffset(28, 26)
+    minBtn.Position = UDim2.new(1, -72, 0, 13)
     minBtn.BackgroundColor3 = theme.panel2
     minBtn.Text = "—"
     minBtn.TextColor3 = theme.text
@@ -164,8 +166,8 @@ return function(config, components)
 
     local closeBtn = Instance.new("TextButton")
     closeBtn.Name = "CloseBtn"
-    closeBtn.Size = UDim2.fromOffset(28, 28)
-    closeBtn.Position = UDim2.fromOffset(W - 40, 10)
+    closeBtn.Size = UDim2.fromOffset(28, 26)
+    closeBtn.Position = UDim2.new(1, -40, 0, 13)
     -- Palette-driven danger tint (was a hardcoded warm maroon before the
     -- winter makeover): deep panel mixed with the theme's danger colour.
     closeBtn.BackgroundColor3 = theme.danger:Lerp(theme.panel, 0.78)
@@ -184,7 +186,7 @@ return function(config, components)
 
     local dragHit = Instance.new("TextButton")
     dragHit.Name = "DragHit"
-    dragHit.Size = UDim2.new(1, 0, 0, 48)
+    dragHit.Size = UDim2.new(1, -0, 0, 52)
     dragHit.BackgroundTransparency = 1
     dragHit.Text = ""
     dragHit.AutoButtonColor = false
@@ -195,8 +197,9 @@ return function(config, components)
 
     local divider = Instance.new("Frame")
     divider.Size = UDim2.new(1, 0, 0, 1)
-    divider.Position = UDim2.fromOffset(0, 48)
+    divider.Position = UDim2.fromOffset(0, 51)
     divider.BackgroundColor3 = theme.divider
+    divider.BackgroundTransparency = 0.4
     divider.BorderSizePixel = 0
     divider.ZIndex = 1
     divider.Parent = main
@@ -206,14 +209,13 @@ return function(config, components)
     --------------------------------------------------------------------
     local sidebar = Instance.new("Frame")
     sidebar.Name = "Sidebar"
-    sidebar.Size = UDim2.fromOffset(150, H - 49)
-    sidebar.Position = UDim2.fromOffset(0, 49)
+    sidebar.Size = UDim2.fromOffset(160, H - 51)
+    sidebar.Position = UDim2.fromOffset(0, 51)
     sidebar.BackgroundColor3 = theme.sidebar
     sidebar.BorderSizePixel = 0
-    sidebar.ZIndex = 1
+    sidebar.ZIndex = 2
     sidebar.Parent = main
-    shared.corner(sidebar, UDim.new(0, 10))
-    shared.stroke(sidebar, theme.divider, 1, 0.4)
+    shared.stroke(sidebar, theme.divider, 1, 0.35)
     view.Sidebar = sidebar
 
     local function label(opts)
@@ -239,8 +241,8 @@ return function(config, components)
     end
 
     local chip = Instance.new("Frame")
-    chip.Size = UDim2.fromOffset(126, 24)
-    chip.Position = UDim2.new(0, 12, 1, -36)
+    chip.Size = UDim2.fromOffset(136, 24)
+    chip.Position = UDim2.new(0, 12, 1, -34)
     chip.BackgroundColor3 = theme.panel2
     chip.BackgroundTransparency = 0.6
     chip.BorderSizePixel = 0
@@ -252,12 +254,18 @@ return function(config, components)
         TextXAlignment = Enum.TextXAlignment.Center,
     })
 
+    label({
+        Parent = sidebar, Text = "NAVIGATION", Position = UDim2.fromOffset(18, 20),
+        Size = UDim2.new(1, -36, 0, 12), TextSize = 8, Font = Enum.Font.GothamBold,
+        Color = theme.faint, ZIndex = 3,
+    })
+
     --------------------------------------------------------------------
     -- STATUS STRIP
     --------------------------------------------------------------------
     local statusLabel = Instance.new("TextLabel")
-    statusLabel.Size = UDim2.new(1, -174, 0, 16)
-    statusLabel.Position = UDim2.new(0, 162, 1, -22)
+    statusLabel.Size = UDim2.new(1, -192, 0, 16)
+    statusLabel.Position = UDim2.new(0, 176, 1, -22)
     statusLabel.BackgroundTransparency = 1
     statusLabel.Text = "Ready"
     statusLabel.TextColor3 = theme.faint
@@ -284,13 +292,14 @@ return function(config, components)
     local function makePage()
         local scroll = Instance.new("ScrollingFrame")
         scroll.Name = "Page"
-        scroll.Size = UDim2.new(1, -174, 1, -85)
-        scroll.Position = UDim2.fromOffset(162, 61)
+        scroll.Size = UDim2.new(1, -192, 1, -84)
+        scroll.Position = UDim2.fromOffset(176, 62)
         scroll.BackgroundColor3 = theme.panel
-        scroll.BackgroundTransparency = 0.55
+        scroll.BackgroundTransparency = 0.25
         scroll.BorderSizePixel = 0
         scroll.ScrollBarThickness = 4
-        scroll.ScrollBarImageColor3 = theme.accentDark
+        scroll.ScrollBarImageColor3 = theme.accent
+        scroll.ScrollBarImageTransparency = 0.35
         scroll.CanvasSize = UDim2.new(0, 0, 0, 0)
         scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
         scroll.ZIndex = 1
@@ -300,14 +309,14 @@ return function(config, components)
         shared.stroke(scroll, theme.divider, 1, 0.5)
 
         local pad = Instance.new("UIPadding")
-        pad.PaddingLeft = UDim.new(0, 10)
-        pad.PaddingRight = UDim.new(0, 10)
-        pad.PaddingTop = UDim.new(0, 6)
-        pad.PaddingBottom = UDim.new(0, 8)
+        pad.PaddingLeft = UDim.new(0, 12)
+        pad.PaddingRight = UDim.new(0, 12)
+        pad.PaddingTop = UDim.new(0, 10)
+        pad.PaddingBottom = UDim.new(0, 12)
         pad.Parent = scroll
 
         local layout = Instance.new("UIListLayout")
-        layout.Padding = UDim.new(0, 6)
+        layout.Padding = UDim.new(0, 8)
         layout.SortOrder = Enum.SortOrder.LayoutOrder
         layout.Parent = scroll
 
@@ -330,8 +339,9 @@ return function(config, components)
             if tab then
                 tab.Active = active
                 shared.tween(tab.Button, {
-                    TextColor3 = active and Color3.new(1, 1, 1) or theme.dim,
-                    BackgroundTransparency = active and 0.88 or 1,
+                    BackgroundColor3 = theme.panel2,
+                    TextColor3 = active and theme.text or theme.dim,
+                    BackgroundTransparency = active and 0 or 1,
                 }, 0.14)
                 shared.tween(tab.Indicator, { BackgroundTransparency = active and 0 or 1 }, 0.14)
             end
@@ -349,10 +359,11 @@ return function(config, components)
     end
 
     local function makeTab(name, index)
-        local y = 70 + (index - 1) * 42
+        local y = 42 + (index - 1) * 42
         local btn = Instance.new("TextButton")
-        btn.Size = UDim2.new(1, -24, 0, 34)
-        btn.Position = UDim2.fromOffset(12, y)
+        btn.Size = UDim2.new(1, -20, 0, 36)
+        btn.Position = UDim2.fromOffset(10, y)
+        btn.BackgroundColor3 = theme.panel2
         btn.BackgroundTransparency = 1
         btn.Text = name
         btn.TextColor3 = theme.dim
@@ -361,16 +372,16 @@ return function(config, components)
         btn.TextXAlignment = Enum.TextXAlignment.Left
         btn.AutoButtonColor = false
         btn.BorderSizePixel = 0
-        btn.ZIndex = 2
+        btn.ZIndex = 3
         btn.Parent = sidebar
-        shared.corner(btn, UDim.new(0, 6))
+        shared.corner(btn, UDim.new(0, 8))
         local pad = Instance.new("UIPadding")
-        pad.PaddingLeft = UDim.new(0, 12)
+        pad.PaddingLeft = UDim.new(0, 14)
         pad.Parent = btn
 
         local indicator = Instance.new("Frame")
-        indicator.Size = UDim2.fromOffset(3, 18)
-        indicator.Position = UDim2.new(1, -9, 0.5, -9)
+        indicator.Size = UDim2.fromOffset(3, 16)
+        indicator.Position = UDim2.new(0, 0, 0.5, -8)
         indicator.BackgroundColor3 = theme.accent
         indicator.BackgroundTransparency = 1
         indicator.BorderSizePixel = 0
@@ -379,7 +390,7 @@ return function(config, components)
 
         btn.MouseEnter:Connect(function()
             if not (view.Tabs[name] and view.Tabs[name].Active) then
-                shared.tween(btn, { TextColor3 = theme.text, BackgroundTransparency = 0.92 }, 0.12)
+                shared.tween(btn, { TextColor3 = theme.text, BackgroundTransparency = 0.55 }, 0.12)
             end
         end)
         btn.MouseLeave:Connect(function()
@@ -416,21 +427,21 @@ return function(config, components)
         local row = Instance.new("Frame")
         row.Name = "Feature"
         row.Size = UDim2.new(1, 0, 0, height or 32)
-        row.BackgroundColor3 = theme.panel
-        row.BackgroundTransparency = 0.35
+        row.BackgroundColor3 = theme.panel2
+        row.BackgroundTransparency = 0.45
         row.BorderSizePixel = 0
         row.ZIndex = 2
         row.LayoutOrder = nextOrder()
         row.Parent = parent
         shared.corner(row, UDim.new(0, 8))
-        shared.stroke(row, theme.divider, 1, 0.5)
+        shared.stroke(row, theme.divider, 1, 0.55)
         return row
     end
 
     local function rowLabel(row, text, width)
         return label({
             Parent = row, Text = text or "", Position = UDim2.fromOffset(12, 0),
-            Size = UDim2.new(0, width or 110, 1, 0), TextSize = 11, Color = theme.text,
+            Size = UDim2.new(0, width or 200, 1, 0), TextSize = 11, Color = theme.text,
             TextTruncate = Enum.TextTruncate.AtEnd,
             -- above the row's own ZIndex so the panel can never cover the text
             ZIndex = 4,
@@ -441,8 +452,8 @@ return function(config, components)
 
     function comps.createSectionLabel(parent, text)
         local lbl = label({
-            Parent = parent, Text = text or "", Position = UDim2.fromOffset(2, 0),
-            Size = UDim2.new(1, -6, 0, 18), TextSize = 11, Color = theme.faint,
+            Parent = parent, Text = string.upper(text or ""), Position = UDim2.fromOffset(4, 0),
+            Size = UDim2.new(1, -8, 0, 20), TextSize = 9, Color = theme.accent2,
             Font = Enum.Font.GothamBold,
         })
         lbl.LayoutOrder = nextOrder()
@@ -450,7 +461,7 @@ return function(config, components)
     end
 
     function comps.createToggle(parent, labelText, default, callback)
-        local row = featureRow(parent, 30)
+        local row = featureRow(parent, 34)
         rowLabel(row, labelText)
         local handle = toggle({
             Parent = row, Default = default and true or false,
@@ -470,11 +481,11 @@ return function(config, components)
     end
 
     function comps.createTextbox(parent, labelText, placeholder)
-        local row = featureRow(parent, 32)
+        local row = featureRow(parent, 36)
         rowLabel(row, labelText)
         local field = textinput({
-            Parent = row, Size = UDim2.fromOffset(200, 24),
-            AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0),
+            Parent = row, Size = UDim2.fromOffset(190, 26),
+            AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0),
             Placeholder = placeholder or "", ZIndex = 3,
         })
         field.Instance.ZIndex = 3
@@ -491,10 +502,12 @@ return function(config, components)
     end
 
     function comps.createButton(parent, labelText, callback)
-        local row = featureRow(parent, 34)
+        local row = featureRow(parent, 40)
         local handle = button({
-            Parent = row, Size = UDim2.new(1, -8, 0, 26), Position = UDim2.fromOffset(4, 4),
-            Text = labelText or "Button", TextSize = 11, ZIndex = 3, Glow = false,
+            Parent = row, Size = UDim2.new(1, -8, 0, 30), Position = UDim2.fromOffset(4, 5),
+            Text = labelText or "Button", TextSize = 11, Color = theme.accent,
+            TextColor = theme.bg, HoverColor = theme.accent2,
+            CornerRadius = UDim.new(0, 8), ZIndex = 3, Glow = false,
         })
         handle.Instance.MouseButton1Click:Connect(function()
             pcall(callback)
@@ -508,11 +521,11 @@ return function(config, components)
     end
 
     function comps.createDropdown(parent, labelText, options, defaultIndex, callback)
-        local row = featureRow(parent, 32)
+        local row = featureRow(parent, 36)
         rowLabel(row, labelText)
         local handle = dropdown({
-            Parent = row, Size = UDim2.fromOffset(200, 26),
-            AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0),
+            Parent = row, Size = UDim2.fromOffset(210, 28),
+            AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0),
             Items = options or {}, Default = options and (defaultIndex and options[defaultIndex] or options[1]),
             ItemHeight = 24, ZIndex = 12,
         })
@@ -536,11 +549,11 @@ return function(config, components)
         max = tonumber(max) or (min + 100)
         if max <= min then max = min + 1 end
         step = tonumber(step) or 0
-        local row = featureRow(parent, 34)
-        rowLabel(row, labelText, 150)
+        local row = featureRow(parent, 38)
+        rowLabel(row, labelText, 176)
         local valLabel = label({
             Parent = row, Text = "", AnchorPoint = Vector2.new(1, 0),
-            Position = UDim2.new(1, -44, 0, 4), Size = UDim2.fromOffset(40, 14),
+            Position = UDim2.new(1, -12, 0, 6), Size = UDim2.fromOffset(42, 14),
             TextSize = 10, Color = theme.accentGlow, Font = Enum.Font.GothamBold,
             TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 3,
         })
@@ -555,9 +568,9 @@ return function(config, components)
         local initialRatio = ((tonumber(default) or min) - min) / (max - min)
         local handle = slider({
             Parent = row,
-            Size = UDim2.new(1, -186, 0, 6),
+            Size = UDim2.new(1, -270, 0, 6),
             AnchorPoint = Vector2.new(0, 0.5),
-            Position = UDim2.new(0, 150, 0.5, -3),
+            Position = UDim2.new(0, 202, 0.5, 0),
             Default = initialRatio,
             TrackThickness = 6, ZIndex = 3,
         })
@@ -619,15 +632,15 @@ return function(config, components)
             do
                 local donateRow = Instance.new("Frame")
                 donateRow.Size = UDim2.new(1, 0, 0, 30)
-                donateRow.BackgroundColor3 = theme.panel
-                donateRow.BackgroundTransparency = 0.5
+                donateRow.BackgroundColor3 = theme.panel2
+                donateRow.BackgroundTransparency = 0.35
                 donateRow.BorderSizePixel = 0
                 donateRow.LayoutOrder = nextOrder()
                 donateRow.Parent = about
                 shared.corner(donateRow, UDim.new(0, 8))
                 label({
                     Parent = donateRow, Text = "Saweria: saweria.co/ahzencal",
-                    Position = UDim2.fromOffset(10, 0), Size = UDim2.new(1, -100, 1, 0),
+                    Position = UDim2.fromOffset(10, 0), Size = UDim2.new(1, -108, 1, 0),
                     TextSize = 12, Color = theme.text, Font = Enum.Font.GothamBold,
                 })
                 local copyBtn = Instance.new("TextButton")
@@ -636,7 +649,7 @@ return function(config, components)
                 copyBtn.AnchorPoint = Vector2.new(1, 0.5)
                 copyBtn.Position = UDim2.new(1, -6, 0.5, 0)
                 copyBtn.BackgroundColor3 = theme.accent
-                copyBtn.TextColor3 = Color3.new(1, 1, 1)
+                copyBtn.TextColor3 = theme.bg
                 copyBtn.Font = Enum.Font.GothamBold
                 copyBtn.TextSize = 11
                 copyBtn.Text = "Copy"

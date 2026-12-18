@@ -5,7 +5,7 @@ return {
     Window = {
         Title = "Silent Hub",
         Subtitle = "Universal Autoclicker",
-        Size = Vector2.new(400, 420),
+        Size = Vector2.new(420, 520),
     },
 
     Build = "v3.0",
@@ -33,22 +33,23 @@ return {
     },
 
     Theme = {
-        bg = Color3.fromRGB(16, 16, 22),
-        bg2 = Color3.fromRGB(22, 22, 30),
-        panel = Color3.fromRGB(24, 24, 32),
-        panel2 = Color3.fromRGB(32, 32, 42),
-        sidebar = Color3.fromRGB(18, 18, 26),
-        topbar = Color3.fromRGB(20, 20, 28),
-        text = Color3.fromRGB(235, 235, 245),
-        dim = Color3.fromRGB(130, 130, 145),
-        faint = Color3.fromRGB(105, 105, 122),
-        accent = Color3.fromRGB(0, 170, 255),
-        accent2 = Color3.fromRGB(90, 200, 255),
-        glow = Color3.fromRGB(90, 200, 255),
-        divider = Color3.fromRGB(38, 38, 50),
-        success = Color3.fromRGB(80, 220, 140),
-        danger = Color3.fromRGB(255, 80, 100),
-        warn = Color3.fromRGB(255, 200, 80),
+        -- MakeANewFruit palette (green accent on dark neutral)
+        bg = Color3.fromRGB(10, 13, 10),
+        bg2 = Color3.fromRGB(14, 18, 14),
+        panel = Color3.fromRGB(18, 23, 18),
+        panel2 = Color3.fromRGB(26, 33, 25),
+        sidebar = Color3.fromRGB(7, 10, 7),
+        topbar = Color3.fromRGB(12, 16, 12),
+        text = Color3.fromRGB(255, 255, 255),
+        dim = Color3.fromRGB(190, 202, 188),
+        faint = Color3.fromRGB(120, 134, 118),
+        accent = Color3.fromRGB(116, 219, 108),
+        accent2 = Color3.fromRGB(170, 245, 152),
+        glow = Color3.fromRGB(150, 245, 130),
+        divider = Color3.fromRGB(40, 54, 38),
+        success = Color3.fromRGB(116, 219, 108),
+        danger = Color3.fromRGB(232, 96, 96),
+        warn = Color3.fromRGB(240, 190, 90),
     },
 
     ComponentDefaults = {

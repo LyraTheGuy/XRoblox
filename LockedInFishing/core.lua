@@ -2,7 +2,7 @@
 -- Controller layer. Receives (view, config) from main.lua and binds every
 -- feature to the GUI controls. Sections:
 --   Services / State / Helpers / Remotes / Fishing / Visuals / Zones
---   / ESP / Fish TP / Movement / Waypoints / Profiles / Keybinds / Runtime
+--   / ESP / Fish TP / Waypoints / Profiles / Keybinds / Runtime
 
 return function(view, config)
     local Players = game:GetService("Players")
@@ -46,11 +46,67 @@ return function(view, config)
     end
 
     local Settings = deepCopy(DEFAULTS)
+    local saveSettingsSoon
     local ActiveFishTP = {}
     for _, list in ipairs({ FishTPCfg.Mythic, FishTPCfg.Legendary }) do
         for _, name in ipairs(list) do
             ActiveFishTP[name] = false
         end
+    end
+
+    -- Merge saved settings (from settings.json) into Settings with type checks.
+    -- Bad keys or bad value types are skipped, so a corrupt file falls back to defaults.
+    local function applySettingsTable(source)
+        if type(source) ~= "table" then
+            return
+        end
+        for k, v in pairs(source) do
+            local default = DEFAULTS[k]
+            if type(k) == "string" and default ~= nil and type(v) == type(default) then
+                if k == "TPPoints" then
+                    local points = {}
+                    for name, point in pairs(v) do
+                        if type(name) == "string" and type(point) == "table"
+                            and type(point[1]) == "number" and type(point[2]) == "number" and type(point[3]) == "number" then
+                            points[name] = { point[1], point[2], point[3] }
+                        end
+                    end
+                    Settings[k] = points
+                elseif k == "Theme" then
+                    if config.Themes[v] then
+                        Settings[k] = v
+                    end
+                elseif k == "AntiAFKInterval" then
+                    Settings[k] = math.clamp(tonumber(v) or default, AntiAFKCfg.MinInterval or 15, AntiAFKCfg.MaxInterval or 180)
+                elseif string.sub(k, -7) == "Keybind" or k == "ToggleUI" then
+                    local valid = v == ""
+                    if not valid then
+                        pcall(function()
+                            valid = Enum.KeyCode[v] ~= Enum.KeyCode.Unknown
+                        end)
+                    end
+                    Settings[k] = valid and v or ""
+                else
+                    Settings[k] = type(v) == "table" and deepCopy(v) or v
+                end
+            end
+        end
+    end
+
+    local function applyFishTPTable(source)
+        if type(source) ~= "table" then
+            return
+        end
+        for fishName, enabled in pairs(source) do
+            if ActiveFishTP[fishName] ~= nil then
+                ActiveFishTP[fishName] = enabled == true
+            end
+        end
+    end
+
+    if type(config.LoadedSettings) == "table" then
+        applySettingsTable(config.LoadedSettings.settings)
+        applyFishTPTable(config.LoadedSettings.fishTP)
     end
 
     local CurrentPhase = "Idle"
@@ -291,7 +347,8 @@ return function(view, config)
     -- Auto twitch loop
     task.spawn(function()
         while not unloaded do
-            if Settings.AutoTwitch and Action and not isIdlePhase(CurrentPhase) then
+            local typing = view.IsTyping and view.IsTyping()
+            if Settings.AutoTwitch and Action and not isIdlePhase(CurrentPhase) and not typing and not view.IsCapturing() then
                 pcall(function()
                     Action:FireServer("RightClick")
                     Action:FireServer("Twitch")
@@ -301,19 +358,40 @@ return function(view, config)
         end
     end)
 
-    -- Anti AFK loop
+    -- Anti AFK loop (double key tap + tiny look rotation, then back)
     task.spawn(function()
         while not unloaded do
             if Settings.AntiAFK then
                 local key = keyEnum(AntiAFKCfg.Key, Enum.KeyCode.RightShift)
-                pcall(function()
-                    VirtualInputManager:SendKeyEvent(true, key, false, game)
-                end)
-                task.wait(0.05)
-                pcall(function()
-                    VirtualInputManager:SendKeyEvent(false, key, false, game)
-                end)
-                task.wait(math.max(AntiAFKCfg.Interval, 5))
+                for _ = 1, 2 do
+                    if unloaded or not Settings.AntiAFK then
+                        break
+                    end
+                    pcall(function()
+                        VirtualInputManager:SendKeyEvent(true, key, false, game)
+                    end)
+                    task.wait(0.05)
+                    pcall(function()
+                        VirtualInputManager:SendKeyEvent(false, key, false, game)
+                    end)
+                    task.wait(0.08)
+                end
+                local hrp = getHRP()
+                if hrp and not unloaded and Settings.AntiAFK then
+                    local base = hrp.CFrame
+                    pcall(function()
+                        hrp.CFrame = base * CFrame.Angles(0, math.rad(2), 0)
+                    end)
+                    task.wait(0.1)
+                    if hrp.Parent and not unloaded and Settings.AntiAFK then
+                        pcall(function()
+                            hrp.CFrame = base
+                        end)
+                    end
+                end
+                local interval = tonumber(Settings.AntiAFKInterval) or AntiAFKCfg.Interval
+                interval = math.clamp(interval, AntiAFKCfg.MinInterval or 15, AntiAFKCfg.MaxInterval or 180)
+                task.wait(math.max(interval, 5))
             else
                 task.wait(0.5)
             end
@@ -1477,6 +1555,7 @@ return function(view, config)
                 if refreshWaypoints then
                     refreshWaypoints()
                 end
+                saveSettingsSoon()
                 log("Waypoint deleted: " .. name, "warn")
             end
         end,
@@ -1505,6 +1584,7 @@ return function(view, config)
             end
             name = "Point_" .. tostring(count + 1)
         end
+        local existed = Settings.TPPoints[name] ~= nil
         local pos = hrp.Position
         Settings.TPPoints[name] = {
             math.floor(pos.X * 10 + 0.5) / 10,
@@ -1512,11 +1592,17 @@ return function(view, config)
             math.floor(pos.Z * 10 + 0.5) / 10,
         }
         refreshWaypoints()
+        saveSettingsSoon()
         if Controls.WaypointName then
             Controls.WaypointName.SetText("", false)
         end
-        log("Waypoint saved: " .. name, "ok")
-        toast("Waypoints", "Saved \"" .. name .. "\" at your position.", "ok")
+        if existed then
+            log("Waypoint updated: " .. name, "ok")
+            toast("Waypoints", "Updated \"" .. name .. "\" to your position.", "ok")
+        else
+            log("Waypoint saved: " .. name, "ok")
+            toast("Waypoints", "Saved \"" .. name .. "\" at your position.", "ok")
+        end
     end
 
     ----------------------------------------------------------------------------
@@ -1526,7 +1612,7 @@ return function(view, config)
     local AUTOLOAD_PATH = SaveFolder .. "/autoload.txt"
 
     local function profilePath(name)
-        return SaveFolder .. "/" .. name ".json"
+        return SaveFolder .. "/" .. name .. ".json"
     end
 
     local function safeWrite(path, content)
@@ -1548,6 +1634,46 @@ return function(view, config)
         end
         local ok, content = pcall(readfile, path)
         return ok and content or nil
+    end
+
+    local SETTINGS_PATH = SaveFolder .. "/" .. (config.SettingsFile or "settings.json")
+    local settingsSaveToken = 0
+
+    local function buildSettingsSnapshot()
+        local settingsCopy = {}
+        for k, v in pairs(Settings) do
+            settingsCopy[k] = (type(v) == "table") and deepCopy(v) or v
+        end
+        local fishState = {}
+        for name, enabled in pairs(ActiveFishTP) do
+            fishState[name] = enabled
+        end
+        return {
+            version = 1,
+            savedAt = os.time(),
+            settings = settingsCopy,
+            fishTP = fishState,
+        }
+    end
+
+    local function saveSettingsNow()
+        ensureFolder()
+        local ok, encoded = pcall(function()
+            return HttpService:JSONEncode(buildSettingsSnapshot())
+        end)
+        if ok and encoded then
+            safeWrite(SETTINGS_PATH, encoded)
+        end
+    end
+
+    saveSettingsSoon = function()
+        settingsSaveToken = settingsSaveToken + 1
+        local token = settingsSaveToken
+        task.delay(0.3, function()
+            if token == settingsSaveToken and not unloaded then
+                saveSettingsNow()
+            end
+        end)
     end
 
     local function readIndex()
@@ -1587,20 +1713,9 @@ return function(view, config)
     end
 
     local function buildSaveData()
-        local settingsCopy = {}
-        for k, v in pairs(Settings) do
-            settingsCopy[k] = (type(v) == "table") and deepCopy(v) or v
-        end
-        local fishState = {}
-        for name, enabled in pairs(ActiveFishTP) do
-            fishState[name] = enabled
-        end
-        return {
-            version = 2,
-            savedAt = os.time(),
-            settings = settingsCopy,
-            fishTP = fishState,
-        }
+        local data = buildSettingsSnapshot()
+        data.version = 2
+        return data
     end
 
     local function saveProfile(name, silent)
@@ -1661,6 +1776,9 @@ return function(view, config)
                 end
             end
         end
+        if Controls.Theme and Controls.Theme.SetSelected and Settings.Theme then
+            Controls.Theme.SetSelected(Settings.Theme, false)
+        end
     end
 
     local function applyLoadedState()
@@ -1716,25 +1834,14 @@ return function(view, config)
             end
             return false
         end
-        if type(decoded.settings) == "table" then
-            for k, v in pairs(decoded.settings) do
-                if DEFAULTS[k] ~= nil and type(v) == type(DEFAULTS[k]) then
-                    Settings[k] = (type(v) == "table") and deepCopy(v) or v
-                end
-            end
-        end
-        if type(decoded.fishTP) == "table" then
-            for fishName, enabled in pairs(decoded.fishTP) do
-                if ActiveFishTP[fishName] ~= nil then
-                    ActiveFishTP[fishName] = enabled and true or false
-                end
-            end
-        end
+        applySettingsTable(decoded.settings)
+        applyFishTPTable(decoded.fishTP)
         if Controls.ProfileDropdown then
             Controls.ProfileDropdown.SetSelected(name, false)
         end
         syncControlsFromSettings()
         applyLoadedState()
+        saveSettingsNow()
         if Settings.AutoLoadConfig then
             safeWrite(AUTOLOAD_PATH, name)
         end
@@ -1798,13 +1905,124 @@ return function(view, config)
         resetVisuals(true)
         syncControlsFromSettings()
         applyLoadedState()
+        saveSettingsNow()
         log("Settings reset to defaults", "ok")
         toast("Settings", "All settings are back to their defaults.", "ok")
+    end
+    ----------------------------------------------------------------------------
+    -- Keybind conflict check
+    ----------------------------------------------------------------------------
+    local KEYBIND_KEYS = {
+        { Key = "ToggleUI", Label = "Hide GUI" },
+        { Key = "AutoCastKeybind", Label = "Auto Cast" },
+        { Key = "TwitchKeybind", Label = "Auto Twitch" },
+    }
+
+    local function checkKeybindConflicts(changedKey, silent)
+        local value = Settings[changedKey]
+        if type(value) ~= "string" or value == "" then
+            return nil
+        end
+        for _, entry in ipairs(KEYBIND_KEYS) do
+            if entry.Key ~= changedKey and Settings[entry.Key] == value then
+                local msg = ("Key %s is already used by %s"):format(value, entry.Label)
+                log("Keybind conflict: " .. msg, "warn")
+                if not silent then
+                    toast("Keybind conflict", msg .. ". Pick a different key.", "warn")
+                end
+                return entry.Key
+            end
+        end
+        return nil
     end
 
     ----------------------------------------------------------------------------
     -- Server utilities
     ----------------------------------------------------------------------------
+    local LOADER_SOURCE = ('loadstring(game:HttpGet("%s"))()'):format(config.LoaderUrl)
+
+    local function findQueueOnTeleport()
+        local ok1, q1 = pcall(function() return queue_on_teleport end)
+        if ok1 and type(q1) == "function" then
+            return q1
+        end
+        local ok2, q2 = pcall(function() return queueonteleport end)
+        if ok2 and type(q2) == "function" then
+            return q2
+        end
+        local env = (type(getgenv) == "function" and getgenv()) or _G
+        if type(env) == "table" then
+            if type(env.queue_on_teleport) == "function" then
+                return env.queue_on_teleport
+            end
+            if type(env.queueonteleport) == "function" then
+                return env.queueonteleport
+            end
+            if type(env.syn) == "table" and type(env.syn.queue_on_teleport) == "function" then
+                return env.syn.queue_on_teleport
+            end
+            if type(env.fluxus) == "table" and type(env.fluxus.queue_on_teleport) == "function" then
+                return env.fluxus.queue_on_teleport
+            end
+        end
+        local ok3, synTable = pcall(function() return syn end)
+        if ok3 and type(synTable) == "table" and type(synTable.queue_on_teleport) == "function" then
+            return synTable.queue_on_teleport
+        end
+        return nil
+    end
+
+    local function queueAutoReload()
+        if config.Reload and config.Reload.Enabled == false then
+            return false
+        end
+        local queueFn = findQueueOnTeleport()
+        if not queueFn then
+            return false
+        end
+        local ok = pcall(queueFn, LOADER_SOURCE)
+        return ok
+    end
+
+    -- Re-queue the loader on every server change: JobId change, player teleport
+    -- state, and TeleportService events (when the executor exposes them).
+    local lastJobId = game.JobId
+    track(game:GetPropertyChangedSignal("JobId"):Connect(function()
+        if unloaded then
+            return
+        end
+        if game.JobId ~= lastJobId then
+            lastJobId = game.JobId
+            saveSettingsNow()
+            queueAutoReload()
+        end
+    end))
+    pcall(function()
+        track(LocalPlayer.OnTeleport:Connect(function(state)
+            if unloaded then
+                return
+            end
+            if state == Enum.TeleportState.Started or state == Enum.TeleportState.InProgress then
+                saveSettingsNow()
+                queueAutoReload()
+            end
+        end))
+    end)
+    for _, eventName in ipairs({ "TeleportInitiated", "LocalPlayerTeleporting" }) do
+        pcall(function()
+            local sig = TeleportService[eventName]
+            if typeof(sig) == "RBXScriptSignal" then
+                track(sig:Connect(function()
+                    if unloaded then
+                        return
+                    end
+                    saveSettingsNow()
+                    queueAutoReload()
+                end))
+            end
+        end)
+    end
+
     local function serverHop()
         local placeId = game.PlaceId
         log("Server hop — searching for an open server", "info")
@@ -1856,6 +2074,8 @@ return function(view, config)
             end
             local target = candidates[math.random(1, #candidates)]
             log("Server hop — joining " .. target, "ok")
+            saveSettingsNow()
+            queueAutoReload()
             pcall(function()
                 TeleportService:TeleportToPlaceInstance(placeId, target, LocalPlayer)
             end)
@@ -1865,6 +2085,8 @@ return function(view, config)
     local function rejoinServer()
         log("Rejoining the current server", "info")
         toast("Rejoin", "Rejoining this server…", "info")
+        saveSettingsNow()
+        queueAutoReload()
         pcall(function()
             TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, LocalPlayer)
         end)
@@ -1882,6 +2104,7 @@ return function(view, config)
         control.OnChanged(function(value)
             Settings[key] = value
             handler(value)
+            saveSettingsSoon()
         end)
     end
 
@@ -1904,12 +2127,13 @@ return function(view, config)
         log("Anti AFK " .. (value and "on" or "off"), "info")
     end)
 
-    for _, key in ipairs({ "ReelDelay", "CastDelay", "TwitchDelay", "LockDuration", "TPHeight" }) do
+    for _, key in ipairs({ "ReelDelay", "CastDelay", "TwitchDelay", "LockDuration", "TPHeight", "AntiAFKInterval" }) do
         local control = Controls[key]
         if control then
             control.Set(Settings[key], false)
             control.OnChanged(function(value)
                 Settings[key] = value
+                saveSettingsSoon()
             end)
         end
     end
@@ -1924,6 +2148,8 @@ return function(view, config)
                 else
                     Settings[key] = ""
                 end
+                checkKeybindConflicts(key)
+                saveSettingsSoon()
             end)
         end
     end
@@ -2009,6 +2235,7 @@ return function(view, config)
                 control.Set(ActiveFishTP[fishName], false)
                 control.OnChanged(function(value)
                     setFishTP(fishName, value)
+                    saveSettingsSoon()
                 end)
             end
         end
@@ -2029,6 +2256,20 @@ return function(view, config)
             end)
         end
     end)
+
+    local themeControl = Controls.Theme
+    if themeControl and themeControl.SetSelected then
+        themeControl.SetSelected(Settings.Theme, false)
+        themeControl.OnSelected(function(value)
+            if type(value) ~= "string" or not config.Themes[value] then
+                return
+            end
+            Settings.Theme = value
+            saveSettingsSoon()
+            log("Theme saved: " .. value .. " (reload the script to apply it)", "info")
+            toast("Theme", "Theme saved. Reload the script to apply \"" .. value .. "\".", "info")
+        end)
+    end
 
     local function onClick(key, fn)
         local control = Controls[key]
@@ -2073,9 +2314,11 @@ return function(view, config)
 
     onClick("ResetVisuals", function()
         resetVisuals(false)
+        saveSettingsSoon()
     end)
     onClick("ResetVisualsPage", function()
         resetVisuals(false)
+        saveSettingsSoon()
     end)
     onClick("SaveWaypoint", saveWaypoint)
     onClick("ServerHop", serverHop)
@@ -2132,6 +2375,9 @@ return function(view, config)
         if view.IsCapturing and view.IsCapturing() then
             return
         end
+        if view.IsTyping and view.IsTyping() then
+            return
+        end
         local name = key.Name
         if Settings.ToggleUI ~= "" and name == Settings.ToggleUI then
             view.ToggleVisible()
@@ -2150,6 +2396,15 @@ return function(view, config)
     refreshWaypoints()
     refreshProfiles()
     syncControlsFromSettings()
+
+    for _, entry in ipairs(KEYBIND_KEYS) do
+        checkKeybindConflicts(entry.Key, true)
+    end
+
+    local reloadQueued = queueAutoReload()
+    if not reloadQueued and not (config.Reload and config.Reload.Enabled == false) then
+        log("Executor has no queue_on_teleport — auto reload after teleport is off", "warn")
+    end
 
     if Settings.DevESP then
         setDevESP(true)
@@ -2201,7 +2456,12 @@ return function(view, config)
         if unloaded then
             return
         end
+        saveSettingsNow()
         unloaded = true
+        local queueFn = findQueueOnTeleport()
+        if queueFn then
+            pcall(queueFn, "")
+        end
         hooksActive = false
         local env = (type(getgenv) == "function" and getgenv()) or _G
         if env then

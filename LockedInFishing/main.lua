@@ -83,6 +83,40 @@ local function run()
     local config = compile(fetch(BASE_URL .. "config.lua", "config.lua"), "config.lua")()
     assert(type(config) == "table", "config.lua must return a table")
 
+    -- Load auto-saved settings before the GUI is built so the saved theme applies on startup.
+    local HttpService = game:GetService("HttpService")
+    local function readSettingsFile()
+        if type(isfile) ~= "function" or type(readfile) ~= "function" then
+            return nil
+        end
+        local path = config.SaveFolder .. "/" .. (config.SettingsFile or "settings.json")
+        local okExists, exists = pcall(isfile, path)
+        if not okExists or not exists then
+            return nil
+        end
+        local okRead, raw = pcall(readfile, path)
+        if not okRead or type(raw) ~= "string" or raw == "" then
+            return nil
+        end
+        local okDecode, decoded = pcall(function()
+            return HttpService:JSONDecode(raw)
+        end)
+        if not okDecode or type(decoded) ~= "table" then
+            return nil
+        end
+        return decoded
+    end
+
+    local saved = readSettingsFile()
+    if type(saved) == "table" then
+        local savedSettings = saved.settings
+        if type(savedSettings) == "table" and type(savedSettings.Theme) == "string" and config.Themes[savedSettings.Theme] then
+            config.ThemeName = savedSettings.Theme
+            config.Theme = config.Themes[savedSettings.Theme]
+        end
+        config.LoadedSettings = saved
+    end
+
     local guiFactory = compile(fetch(BASE_URL .. "gui.lua", "gui.lua"), "gui.lua")()
     assert(type(guiFactory) == "function", "gui.lua must return a factory function")
 

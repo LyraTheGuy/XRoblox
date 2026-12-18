@@ -567,6 +567,14 @@ return function(config)
                     stopListening()
                     return
                 end
+                if key == Enum.KeyCode.Backspace or key == Enum.KeyCode.Delete then
+                    current = Enum.KeyCode.Unknown
+                    lastCaptureAt = os.clock()
+                    stopListening()
+                    refresh()
+                    notify()
+                    return
+                end
                 current = key
                 lastCaptureAt = os.clock()
                 stopListening()
@@ -580,6 +588,16 @@ return function(config)
                 stopListening()
             else
                 startListening()
+            end
+        end)
+        button.MouseButton2Click:Connect(function()
+            if listening then
+                return
+            end
+            if current ~= Enum.KeyCode.Unknown then
+                current = Enum.KeyCode.Unknown
+                refresh()
+                notify()
             end
         end)
         button.MouseEnter:Connect(function()
@@ -616,6 +634,14 @@ return function(config)
         end
         function api.Cancel()
             stopListening()
+        end
+        function api.Clear()
+            stopListening()
+            if current ~= Enum.KeyCode.Unknown then
+                current = Enum.KeyCode.Unknown
+                refresh()
+                notify()
+            end
         end
         function api.OnChanged(fn)
             table.insert(listeners, fn)
@@ -1505,7 +1531,7 @@ return function(config)
     ----------------------------------------------------------------------------
     -- Page: Dashboard
     ----------------------------------------------------------------------------
-    local dash = buildPage("Dashboard")
+    local dash, dashScroll = buildPage("Dashboard")
     do
         local card, add = makeCard(dash, "Session Overview", "Live fishing phase and counters for this session")
 
@@ -1609,8 +1635,29 @@ return function(config)
 
         -- Anti AFK + interface keybind -----------------------------------------
         local _, addInterface = makeCard(dash, "Anti AFK & Interface", "Stay in the server and control the window from the keyboard")
-        addToggleRow(addInterface, "Anti AFK", "Sends a small key tap every minute so the game does not kick you for idling", "AntiAFK", DEFAULTS.AntiAFK)
-        addKeybindRow(addInterface, "Hide GUI Key", "Shows or hides this window from the keyboard", "ToggleUI", keyEnum(DEFAULTS.ToggleUI, Enum.KeyCode.Unknown))
+        addToggleRow(addInterface, "Anti AFK", "Sends key taps and a tiny look nudge so the game does not kick you for idling", "AntiAFK", DEFAULTS.AntiAFK)
+        addSliderRow(addInterface, "Anti AFK Interval", "Seconds between anti-idle actions", "AntiAFKInterval", {
+            Min = config.AntiAFK.MinInterval or 15,
+            Max = config.AntiAFK.MaxInterval or 180,
+            Step = 5,
+            Default = DEFAULTS.AntiAFKInterval,
+            Suffix = " s",
+        })
+        addKeybindRow(addInterface, "Hide GUI Key", "Esc cancels · Backspace or right-click clears", "ToggleUI", keyEnum(DEFAULTS.ToggleUI, Enum.KeyCode.Unknown))
+
+        -- Appearance ------------------------------------------------------------
+        local _, addTheme = makeCard(dash, "Appearance", "Window colour theme — a new theme applies after the script reloads")
+        local themeOrder = {}
+        for _, name in ipairs(config.ThemeOrder or {}) do
+            if config.Themes[name] then
+                table.insert(themeOrder, name)
+            end
+        end
+        addDropdownRow(addTheme, "Theme", "Saved automatically and restored on the next start", "Theme", {
+            Items = themeOrder,
+            Default = config.ThemeName,
+            Viewport = dashScroll,
+        })
 
         -- Activity log ----------------------------------------------------------
         local _, addLog = makeCard(dash, "Activity", "Colour-coded session log — newest at the bottom")
@@ -1706,14 +1753,14 @@ return function(config)
         addSliderRow(add, "Cast Delay", "Pause between automatic casts", "CastDelay", {
             Min = 300, Max = 5000, Step = 50, Default = DEFAULTS.CastDelay, Suffix = " ms",
         })
-        addKeybindRow(add, "Auto Cast Key", "Toggles auto cast from the keyboard", "AutoCastKeybind", keyEnum(DEFAULTS.AutoCastKeybind, Enum.KeyCode.Unknown))
+        addKeybindRow(add, "Auto Cast Key", "Esc cancels · Backspace or right-click clears", "AutoCastKeybind", keyEnum(DEFAULTS.AutoCastKeybind, Enum.KeyCode.Unknown))
 
         local _, add2 = makeCard(fishingPage, "Auto Twitch", "Right-click and twitch pulses while a fish is active")
         addToggleRow(add2, "Auto Twitch", "Sends RightClick + Twitch during a fight", "AutoTwitch", DEFAULTS.AutoTwitch)
         addSliderRow(add2, "Twitch Delay", "Delay between twitch pulses", "TwitchDelay", {
             Min = 50, Max = 2000, Step = 50, Default = DEFAULTS.TwitchDelay, Suffix = " ms",
         })
-        addKeybindRow(add2, "Twitch Key", "Toggles auto twitch from the keyboard", "TwitchKeybind", keyEnum(DEFAULTS.TwitchKeybind, Enum.KeyCode.Unknown))
+        addKeybindRow(add2, "Twitch Key", "Esc cancels · Backspace or right-click clears", "TwitchKeybind", keyEnum(DEFAULTS.TwitchKeybind, Enum.KeyCode.Unknown))
     end
 
     ----------------------------------------------------------------------------
@@ -1864,20 +1911,57 @@ return function(config)
         view.SetMinimized(false)
     end)
 
+    local hiddenPill = Instance.new("TextButton")
+    hiddenPill.Name = "HiddenPill"
+    hiddenPill.Size = UDim2.fromOffset(38, 38)
+    hiddenPill.AnchorPoint = Vector2.new(1, 0)
+    hiddenPill.Position = UDim2.new(1, -14, 0, 14)
+    hiddenPill.BackgroundColor3 = theme.panel
+    hiddenPill.Text = ""
+    hiddenPill.AutoButtonColor = false
+    hiddenPill.BorderSizePixel = 0
+    hiddenPill.Visible = false
+    hiddenPill.ZIndex = 8
+    hiddenPill.Parent = gui
+    corner(hiddenPill, UDim.new(1, 0))
+    stroke(hiddenPill, theme.divider, 1, 0.45)
+    glow(hiddenPill, theme.glow, 3, 0.85)
+    local hiddenDot = Instance.new("Frame")
+    hiddenDot.Name = "Dot"
+    hiddenDot.Size = UDim2.fromOffset(10, 10)
+    hiddenDot.AnchorPoint = Vector2.new(0.5, 0.5)
+    hiddenDot.Position = UDim2.new(0.5, 0, 0.5, 0)
+    hiddenDot.BackgroundColor3 = theme.accent
+    hiddenDot.BorderSizePixel = 0
+    hiddenDot.ZIndex = 9
+    hiddenDot.Parent = hiddenPill
+    corner(hiddenDot, UDim.new(1, 0))
+    glow(hiddenDot, theme.glow, 2, 0.5)
+    hiddenPill.MouseButton1Click:Connect(function()
+        view.SetVisible(true)
+    end)
+
     local minimizedFlag = false
     function view.SetMinimized(state)
         minimizedFlag = state and true or false
         canvas.Visible = not minimizedFlag
         minimized.Visible = minimizedFlag
+        hiddenPill.Visible = false
     end
     function view.SetVisible(visible)
         if visible then
             minimizedFlag = false
             minimized.Visible = false
+            hiddenPill.Visible = false
             canvas.Visible = true
         else
             canvas.Visible = false
+            minimized.Visible = false
+            hiddenPill.Visible = true
         end
+    end
+    function view.IsVisible()
+        return canvas.Visible or minimized.Visible
     end
     function view.ToggleVisible()
         if minimizedFlag then
@@ -2198,6 +2282,13 @@ return function(config)
 
     function view.IsCapturing()
         return capturingCount > 0 or (os.clock() - lastCaptureAt) < 0.15
+    end
+
+    function view.IsTyping()
+        local ok, box = pcall(function()
+            return UserInputService:GetFocusedTextBox()
+        end)
+        return ok and box ~= nil
     end
 
     function view.Destroy()

@@ -1,9 +1,9 @@
 -- BuildABeehive/gui.lua
--- IndoVoice-style split layout with real tabs, a clean overview, and a simple
--- actions pane — now built with the LyraHub UI kit (shared primitives + the
--- button and textinput component factories). Keeps the same external contract
--- (Stats.*, ActionStats.*, CollectButton, *IntervalInput, DragHit, ...) so the
--- core/modules layer stays intact.
+-- LockedInFishing-style layout: dark rounded window, 52px top bar, 160px
+-- sidebar with pill tabs, card-based pages and pill/row controls.
+-- Keeps the full external contract (Stats.*, ActionStats.*, CollectButton,
+-- *IntervalInput, FlowerCheckListHost, MinimizedPanel, ...) so core/modules
+-- stay intact.
 
 return function(config, components)
     local Players = game:GetService("Players")
@@ -42,16 +42,52 @@ return function(config, components)
         l.TextSize = opts.TextSize or 12
         l.TextXAlignment = opts.TextXAlignment or Enum.TextXAlignment.Left
         l.TextYAlignment = opts.TextYAlignment or Enum.TextYAlignment.Center
-        l.ZIndex = opts.ZIndex or 1
+        l.ZIndex = opts.ZIndex or 2
         l.TextWrapped = opts.Wrapped or false
-        if opts.LayoutOrder then
-            l.LayoutOrder = opts.LayoutOrder
-        end
-        if opts.Visible ~= nil then
-            l.Visible = opts.Visible
-        end
+        if opts.TextTruncate then l.TextTruncate = opts.TextTruncate end
+        if opts.LayoutOrder then l.LayoutOrder = opts.LayoutOrder end
+        if opts.Visible ~= nil then l.Visible = opts.Visible end
         l.Parent = opts.Parent
         return l
+    end
+
+    local function card(parent, pos, size, order)
+        local f = Instance.new("Frame")
+        f.Position = pos
+        f.Size = size
+        if order then f.LayoutOrder = order end
+        f.BackgroundColor3 = theme.panel
+        f.BackgroundTransparency = 0.08
+        f.BorderSizePixel = 0
+        f.ZIndex = 2
+        f.Parent = parent
+        shared.corner(f, UDim.new(0, 10))
+        shared.stroke(f, theme.divider or theme.panel2, 1, 0.5)
+        return f
+    end
+
+    local function sectionHeader(parent, text, subText, rightInset)
+        local bar = Instance.new("Frame")
+        bar.Size = UDim2.fromOffset(3, 16)
+        bar.Position = UDim2.fromOffset(0, 5)
+        bar.BackgroundColor3 = theme.accent
+        bar.BorderSizePixel = 0
+        bar.ZIndex = 3
+        bar.Parent = parent
+        shared.corner(bar, UDim.new(1, 0))
+        local width = -(12 + (rightInset or 0))
+
+        label({
+            Parent = parent, Text = text, Position = UDim2.fromOffset(12, 2),
+            Size = UDim2.new(1, width, 0, 22), TextSize = 16, Font = Enum.Font.GothamBold,
+            Color = theme.text,
+        })
+        if subText then
+            label({
+                Parent = parent, Text = subText, Position = UDim2.fromOffset(12, 24),
+                Size = UDim2.new(1, width, 0, 14), TextSize = 10, Color = theme.dim,
+            })
+        end
     end
 
     -- ═══════════════════════════════════════════
@@ -62,170 +98,190 @@ return function(config, components)
     main.Size = UDim2.fromOffset(W, H)
     main.AnchorPoint = Vector2.new(0.5, 0.5)
     main.Position = UDim2.new(0.5, 0, 0.5, 0)
-    main.BackgroundColor3 = theme.bg or Color3.fromRGB(18, 18, 24)
+    main.BackgroundColor3 = theme.bg or Color3.fromRGB(12, 12, 12)
     main.BorderSizePixel = 0
     main.ZIndex = 2
     main.ClipsDescendants = true
     main.Parent = screenGui
-    shared.corner(main, UDim.new(0, 12))
-    shared.stroke(main, theme.divider or theme.panel2, 1, 0.45)
-    shared.glow(main, theme.glow or theme.accent, 4, 0.92)
+    shared.corner(main, UDim.new(0, 14))
+    shared.stroke(main, theme.divider or theme.panel2, 1, 0.85)
+    shared.glow(main, theme.glow or theme.accent, 3, 0.92)
     shared.gradient(main, theme.bg, theme.bg2, 90)
 
     local shadow = shared.shadow(main)
 
+    -- ═══════════════════════════════════════════
+    -- TOP BAR (52px)
+    -- ═══════════════════════════════════════════
     local topBar = Instance.new("Frame")
-    topBar.Size = UDim2.new(1, 0, 0, 36)
-    topBar.BackgroundTransparency = 1
-    topBar.Active = true
-    topBar.ZIndex = 2
+    topBar.Name = "TopBar"
+    topBar.Size = UDim2.new(1, 0, 0, 52)
+    topBar.BackgroundColor3 = theme.topbar or theme.bg2
+    topBar.BorderSizePixel = 0
+    topBar.ZIndex = 3
     topBar.Parent = main
+    shared.corner(topBar, UDim.new(0, 14))
+
+    local topLine = Instance.new("Frame")
+    topLine.Size = UDim2.new(1, 0, 0, 1)
+    topLine.Position = UDim2.new(0, 0, 1, -1)
+    topLine.BackgroundColor3 = theme.divider or theme.panel2
+    topLine.BackgroundTransparency = 0.4
+    topLine.BorderSizePixel = 0
+    topLine.ZIndex = 4
+    topLine.Parent = topBar
 
     local logo = Instance.new("Frame")
-    logo.Size = UDim2.fromOffset(10, 10)
-    logo.Position = UDim2.fromOffset(16, 13)
-    logo.BackgroundColor3 = theme.accent or Color3.fromRGB(80, 180, 255)
+    logo.Size = UDim2.fromOffset(9, 9)
+    logo.Position = UDim2.fromOffset(18, 22)
+    logo.BackgroundColor3 = theme.accent
     logo.BorderSizePixel = 0
+    logo.ZIndex = 4
     logo.Parent = topBar
     shared.corner(logo, UDim.new(1, 0))
-    shared.glow(logo, theme.glow or theme.accent, 2, 0.55)
-
-    local title = label({
-        Parent = topBar, Text = config.Window.Title, Position = UDim2.fromOffset(34, 6),
-        Size = UDim2.fromOffset(240, 18), TextSize = 13, Font = Enum.Font.GothamBold,
-        Color = theme.text,
-    })
+    shared.glow(logo, theme.glow or theme.accent, 2, 0.45)
 
     label({
-        Parent = topBar, Text = config.Window.Subtitle, Position = UDim2.fromOffset(34, 24),
-        Size = UDim2.fromOffset(340, 10), TextSize = 8, Color = theme.faint or theme.dim,
+        Parent = topBar, Text = config.Window.Title, Position = UDim2.fromOffset(36, 10),
+        Size = UDim2.fromOffset(320, 18), TextSize = 14, Font = Enum.Font.GothamBold,
+        Color = theme.text, ZIndex = 4,
+    })
+    label({
+        Parent = topBar, Text = string.upper(config.Window.Subtitle or ""), Position = UDim2.fromOffset(36, 28),
+        Size = UDim2.fromOffset(340, 12), TextSize = 8, Font = Enum.Font.GothamBold,
+        Color = theme.faint or theme.dim, ZIndex = 4,
     })
 
     local minBtn = components.button({
-        Parent = topBar, Size = UDim2.fromOffset(28, 28), Position = UDim2.new(1, -64, 0, 4),
-        Text = "—", TextSize = 13, Color = theme.panel2, TextColor = theme.text,
-        HoverColor = theme.accent2, CornerRadius = UDim.new(0, 8), ZIndex = 3, Glow = false,
+        Parent = topBar, Size = UDim2.fromOffset(28, 26), Position = UDim2.new(1, -72, 0, 13),
+        Text = "—", TextSize = 12, Color = theme.panel2, TextColor = theme.text,
+        HoverColor = theme.accent2, CornerRadius = UDim.new(0, 8), ZIndex = 6, Glow = false,
     })
     local closeBtn = components.button({
-        Parent = topBar, Size = UDim2.fromOffset(28, 28), Position = UDim2.new(1, -32, 0, 4),
-        Text = "✕", TextSize = 12, Color = Color3.fromRGB(64, 28, 34), TextColor = theme.danger,
-        HoverColor = Color3.fromRGB(96, 38, 46), CornerRadius = UDim.new(0, 8), ZIndex = 3, Glow = false,
+        Parent = topBar, Size = UDim2.fromOffset(28, 26), Position = UDim2.new(1, -40, 0, 13),
+        Text = "✕", TextSize = 11, Color = theme.danger:Lerp(theme.panel, 0.72), TextColor = theme.danger,
+        HoverColor = theme.danger:Lerp(theme.panel, 0.4), CornerRadius = UDim.new(0, 8), ZIndex = 6, Glow = false,
     })
 
-    -- Drag hit area — stops short of the window buttons so it never covers them
     local dragHit = Instance.new("TextButton")
+    dragHit.Name = "DragHit"
     dragHit.Size = UDim2.new(1, -96, 1, 0)
     dragHit.BackgroundTransparency = 1
     dragHit.Text = ""
     dragHit.AutoButtonColor = false
     dragHit.BorderSizePixel = 0
-    dragHit.ZIndex = 2
+    dragHit.ZIndex = 5
     dragHit.Parent = topBar
 
     -- ═══════════════════════════════════════════
-    -- SIDEBAR + TABS
+    -- SIDEBAR
     -- ═══════════════════════════════════════════
     local sidebar = Instance.new("Frame")
-    sidebar.Size = UDim2.new(0, 130, 1, -36)
-    sidebar.Position = UDim2.new(0, 0, 0, 36)
+    sidebar.Name = "Sidebar"
+    sidebar.Size = UDim2.new(0, 160, 1, -64)
+    sidebar.Position = UDim2.new(0, 0, 0, 52)
     sidebar.BackgroundColor3 = theme.sidebar or theme.bg2
     sidebar.BorderSizePixel = 0
+    sidebar.ZIndex = 2
     sidebar.Parent = main
-    shared.corner(sidebar, UDim.new(0, 10))
-    shared.stroke(sidebar, theme.divider or theme.panel2, 1, 0.4)
+    shared.corner(sidebar, UDim.new(0, 0))
+    shared.stroke(sidebar, theme.divider or theme.panel2, 1, 0.35)
 
     label({
-        Parent = sidebar, Text = "Beehive", Position = UDim2.fromOffset(14, 10),
-        Size = UDim2.new(1, -28, 0, 32), TextSize = 15, Font = Enum.Font.GothamBold,
-        Color = theme.text,
-    })
-    label({
-        Parent = sidebar, Text = "Auto tools", Position = UDim2.fromOffset(14, 42),
-        Size = UDim2.new(1, -28, 0, 14), TextSize = 10, Color = theme.dim,
+        Parent = sidebar, Text = "NAVIGATION", Position = UDim2.fromOffset(18, 16),
+        Size = UDim2.new(1, -36, 0, 12), TextSize = 8, Font = Enum.Font.GothamBold,
+        Color = theme.faint or theme.dim,
     })
 
-    local sidebarLine = Instance.new("Frame")
-    sidebarLine.Size = UDim2.new(0.72, 0, 0, 1)
-    sidebarLine.AnchorPoint = Vector2.new(0.5, 0)
-    sidebarLine.Position = UDim2.new(0.5, 0, 0, 64)
-    sidebarLine.BackgroundColor3 = theme.panel2
-    sidebarLine.BorderSizePixel = 0
-    sidebarLine.Parent = sidebar
-
-    -- Tab buttons (LyraHub-styled raw buttons with hover + active indicator).
     local tabButtons = {}
     local tabActive = {}
+    local tabIndicators = {}
 
     local function makeTabButton(name, y)
         local btn = Instance.new("TextButton")
-        btn.Size = UDim2.new(1, -16, 0, 34)
-        btn.Position = UDim2.new(0, 8, 0, y)
+        btn.Size = UDim2.new(1, -20, 0, 36)
+        btn.Position = UDim2.fromOffset(10, y)
         btn.BackgroundColor3 = theme.panel2
+        btn.BackgroundTransparency = 1
         btn.Text = name
         btn.TextColor3 = theme.dim
         btn.Font = Enum.Font.GothamBold
         btn.TextSize = 12
+        btn.TextXAlignment = Enum.TextXAlignment.Left
         btn.AutoButtonColor = false
         btn.BorderSizePixel = 0
+        btn.ZIndex = 3
         btn.Parent = sidebar
         shared.corner(btn, UDim.new(0, 8))
-        shared.stroke(btn, theme.divider or theme.panel2, 1, 0.5)
+        local pad = Instance.new("UIPadding")
+        pad.PaddingLeft = UDim.new(0, 14)
+        pad.Parent = btn
 
         local indicator = Instance.new("Frame")
-        indicator.Size = UDim2.fromOffset(3, 18)
-        indicator.Position = UDim2.new(1, -10, 0.5, -9)
+        indicator.Size = UDim2.fromOffset(3, 16)
+        indicator.Position = UDim2.new(0, 0, 0.5, -8)
         indicator.BackgroundColor3 = theme.accent
         indicator.BackgroundTransparency = 1
         indicator.BorderSizePixel = 0
+        indicator.ZIndex = 4
         indicator.Parent = btn
         shared.corner(indicator, UDim.new(1, 0))
 
         btn.MouseEnter:Connect(function()
             if not tabActive[btn] then
-                shared.tween(btn, { TextColor3 = theme.text }, 0.12)
+                shared.tween(btn, { TextColor3 = theme.text, BackgroundTransparency = 0.55 }, 0.12)
             end
         end)
         btn.MouseLeave:Connect(function()
             if not tabActive[btn] then
-                shared.tween(btn, { TextColor3 = theme.dim }, 0.18)
+                shared.tween(btn, { TextColor3 = theme.dim, BackgroundTransparency = 1 }, 0.18)
             end
         end)
 
         tabButtons[name] = btn
         tabActive[btn] = false
-        return btn, indicator
+        tabIndicators[name] = indicator
+        return btn
     end
 
-    local tabOverviewBtn, tabOverviewIndicator = makeTabButton("Overview", 76)
-    local tabActionsBtn, tabActionsIndicator = makeTabButton("Actions", 118)
-    local tabBuyBtn, tabBuyIndicator = makeTabButton("Buy", 160)
-    local tabSettingsBtn, tabSettingsIndicator = makeTabButton("Settings", 202)
+    local tabOverviewBtn = makeTabButton("Overview", 40)
+    local tabActionsBtn = makeTabButton("Actions", 82)
+    local tabBuyBtn = makeTabButton("Buy", 124)
+    local tabSettingsBtn = makeTabButton("Settings", 166)
 
-    local tabIndicators = {
-        Overview = tabOverviewIndicator,
-        Actions = tabActionsIndicator,
-        Buy = tabBuyIndicator,
-        Settings = tabSettingsIndicator,
-    }
+    -- Sidebar footer chip
+    local sideChip = Instance.new("Frame")
+    sideChip.Size = UDim2.new(1, -20, 0, 24)
+    sideChip.Position = UDim2.new(0, 10, 1, -34)
+    sideChip.BackgroundColor3 = theme.panel2
+    sideChip.BackgroundTransparency = 0.5
+    sideChip.BorderSizePixel = 0
+    sideChip.ZIndex = 3
+    sideChip.Parent = sidebar
+    shared.corner(sideChip, UDim.new(1, 0))
+    label({
+        Parent = sideChip, Text = "v1.2 · LYRAHUB UI", Size = UDim2.new(1, 0, 1, 0),
+        TextSize = 8, Font = Enum.Font.GothamBold, Color = theme.faint or theme.dim,
+        TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 4,
+    })
 
     -- ═══════════════════════════════════════════
-    -- CONTENT + TABS
+    -- CONTENT + TAB PAGES
     -- ═══════════════════════════════════════════
     local content = Instance.new("Frame")
-    content.Size = UDim2.new(1, -142, 1, -48)
-    content.Position = UDim2.new(0, 136, 0, 42)
-    content.BackgroundColor3 = theme.panel
-    content.BackgroundTransparency = 0.35
-    content.BorderSizePixel = 0
+    content.Name = "Content"
+    content.Size = UDim2.new(1, -184, 1, -76)
+    content.Position = UDim2.fromOffset(172, 64)
+    content.BackgroundTransparency = 1
     content.ClipsDescendants = true
+    content.ZIndex = 2
     content.Parent = main
-    shared.corner(content, UDim.new(0, 10))
-    shared.stroke(content, theme.divider or theme.panel2, 1, 0.5)
 
     local overviewTab = Instance.new("Frame")
     overviewTab.Name = "OverviewTab"
     overviewTab.Size = UDim2.new(1, 0, 1, 0)
     overviewTab.BackgroundTransparency = 1
+    overviewTab.ZIndex = 2
     overviewTab.Parent = content
 
     local actionsTab = Instance.new("Frame")
@@ -233,17 +289,15 @@ return function(config, components)
     actionsTab.Size = UDim2.new(1, 0, 1, 0)
     actionsTab.BackgroundTransparency = 1
     actionsTab.Visible = false
+    actionsTab.ZIndex = 2
     actionsTab.Parent = content
 
-    local buyTab = Instance.new("ScrollingFrame")
+    local buyTab = Instance.new("Frame")
     buyTab.Name = "BuyTab"
     buyTab.Size = UDim2.new(1, 0, 1, 0)
     buyTab.BackgroundTransparency = 1
-    buyTab.BorderSizePixel = 0
     buyTab.Visible = false
-    buyTab.ScrollBarThickness = 3
-    buyTab.ScrollBarImageTransparency = 0.6
-    buyTab.CanvasSize = UDim2.new(0, 0, 0, 560)
+    buyTab.ZIndex = 2
     buyTab.Parent = content
 
     local settingsTab = Instance.new("ScrollingFrame")
@@ -252,28 +306,32 @@ return function(config, components)
     settingsTab.BackgroundTransparency = 1
     settingsTab.BorderSizePixel = 0
     settingsTab.Visible = false
-    settingsTab.ScrollBarThickness = 3
-    settingsTab.ScrollBarImageTransparency = 0.6
-    settingsTab.CanvasSize = UDim2.new(0, 0, 0, 480)
+    settingsTab.ScrollBarThickness = 4
+    settingsTab.ScrollBarImageColor3 = theme.accent
+    settingsTab.ScrollBarImageTransparency = 0.35
+    settingsTab.CanvasSize = UDim2.new(0, 0, 0, 0)
+    settingsTab.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    settingsTab.ZIndex = 2
     settingsTab.Parent = content
 
     local function applyTab(activeTab)
-        local showOverview = activeTab == "Overview"
-        local showActions = activeTab == "Actions"
-        local showBuy = activeTab == "Buy"
-        local showSettings = activeTab == "Settings"
-        overviewTab.Visible = showOverview
-        actionsTab.Visible = showActions
-        buyTab.Visible = showBuy
-        settingsTab.Visible = showSettings
+        local states = {
+            Overview = activeTab == "Overview",
+            Actions = activeTab == "Actions",
+            Buy = activeTab == "Buy",
+            Settings = activeTab == "Settings",
+        }
+        overviewTab.Visible = states.Overview
+        actionsTab.Visible = states.Actions
+        buyTab.Visible = states.Buy
+        settingsTab.Visible = states.Settings
 
-        local states = { Overview = showOverview, Actions = showActions, Buy = showBuy, Settings = showSettings }
         for name, btn in pairs(tabButtons) do
             local active = states[name]
             tabActive[btn] = active
             shared.tween(btn, {
-                BackgroundColor3 = active and theme.accent or theme.panel2,
-                BackgroundTransparency = active and 0.1 or 0,
+                BackgroundColor3 = active and theme.panel2 or theme.panel2,
+                BackgroundTransparency = active and 0 or 1,
                 TextColor3 = active and theme.text or theme.dim,
             }, 0.14)
             shared.tween(tabIndicators[name], { BackgroundTransparency = active and 0 or 1 }, 0.14)
@@ -287,47 +345,30 @@ return function(config, components)
     -- ═══════════════════════════════════════════
     -- OVERVIEW TAB
     -- ═══════════════════════════════════════════
-    local status = label({
-        Parent = overviewTab, Text = "Status: OFF", Position = UDim2.new(0, 12, 0, 10),
-        Size = UDim2.new(1, -120, 0, 18), TextSize = 13, Font = Enum.Font.GothamBold, Color = theme.danger,
-    })
+    sectionHeader(overviewTab, "Overview", "Live session stats and total actions performed.", 134)
 
     local statusBadge = Instance.new("Frame")
-    statusBadge.Size = UDim2.new(0, 88, 0, 20)
-    statusBadge.Position = UDim2.new(1, -96, 0, 10)
+    statusBadge.Size = UDim2.fromOffset(122, 28)
+    statusBadge.AnchorPoint = Vector2.new(1, 0)
+    statusBadge.Position = UDim2.new(1, 0, 0, 4)
     statusBadge.BackgroundColor3 = theme.panel2
+    statusBadge.BackgroundTransparency = 0.1
     statusBadge.BorderSizePixel = 0
+    statusBadge.ZIndex = 3
     statusBadge.Parent = overviewTab
-    shared.corner(statusBadge, UDim.new(0, 10))
+    shared.corner(statusBadge, UDim.new(1, 0))
     shared.stroke(statusBadge, theme.divider or theme.panel2, 1, 0.5)
 
-    label({
-        Parent = statusBadge, Text = "LIVE", Position = UDim2.new(0, 0, 0, 0),
-        Size = UDim2.new(1, 0, 1, 0), TextSize = 9, Font = Enum.Font.GothamBold,
-        Color = theme.accent2, TextXAlignment = Enum.TextXAlignment.Center,
+    local status = label({
+        Parent = statusBadge, Text = "Status: OFF", Size = UDim2.new(1, 0, 1, 0),
+        TextSize = 10, Font = Enum.Font.GothamBold, Color = theme.danger,
+        TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 4,
     })
 
-    label({
-        Parent = overviewTab, Text = "Automation dashboard", Position = UDim2.new(0, 12, 0, 34),
-        Size = UDim2.new(1, -24, 0, 26), TextSize = 18, Font = Enum.Font.GothamBold, Color = theme.text,
-    })
-    label({
-        Parent = overviewTab, Text = "Stats at a glance. Actions on the next tab.", Position = UDim2.new(0, 12, 0, 58),
-        Size = UDim2.new(1, -24, 0, 16), TextSize = 10, Color = theme.dim,
-    })
-
-    local statsFrame = Instance.new("Frame")
-    statsFrame.Size = UDim2.new(0, 300, 0, 118)
-    statsFrame.Position = UDim2.new(0, 12, 0, 82)
-    statsFrame.BackgroundColor3 = theme.panel
-    statsFrame.BorderSizePixel = 0
-    statsFrame.Parent = overviewTab
-    shared.corner(statsFrame, UDim.new(0, 10))
-    shared.stroke(statsFrame, theme.divider or theme.panel2, 1, 0.5)
-
+    local statsFrame = card(overviewTab, UDim2.fromOffset(0, 52), UDim2.new(1, 0, 0, 164))
     local statsGrid = Instance.new("UIGridLayout")
     statsGrid.CellPadding = UDim2.new(0, 8, 0, 8)
-    statsGrid.CellSize = UDim2.new(0.5, -4, 0.5, -4)
+    statsGrid.CellSize = UDim2.new(0.5, -4, 0, 70)
     statsGrid.SortOrder = Enum.SortOrder.LayoutOrder
     statsGrid.Parent = statsFrame
 
@@ -339,23 +380,35 @@ return function(config, components)
     statsPadding.Parent = statsFrame
 
     local function makeStatCard(labelText, order, parent)
-        local card = Instance.new("Frame")
-        card.BackgroundColor3 = theme.panel2
-        card.BorderSizePixel = 0
-        card.LayoutOrder = order
-        card.Parent = parent or statsFrame
-        shared.corner(card, UDim.new(0, 8))
-        shared.stroke(card, theme.divider or theme.panel2, 1, 0.5)
+        local c = Instance.new("Frame")
+        c.BackgroundColor3 = theme.panel2
+        c.BackgroundTransparency = 0.35
+        c.BorderSizePixel = 0
+        c.LayoutOrder = order
+        c.ZIndex = 3
+        c.Parent = parent or statsFrame
+        shared.corner(c, UDim.new(0, 8))
+        shared.stroke(c, theme.divider or theme.panel2, 1, 0.5)
+        local compact = parent ~= nil and parent ~= statsFrame
+
+        local dot = Instance.new("Frame")
+        dot.Size = UDim2.fromOffset(4, compact and 10 or 12)
+        dot.Position = UDim2.fromOffset(10, compact and 10 or 12)
+        dot.BackgroundColor3 = theme.accent
+        dot.BorderSizePixel = 0
+        dot.ZIndex = 4
+        dot.Parent = c
+        shared.corner(dot, UDim.new(1, 0))
 
         label({
-            Parent = card, Text = labelText, Position = UDim2.new(0, 8, 0, 5),
-            Size = UDim2.new(1, -16, 0, 12), TextSize = 9, Color = theme.dim,
-            Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Left,
+            Parent = c, Text = labelText, Position = UDim2.fromOffset(20, compact and 8 or 10),
+            Size = UDim2.new(1, -30, 0, compact and 12 or 14), TextSize = 8, Color = theme.dim,
+            Font = Enum.Font.GothamBold, ZIndex = 4,
         })
         return label({
-            Parent = card, Text = "0", Position = UDim2.new(0, 8, 0, 20),
-            Size = UDim2.new(1, -16, 0, 20), TextSize = 14, Font = Enum.Font.GothamBold,
-            TextXAlignment = Enum.TextXAlignment.Left,
+            Parent = c, Text = "0", Position = UDim2.fromOffset(10, compact and 23 or 32),
+            Size = UDim2.new(1, -20, 0, compact and 17 or 26),
+            TextSize = compact and 14 or 20, Font = Enum.Font.GothamBold, ZIndex = 4,
         })
     end
 
@@ -364,48 +417,31 @@ return function(config, components)
     local playerCountValue = makeStatCard("PLAYER COUNT", 3)
     local totalHiveValue = makeStatCard("TOTAL HIVE", 4)
 
-    -- Action counters section (fed by ctx.counts via core.lua updateStats)
-    local actionSection = Instance.new("Frame")
-    actionSection.Size = UDim2.new(1, -24, 0, 24)
-    actionSection.Position = UDim2.new(0, 12, 0, 206)
-    actionSection.BackgroundColor3 = theme.panel2
-    actionSection.BorderSizePixel = 0
-    actionSection.Parent = overviewTab
-    shared.corner(actionSection, UDim.new(0, 8))
-    shared.stroke(actionSection, theme.divider or theme.panel2, 1, 0.4)
-
+    local actionCard = card(overviewTab, UDim2.fromOffset(0, 228), UDim2.new(1, 0, 0, 148))
     label({
-        Parent = actionSection, Text = "ACTIONS PERFORMED", Position = UDim2.new(0, 10, 0, 0),
-        Size = UDim2.new(1, -90, 1, 0), TextSize = 9, Color = theme.dim, Font = Enum.Font.GothamBold,
+        Parent = actionCard, Text = "ACTIONS PERFORMED", Position = UDim2.fromOffset(14, 10),
+        Size = UDim2.new(1, -110, 0, 16), TextSize = 9, Color = theme.accent2,
+        Font = Enum.Font.GothamBold, ZIndex = 4,
     })
 
     local resetCountersBtn = components.button({
-        Parent = overviewTab, Size = UDim2.fromOffset(56, 18), Position = UDim2.new(1, -68, 0, 210),
+        Parent = actionCard, Size = UDim2.fromOffset(68, 22), Position = UDim2.new(1, -80, 0, 8),
         Text = "Reset", TextSize = 9, Color = theme.panel2, TextColor = theme.dim,
-        HoverColor = theme.accent2, CornerRadius = UDim.new(0, 6), Glow = false,
+        HoverColor = theme.accent, CornerRadius = UDim.new(0, 6), ZIndex = 5, Glow = false,
     })
 
     local actionStatsFrame = Instance.new("Frame")
-    actionStatsFrame.Size = UDim2.new(0, 300, 0, 118)
-    actionStatsFrame.Position = UDim2.new(0, 12, 0, 228)
-    actionStatsFrame.BackgroundColor3 = theme.panel
-    actionStatsFrame.BorderSizePixel = 0
-    actionStatsFrame.Parent = overviewTab
-    shared.corner(actionStatsFrame, UDim.new(0, 10))
-    shared.stroke(actionStatsFrame, theme.divider or theme.panel2, 1, 0.5)
+    actionStatsFrame.Size = UDim2.new(1, -20, 0, 100)
+    actionStatsFrame.Position = UDim2.fromOffset(10, 38)
+    actionStatsFrame.BackgroundTransparency = 1
+    actionStatsFrame.ZIndex = 3
+    actionStatsFrame.Parent = actionCard
 
     local actionStatsGrid = Instance.new("UIGridLayout")
     actionStatsGrid.CellPadding = UDim2.new(0, 8, 0, 8)
-    actionStatsGrid.CellSize = UDim2.new(0.5, -4, 0.5, -4)
+    actionStatsGrid.CellSize = UDim2.new(0.5, -4, 0, 44)
     actionStatsGrid.SortOrder = Enum.SortOrder.LayoutOrder
     actionStatsGrid.Parent = actionStatsFrame
-
-    local actionStatsPadding = Instance.new("UIPadding")
-    actionStatsPadding.PaddingTop = UDim.new(0, 8)
-    actionStatsPadding.PaddingBottom = UDim.new(0, 8)
-    actionStatsPadding.PaddingLeft = UDim.new(0, 8)
-    actionStatsPadding.PaddingRight = UDim.new(0, 8)
-    actionStatsPadding.Parent = actionStatsFrame
 
     local collectVal = makeStatCard("COLLECTED", 1, actionStatsFrame)
     local sellVal = makeStatCard("SOLD", 2, actionStatsFrame)
@@ -415,295 +451,213 @@ return function(config, components)
     -- ═══════════════════════════════════════════
     -- ACTIONS TAB
     -- ═══════════════════════════════════════════
-    label({
-        Parent = actionsTab, Text = "Actions", Position = UDim2.new(0, 12, 0, 16),
-        Size = UDim2.new(1, -24, 0, 24), TextSize = 18, Font = Enum.Font.GothamBold, Color = theme.text,
-    })
-    label({
-        Parent = actionsTab, Text = "Keep each automation toggle separate.", Position = UDim2.new(0, 12, 0, 40),
-        Size = UDim2.new(1, -24, 0, 16), TextSize = 10, Color = theme.dim,
-    })
+    sectionHeader(actionsTab, "Actions", "Each automation runs on its own interval.")
 
-    local actionCard = Instance.new("Frame")
-    actionCard.Size = UDim2.new(1, -24, 0, 248)
-    actionCard.Position = UDim2.new(0, 12, 0, 64)
-    actionCard.BackgroundColor3 = theme.panel
-    actionCard.BackgroundTransparency = 0.35
-    actionCard.BorderSizePixel = 0
-    actionCard.Parent = actionsTab
-    shared.corner(actionCard, UDim.new(0, 10))
-    shared.stroke(actionCard, theme.divider or theme.panel2, 1, 0.5)
-
-    local actionCardPad = Instance.new("UIPadding")
-    actionCardPad.PaddingTop = UDim.new(0, 10)
-    actionCardPad.PaddingBottom = UDim.new(0, 10)
-    actionCardPad.PaddingLeft = UDim.new(0, 10)
-    actionCardPad.PaddingRight = UDim.new(0, 10)
-    actionCardPad.Parent = actionCard
-
-    local actionRows = Instance.new("Frame")
-    actionRows.Size = UDim2.new(1, 0, 1, 0)
-    actionRows.BackgroundTransparency = 1
-    actionRows.Parent = actionCard
-
-    local actionList = Instance.new("UIListLayout")
-    actionList.Padding = UDim.new(0, 8)
-    actionList.SortOrder = Enum.SortOrder.LayoutOrder
-    actionList.Parent = actionRows
-
-    local function makeIntervalSetting(labelText, placeholder, default, order)
-        local row = Instance.new("Frame")
-        row.Size = UDim2.new(1, 0, 0, 28)
-        row.BackgroundTransparency = 1
-        row.LayoutOrder = order
-        row.Parent = actionRows
-
-        label({
-            Parent = row, Text = labelText, Position = UDim2.new(0, 0, 0, 0),
-            Size = UDim2.new(1, -92, 1, 0), TextSize = 10, Color = theme.dim,
-        })
-
-        return components.textinput({
-            Parent = row, Size = UDim2.new(0, 80, 1, 0), Position = UDim2.new(1, -80, 0, 0),
-            Default = default or "", Placeholder = placeholder, CornerRadius = UDim.new(0, 6),
-        })
-    end
-
-    local collectIntervalInput = makeIntervalSetting("Collect interval (s)", "2", "2", 1)
-    local sellIntervalInput = makeIntervalSetting("Sell interval (s)", "5", "5", 2)
-    local auroraIntervalInput = makeIntervalSetting("Aurora interval (s)", "5", "5", 3)
-
-    -- Action toggle buttons: kept as raw TextButtons (LyraHub-styled) because the
-    -- modules bind MouseButton1Click and core.setButtonState writes Text/Color
-    -- directly; hover/press only animate scale + transparency, never the color.
-    local function makeActionButton(text, order, color)
-        local shell = Instance.new("Frame")
-        shell.Size = UDim2.new(1, 0, 0, 34)
-        shell.BackgroundColor3 = theme.panel2
-        shell.BorderSizePixel = 0
-        shell.LayoutOrder = order
-        shell.Parent = actionRows
-        shared.corner(shell, UDim.new(0, 9))
-        shared.stroke(shell, theme.divider or theme.panel2, 1, 0.5)
-
+    -- Raw action buttons preserved for core.setButtonState (writes Text and
+    -- BackgroundColor3). The visible state comes from a synced left accent bar.
+    local function makeActionButton(shell, text, defaultColor)
         local accent = Instance.new("Frame")
-        accent.Size = UDim2.new(0, 4, 1, -10)
-        accent.Position = UDim2.new(0, 8, 0.5, 0)
+        accent.Size = UDim2.new(0, 3, 1, -14)
+        accent.Position = UDim2.new(0, 10, 0.5, 0)
         accent.AnchorPoint = Vector2.new(0, 0.5)
-        accent.BackgroundColor3 = color
+        accent.BackgroundColor3 = defaultColor
         accent.BorderSizePixel = 0
+        accent.ZIndex = 5
         accent.Parent = shell
         shared.corner(accent, UDim.new(1, 0))
+        shared.glow(accent, defaultColor, 2, 0.6)
 
         local button = Instance.new("TextButton")
         button.Size = UDim2.new(1, 0, 1, 0)
         button.BackgroundTransparency = 1
         button.AutoButtonColor = false
-        button.BackgroundColor3 = color
+        button.BackgroundColor3 = defaultColor
         button.Text = text
         button.TextColor3 = theme.text
         button.Font = Enum.Font.GothamBold
         button.TextSize = 11
         button.TextXAlignment = Enum.TextXAlignment.Left
         button.BorderSizePixel = 0
-        button.ClipsDescendants = true
+        button.ZIndex = 6
         button.Parent = shell
 
         local padding = Instance.new("UIPadding")
-        padding.PaddingLeft = UDim.new(0, 24)
+        padding.PaddingLeft = UDim.new(0, 26)
         padding.PaddingRight = UDim.new(0, 12)
-        padding.PaddingTop = UDim.new(0, 1)
         padding.Parent = button
 
-        local scale = Instance.new("UIScale")
-        scale.Parent = button
-
-        -- State color: the button body is transparent, so make the accent bar
-        -- follow the button's BackgroundColor3 (written by core.setButtonState)
-        -- so toggling ON/OFF visibly flips the accent between success/danger.
-        accent.BackgroundColor3 = button.BackgroundColor3
         button:GetPropertyChangedSignal("BackgroundColor3"):Connect(function()
             shared.tween(accent, { BackgroundColor3 = button.BackgroundColor3 }, 0.15)
         end)
 
-        -- Hover: slight lift + dim, never touching the state color
+        local scale = Instance.new("UIScale")
+        scale.Parent = button
         button.MouseEnter:Connect(function()
-            shared.tween(scale, { Scale = 1.02 }, 0.12)
-            shared.tween(button, { BackgroundTransparency = 0.18 }, 0.12)
+            shared.tween(shell, { BackgroundColor3 = theme.panel }, 0.12)
+            shared.tween(scale, { Scale = 1.015 }, 0.12)
         end)
         button.MouseLeave:Connect(function()
+            shared.tween(shell, { BackgroundColor3 = theme.panel2 }, 0.18)
             shared.tween(scale, { Scale = 1 }, 0.18)
-            shared.tween(button, { BackgroundTransparency = 1 }, 0.18)
         end)
         button.MouseButton1Down:Connect(function()
-            shared.tween(scale, { Scale = 0.97 }, 0.06)
+            shared.tween(scale, { Scale = 0.98 }, 0.06)
         end)
         button.MouseButton1Up:Connect(function()
             shared.tween(scale, { Scale = 1 }, 0.14, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
         end)
-
         return button
     end
 
-    local collectButton = makeActionButton("Collect: OFF", 4, theme.danger)
-    local sellButton = makeActionButton("Sell: OFF", 5, theme.danger)
-    local depositAuroraButton = makeActionButton("Aurora: OFF", 6, theme.danger)
+    local function makeActionCard(order, title, desc, placeholder, defaultVal)
+        local c = card(actionsTab, UDim2.new(0, 0, 0, 54 + (order - 1) * 104), UDim2.new(1, 0, 0, 94), order)
+        label({
+            Parent = c, Text = title, Position = UDim2.fromOffset(14, 10),
+            Size = UDim2.new(1, -190, 0, 18), TextSize = 12, Font = Enum.Font.GothamBold,
+            TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 4,
+        })
+        label({
+            Parent = c, Text = desc, Position = UDim2.fromOffset(14, 28),
+            Size = UDim2.new(1, -150, 0, 14), TextSize = 9, Color = theme.dim,
+            TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 4,
+        })
+
+        local intervalLbl = label({
+            Parent = c, Text = "Interval (s)", Position = UDim2.new(1, -170, 0, 12),
+            Size = UDim2.fromOffset(66, 12), TextSize = 8, Color = theme.faint or theme.dim,
+            TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 4,
+        })
+
+        local input = components.textinput({
+            Parent = c, Size = UDim2.fromOffset(82, 26), Position = UDim2.new(1, -94, 0, 8),
+            Default = defaultVal, Placeholder = placeholder, CornerRadius = UDim.new(0, 7), ZIndex = 5,
+        })
+
+        local shell = Instance.new("Frame")
+        shell.Size = UDim2.new(1, -28, 0, 34)
+        shell.Position = UDim2.fromOffset(14, 50)
+        shell.BackgroundColor3 = theme.panel2
+        shell.BackgroundTransparency = 0.1
+        shell.BorderSizePixel = 0
+        shell.ZIndex = 4
+        shell.Parent = c
+        shared.corner(shell, UDim.new(0, 8))
+        shared.stroke(shell, theme.divider or theme.panel2, 1, 0.5)
+
+        return input, shell, intervalLbl
+    end
+
+    local collectIntervalInput, collectShell = makeActionCard(1, "Auto Collect", "Collects honey from your hives on a timer.", "2", "2")
+    local collectButton = makeActionButton(collectShell, "Collect: OFF", theme.danger)
+
+    local sellIntervalInput, sellShell = makeActionCard(2, "Auto Sell", "Sells stored honey on a timer.", "5", "5")
+    local sellButton = makeActionButton(sellShell, "Sell: OFF", theme.danger)
+
+    local auroraIntervalInput, auroraShell = makeActionCard(3, "Deposit Aurora", "Deposits Aurora energy on a timer.", "5", "5")
+    local depositAuroraButton = makeActionButton(auroraShell, "Aurora: OFF", theme.danger)
 
     -- ═══════════════════════════════════════════
     -- BUY TAB
     -- ═══════════════════════════════════════════
+    sectionHeader(buyTab, "Buy Seeds", "Buys the selected flowers on a timer.")
+
+    local buyCard = card(buyTab, UDim2.fromOffset(0, 52), UDim2.new(1, 0, 0, 158))
     label({
-        Parent = buyTab, Text = "Buy", Position = UDim2.new(0, 12, 0, 24),
-        Size = UDim2.new(1, -24, 0, 26), TextSize = 18, Font = Enum.Font.GothamBold, Color = theme.text,
+        Parent = buyCard, Text = "Buys every selected flower each interval. If the stock value is missing, it still tries to buy.",
+        Position = UDim2.fromOffset(14, 10), Size = UDim2.new(1, -28, 0, 26), TextSize = 10,
+        Color = theme.dim, Wrapped = true, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 4,
     })
 
-    local buyCard = Instance.new("Frame")
-    buyCard.Size = UDim2.new(1, -24, 0, 220)
-    buyCard.Position = UDim2.new(0, 12, 0, 60)
-    buyCard.BackgroundColor3 = theme.panel
-    buyCard.BackgroundTransparency = 0.35
-    buyCard.BorderSizePixel = 0
-    buyCard.Parent = buyTab
-    shared.corner(buyCard, UDim.new(0, 10))
-    shared.stroke(buyCard, theme.divider or theme.panel2, 1, 0.5)
-
-    local buyPad = Instance.new("UIPadding")
-    buyPad.PaddingTop = UDim.new(0, 10)
-    buyPad.PaddingBottom = UDim.new(0, 10)
-    buyPad.PaddingLeft = UDim.new(0, 10)
-    buyPad.PaddingRight = UDim.new(0, 10)
-    buyPad.Parent = buyCard
-
-    local buyRows = Instance.new("Frame")
-    buyRows.Size = UDim2.new(1, 0, 1, 0)
-    buyRows.BackgroundTransparency = 1
-    buyRows.Parent = buyCard
-
-    local buyList = Instance.new("UIListLayout")
-    buyList.Padding = UDim.new(0, 8)
-    buyList.SortOrder = Enum.SortOrder.LayoutOrder
-    buyList.Parent = buyRows
-
     label({
-        Parent = buyRows, Text = "Buys selected seed every interval. If stock value is missing, it still attempts to buy.",
-        Position = UDim2.new(0, 0, 0, 0), Size = UDim2.new(1, 0, 0, 30), TextSize = 10,
-        Color = theme.dim, Wrapped = true, TextYAlignment = Enum.TextYAlignment.Top, LayoutOrder = 1,
-    })
-
-    local buySeedRow = Instance.new("Frame")
-    buySeedRow.Size = UDim2.new(1, 0, 0, 28)
-    buySeedRow.BackgroundTransparency = 1
-    buySeedRow.LayoutOrder = 2
-    buySeedRow.Parent = buyRows
-
-    label({
-        Parent = buySeedRow, Text = "Flower/Seed Id", Position = UDim2.new(0, 0, 0, 0),
-        Size = UDim2.new(1, -92, 1, 0), TextSize = 10, Color = theme.dim,
+        Parent = buyCard, Text = "Flower / Seed ID", Position = UDim2.fromOffset(14, 44),
+        Size = UDim2.new(1, -170, 0, 26), TextSize = 11, Color = theme.text, ZIndex = 4,
     })
     local buySeedInput = components.textinput({
-        Parent = buySeedRow, Size = UDim2.new(0, 80, 1, 0), Position = UDim2.new(1, -80, 0, 0),
-        Default = "Bamboo", Placeholder = "Bamboo", CornerRadius = UDim.new(0, 6),
+        Parent = buyCard, Size = UDim2.fromOffset(132, 26), Position = UDim2.new(1, -146, 0, 44),
+        Default = "Bamboo", Placeholder = "Bamboo", CornerRadius = UDim.new(0, 7), ZIndex = 5,
     })
-
-    local buyIntervalRow = Instance.new("Frame")
-    buyIntervalRow.Size = UDim2.new(1, 0, 0, 28)
-    buyIntervalRow.BackgroundTransparency = 1
-    buyIntervalRow.LayoutOrder = 3
-    buyIntervalRow.Parent = buyRows
 
     label({
-        Parent = buyIntervalRow, Text = "Buy interval (s)", Position = UDim2.new(0, 0, 0, 0),
-        Size = UDim2.new(1, -92, 1, 0), TextSize = 10, Color = theme.dim,
+        Parent = buyCard, Text = "Buy Interval (s)", Position = UDim2.fromOffset(14, 78),
+        Size = UDim2.new(1, -120, 0, 26), TextSize = 11, Color = theme.text, ZIndex = 4,
     })
     local buySeedIntervalInput = components.textinput({
-        Parent = buyIntervalRow, Size = UDim2.new(0, 80, 1, 0), Position = UDim2.new(1, -80, 0, 0),
-        Default = "120", Placeholder = "120", CornerRadius = UDim.new(0, 6),
+        Parent = buyCard, Size = UDim2.fromOffset(84, 26), Position = UDim2.new(1, -98, 0, 78),
+        Default = "120", Placeholder = "120", CornerRadius = UDim.new(0, 7), ZIndex = 5,
     })
 
-    -- Buy Seed toggle (raw + LyraHub-styled, same as the action buttons; the
-    -- auto_buy_seed module anchors its flower checklist to this button)
     local buyButtonShell = Instance.new("Frame")
-    buyButtonShell.Size = UDim2.new(1, 0, 0, 34)
+    buyButtonShell.Size = UDim2.new(1, -28, 0, 34)
+    buyButtonShell.Position = UDim2.fromOffset(14, 114)
     buyButtonShell.BackgroundColor3 = theme.panel2
+    buyButtonShell.BackgroundTransparency = 0.1
     buyButtonShell.BorderSizePixel = 0
-    buyButtonShell.LayoutOrder = 4
-    buyButtonShell.Parent = buyRows
-    shared.corner(buyButtonShell, UDim.new(0, 9))
+    buyButtonShell.ZIndex = 4
+    buyButtonShell.Parent = buyCard
+    shared.corner(buyButtonShell, UDim.new(0, 8))
     shared.stroke(buyButtonShell, theme.divider or theme.panel2, 1, 0.5)
 
-    local buyButtonAccent = Instance.new("Frame")
-    buyButtonAccent.Size = UDim2.new(0, 4, 1, -10)
-    buyButtonAccent.Position = UDim2.new(0, 8, 0.5, 0)
-    buyButtonAccent.AnchorPoint = Vector2.new(0, 0.5)
-    buyButtonAccent.BackgroundColor3 = theme.danger
-    buyButtonAccent.BorderSizePixel = 0
-    buyButtonAccent.Parent = buyButtonShell
-    shared.corner(buyButtonAccent, UDim.new(1, 0))
+    local buySeedButton = makeActionButton(buyButtonShell, "Buy Seed: OFF", theme.danger)
 
-    local buySeedButton = Instance.new("TextButton")
-    buySeedButton.Size = UDim2.new(1, 0, 1, 0)
-    buySeedButton.BackgroundTransparency = 1
-    buySeedButton.AutoButtonColor = false
-    buySeedButton.BackgroundColor3 = theme.danger
-    buySeedButton.Text = "Buy Seed: OFF"
-    buySeedButton.TextColor3 = theme.text
-    buySeedButton.Font = Enum.Font.GothamBold
-    buySeedButton.TextSize = 11
-    buySeedButton.TextXAlignment = Enum.TextXAlignment.Left
-    buySeedButton.BorderSizePixel = 0
-    buySeedButton.ClipsDescendants = true
-    buySeedButton.Parent = buyButtonShell
-
-    local buySeedButtonPadding = Instance.new("UIPadding")
-    buySeedButtonPadding.PaddingLeft = UDim.new(0, 24)
-    buySeedButtonPadding.PaddingRight = UDim.new(0, 12)
-    buySeedButtonPadding.PaddingTop = UDim.new(0, 1)
-    buySeedButtonPadding.Parent = buySeedButton
-
-    -- Same state-color treatment: the accent bar follows the button's color
-    buyButtonAccent.BackgroundColor3 = buySeedButton.BackgroundColor3
-    buySeedButton:GetPropertyChangedSignal("BackgroundColor3"):Connect(function()
-        shared.tween(buyButtonAccent, { BackgroundColor3 = buySeedButton.BackgroundColor3 }, 0.15)
-    end)
-
-    local buyScale = Instance.new("UIScale")
-    buyScale.Parent = buySeedButton
-    buySeedButton.MouseEnter:Connect(function()
-        shared.tween(buyScale, { Scale = 1.02 }, 0.12)
-        shared.tween(buySeedButton, { BackgroundTransparency = 0.18 }, 0.12)
-    end)
-    buySeedButton.MouseLeave:Connect(function()
-        shared.tween(buyScale, { Scale = 1 }, 0.18)
-        shared.tween(buySeedButton, { BackgroundTransparency = 1 }, 0.18)
-    end)
-    buySeedButton.MouseButton1Down:Connect(function()
-        shared.tween(buyScale, { Scale = 0.97 }, 0.06)
-    end)
-    buySeedButton.MouseButton1Up:Connect(function()
-        shared.tween(buyScale, { Scale = 1 }, 0.14, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-    end)
-
-    -- Flower checklist host: auto_buy_seed fills this with the checkbox rows.
-    -- (Previously the checklist was anchored below the toggle inside the card,
-    -- where content.ClipsDescendants cut it off — the "list not shown" bug.)
-    local flowerCheckListHost = Instance.new("Frame")
+    local flowerCheckListHost = card(buyTab, UDim2.fromOffset(0, 220), UDim2.new(1, 0, 0, 176))
     flowerCheckListHost.Name = "FlowerCheckListHost"
-    flowerCheckListHost.Size = UDim2.new(1, -24, 0, 236)
-    flowerCheckListHost.Position = UDim2.new(0, 12, 0, 296)
-    flowerCheckListHost.BackgroundColor3 = theme.panel
-    flowerCheckListHost.BackgroundTransparency = 0.35
-    flowerCheckListHost.BorderSizePixel = 0
-    flowerCheckListHost.Parent = buyTab
-    shared.corner(flowerCheckListHost, UDim.new(0, 10))
-    shared.stroke(flowerCheckListHost, theme.divider or theme.panel2, 1, 0.5)
 
     -- ═══════════════════════════════════════════
-    -- MINIMIZED PANEL (header + 2 rows of stat cards)
+    -- SETTINGS TAB
+    -- ═══════════════════════════════════════════
+    sectionHeader(settingsTab, "Settings", "Theme and hotkey overview.")
+
+    local themeCard = card(settingsTab, UDim2.fromOffset(0, 52), UDim2.new(1, 0, 0, 74))
+    label({
+        Parent = themeCard, Text = "Appearance", Position = UDim2.fromOffset(14, 10),
+        Size = UDim2.new(1, -28, 0, 16), TextSize = 12, Font = Enum.Font.GothamBold, ZIndex = 4,
+    })
+    label({
+        Parent = themeCard, Text = "Halloween palette · honey gold accent · charcoal cards",
+        Position = UDim2.fromOffset(14, 30), Size = UDim2.new(1, -140, 0, 16), TextSize = 9,
+        Color = theme.dim, ZIndex = 4, TextTruncate = Enum.TextTruncate.AtEnd,
+    })
+    for i, swatchColor in ipairs({ theme.accent, theme.accent2, theme.glow, theme.danger }) do
+        local sw = Instance.new("Frame")
+        sw.Size = UDim2.fromOffset(16, 16)
+        sw.Position = UDim2.new(1, -34 - (4 - i) * 22, 0, 30)
+        sw.BackgroundColor3 = swatchColor
+        sw.BorderSizePixel = 0
+        sw.ZIndex = 4
+        sw.Parent = themeCard
+        shared.corner(sw, UDim.new(1, 0))
+    end
+
+    local hotkeyCard = card(settingsTab, UDim2.fromOffset(0, 138), UDim2.new(1, 0, 0, 178))
+    label({
+        Parent = hotkeyCard, Text = "Hotkeys", Position = UDim2.fromOffset(14, 10),
+        Size = UDim2.new(1, -28, 0, 16), TextSize = 12, Font = Enum.Font.GothamBold, ZIndex = 4,
+    })
+
+    local hotkeys = {
+        { "Toggle UI", "K", 32 },
+        { "Collect", "C", 64 },
+        { "Sell", "X", 96 },
+        { "Aurora", "Z", 128 },
+    }
+    for _, hk in ipairs(hotkeys) do
+        label({
+            Parent = hotkeyCard, Text = hk[1], Position = UDim2.fromOffset(14, hk[3]),
+            Size = UDim2.new(1, -120, 0, 26), TextSize = 11, Color = theme.dim, ZIndex = 4,
+        })
+        components.keybind({
+            Parent = hotkeyCard, Size = UDim2.fromOffset(86, 26), Position = UDim2.new(1, -100, 0, hk[3] - 1),
+            Default = hk[2], ZIndex = 5,
+        })
+    end
+
+    -- ═══════════════════════════════════════════
+    -- MINIMIZED PANEL
     -- ═══════════════════════════════════════════
     local mini = Instance.new("Frame")
     mini.Name = "MinimizedPanel"
-    mini.Size = UDim2.new(0, 260, 0, 112)
-    mini.Position = UDim2.new(0, 20, 0, 20)
+    mini.Size = UDim2.fromOffset(276, 120)
+    mini.Position = UDim2.fromOffset(20, 20)
     mini.BackgroundColor3 = theme.bg
     mini.BorderSizePixel = 0
     mini.Visible = false
@@ -711,63 +665,71 @@ return function(config, components)
     mini.ZIndex = 5
     mini.Parent = screenGui
     shared.corner(mini, UDim.new(0, 12))
-    shared.stroke(mini, theme.accent, 1, 0.4)
+    shared.stroke(mini, theme.divider, 1, 0.7)
     shared.glow(mini, theme.glow or theme.accent, 3, 0.9)
+    shared.gradient(mini, theme.bg, theme.bg2, 90)
 
     local miniLogo = Instance.new("Frame")
-    miniLogo.Size = UDim2.fromOffset(6, 6)
-    miniLogo.Position = UDim2.new(0, 12, 0, 10)
+    miniLogo.Size = UDim2.fromOffset(7, 7)
+    miniLogo.Position = UDim2.fromOffset(12, 12)
     miniLogo.BackgroundColor3 = theme.accent
     miniLogo.BorderSizePixel = 0
+    miniLogo.ZIndex = 6
     miniLogo.Parent = mini
     shared.corner(miniLogo, UDim.new(1, 0))
     shared.glow(miniLogo, theme.glow or theme.accent, 2, 0.5)
 
     local miniHeader = label({
-        Parent = mini, Text = config.Window.Title, Position = UDim2.new(0, 24, 0, 4),
-        Size = UDim2.new(1, -56, 0, 16), TextSize = 10, Font = Enum.Font.GothamBold, Color = theme.text,
+        Parent = mini, Text = config.Window.Title, Position = UDim2.fromOffset(24, 4),
+        Size = UDim2.new(1, -60, 0, 22), TextSize = 10, Font = Enum.Font.GothamBold,
+        Color = theme.text, ZIndex = 6,
     })
 
     local miniExpand = components.button({
-        Parent = mini, Size = UDim2.fromOffset(20, 20), Position = UDim2.new(1, -26, 0, 3),
-        Text = "▢", TextSize = 11, Color = theme.panel2, TextColor = theme.dim,
-        HoverColor = theme.accent2, CornerRadius = UDim.new(0, 6), ZIndex = 3, Glow = false,
+        Parent = mini, Size = UDim2.fromOffset(22, 20), Position = UDim2.new(1, -28, 0, 5),
+        Text = "▲", TextSize = 9, Color = theme.panel2, TextColor = theme.text,
+        HoverColor = theme.accent, CornerRadius = UDim.new(0, 6), ZIndex = 8, Glow = false,
     })
 
     local miniDragHit = Instance.new("TextButton")
-    miniDragHit.Size = UDim2.new(1, -32, 0, 26)
+    miniDragHit.Name = "MiniDragHit"
+    miniDragHit.Size = UDim2.new(1, -36, 0, 28)
     miniDragHit.BackgroundTransparency = 1
     miniDragHit.Text = ""
     miniDragHit.AutoButtonColor = false
     miniDragHit.BorderSizePixel = 0
+    miniDragHit.ZIndex = 7
     miniDragHit.Parent = mini
 
     local function makeMiniCard(labelText, order, parent)
-        local card = Instance.new("Frame")
-        card.Size = UDim2.new(0, 56, 1, 0)
-        card.BackgroundColor3 = theme.panel2
-        card.BorderSizePixel = 0
-        card.LayoutOrder = order
-        card.Parent = parent or miniCards
-        shared.corner(card, UDim.new(0, 6))
-        shared.stroke(card, theme.divider or theme.panel2, 1, 0.5)
+        local c = Instance.new("Frame")
+        c.Size = UDim2.new(0, 60, 1, 0)
+        c.BackgroundColor3 = theme.panel2
+        c.BackgroundTransparency = 0.2
+        c.BorderSizePixel = 0
+        c.LayoutOrder = order
+        c.ZIndex = 6
+        c.Parent = parent
+        shared.corner(c, UDim.new(0, 6))
+        shared.stroke(c, theme.divider or theme.panel2, 1, 0.5)
 
         label({
-            Parent = card, Text = labelText, Position = UDim2.new(0, 2, 0, 2),
-            Size = UDim2.new(1, -4, 0, 10), TextSize = 7, Color = theme.dim,
-            TextXAlignment = Enum.TextXAlignment.Center,
+            Parent = c, Text = labelText, Position = UDim2.new(0, 2, 0, 3),
+            Size = UDim2.new(1, -4, 0, 10), TextSize = 7, Color = theme.faint or theme.dim,
+            Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 7,
         })
         return label({
-            Parent = card, Text = "0", Position = UDim2.new(0, 2, 0, 14),
-            Size = UDim2.new(1, -4, 0, 18), TextSize = 13, Font = Enum.Font.GothamBold,
-            TextXAlignment = Enum.TextXAlignment.Center,
+            Parent = c, Text = "0", Position = UDim2.new(0, 2, 0, 14),
+            Size = UDim2.new(1, -4, 0, 17), TextSize = 12, Font = Enum.Font.GothamBold,
+            TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 7,
         })
     end
 
     local miniCards = Instance.new("Frame")
-    miniCards.Size = UDim2.new(1, -16, 0, 36)
-    miniCards.Position = UDim2.new(0, 8, 0, 24)
+    miniCards.Size = UDim2.new(1, -16, 0, 34)
+    miniCards.Position = UDim2.new(0, 8, 0, 28)
     miniCards.BackgroundTransparency = 1
+    miniCards.ZIndex = 6
     miniCards.Parent = mini
 
     local miniLayout = Instance.new("UIListLayout")
@@ -776,16 +738,16 @@ return function(config, components)
     miniLayout.SortOrder = Enum.SortOrder.LayoutOrder
     miniLayout.Parent = miniCards
 
-    local miniFps = makeMiniCard("FPS", 1)
-    local miniPing = makeMiniCard("PING", 2)
-    local miniPlayers = makeMiniCard("PLAYERS", 3)
-    local miniHive = makeMiniCard("HIVE", 4)
+    local miniFps = makeMiniCard("FPS", 1, miniCards)
+    local miniPing = makeMiniCard("PING", 2, miniCards)
+    local miniPlayers = makeMiniCard("PLAYERS", 3, miniCards)
+    local miniHive = makeMiniCard("HIVE", 4, miniCards)
 
-    -- Second row: action counters (fed by ctx.counts via core.lua updateStats)
     local miniActionCards = Instance.new("Frame")
-    miniActionCards.Size = UDim2.new(1, -16, 0, 36)
-    miniActionCards.Position = UDim2.new(0, 8, 0, 66)
+    miniActionCards.Size = UDim2.new(1, -16, 0, 34)
+    miniActionCards.Position = UDim2.new(0, 8, 0, 68)
     miniActionCards.BackgroundTransparency = 1
+    miniActionCards.ZIndex = 6
     miniActionCards.Parent = mini
 
     local miniActionLayout = Instance.new("UIListLayout")
@@ -800,116 +762,18 @@ return function(config, components)
     local miniBuySeedVal = makeMiniCard("SEED", 4, miniActionCards)
 
     -- ═══════════════════════════════════════════
-    -- SETTINGS TAB
+    -- TAB WIRING
     -- ═══════════════════════════════════════════
-    label({
-        Parent = settingsTab, Text = "Settings", Position = UDim2.new(0, 12, 0, 16),
-        Size = UDim2.new(1, -24, 0, 24), TextSize = 18, Font = Enum.Font.GothamBold, Color = theme.text,
-    })
-    label({
-        Parent = settingsTab, Text = "Customize the automation behavior.", Position = UDim2.new(0, 12, 0, 40),
-        Size = UDim2.new(1, -24, 0, 16), TextSize = 10, Color = theme.dim,
-    })
-
-    -- Theme selector
-    local themeCard = Instance.new("Frame")
-    themeCard.Size = UDim2.new(1, -24, 0, 70)
-    themeCard.Position = UDim2.new(0, 12, 0, 64)
-    themeCard.BackgroundColor3 = theme.panel
-    themeCard.BackgroundTransparency = 0.35
-    themeCard.BorderSizePixel = 0
-    themeCard.Parent = settingsTab
-    shared.corner(themeCard, UDim.new(0, 10))
-    shared.stroke(themeCard, theme.divider or theme.panel2, 1, 0.5)
-
-    label({
-        Parent = themeCard, Text = "Theme", Position = UDim2.new(0, 12, 0, 8),
-        Size = UDim2.new(1, -24, 0, 14), TextSize = 12, Font = Enum.Font.GothamBold, Color = theme.text,
-    })
-
-    local darkThemeBtn = components.button({
-        Parent = themeCard, Size = UDim2.fromOffset(80, 24), Position = UDim2.fromOffset(12, 28),
-        Text = "Dark (Default)", TextSize = 9, Color = theme.accent, TextColor = Color3.new(1, 1, 1),
-        HoverColor = theme.accent2, CornerRadius = UDim.new(0, 6), Glow = false,
-    })
-
-    local lightThemeBtn = components.button({
-        Parent = themeCard, Size = UDim2.fromOffset(80, 24), Position = UDim2.fromOffset(104, 28),
-        Text = "Light", TextSize = 9, Color = theme.panel2, TextColor = theme.dim,
-        HoverColor = theme.accent2, CornerRadius = UDim.new(0, 6), Glow = false,
-    })
-
-    -- Hotkey Settings
-    local hotkeyCard = Instance.new("Frame")
-    hotkeyCard.Size = UDim2.new(1, -24, 0, 140)
-    hotkeyCard.Position = UDim2.new(0, 12, 0, 142)
-    hotkeyCard.BackgroundColor3 = theme.panel
-    hotkeyCard.BackgroundTransparency = 0.35
-    hotkeyCard.BorderSizePixel = 0
-    hotkeyCard.Parent = settingsTab
-    shared.corner(hotkeyCard, UDim.new(0, 10))
-    shared.stroke(hotkeyCard, theme.divider or theme.panel2, 1, 0.5)
-
-    label({
-        Parent = hotkeyCard, Text = "Hotkeys", Position = UDim2.new(0, 12, 0, 8),
-        Size = UDim2.new(1, -24, 0, 14), TextSize = 12, Font = Enum.Font.GothamBold, Color = theme.text,
-    })
-
-    label({
-        Parent = hotkeyCard, Text = "Toggle UI [K]", Position = UDim2.new(0, 12, 0, 28),
-        Size = UDim2.new(1, -100, 0, 12), TextSize = 10, Color = theme.dim,
-    })
-    local toggleKeyInput = components.keybind({
-        Parent = hotkeyCard, Size = UDim2.fromOffset(80, 24), Position = UDim2.new(1, -92, 0, 24),
-        Default = "K",
-    })
-
-    label({
-        Parent = hotkeyCard, Text = "Collect [C]", Position = UDim2.new(0, 12, 0, 54),
-        Size = UDim2.new(1, -100, 0, 12), TextSize = 10, Color = theme.dim,
-    })
-    local collectKeyInput = components.keybind({
-        Parent = hotkeyCard, Size = UDim2.fromOffset(80, 24), Position = UDim2.new(1, -92, 0, 50),
-        Default = "C",
-    })
-
-    label({
-        Parent = hotkeyCard, Text = "Sell [X]", Position = UDim2.new(0, 12, 0, 80),
-        Size = UDim2.new(1, -100, 0, 12), TextSize = 10, Color = theme.dim,
-    })
-    local sellKeyInput = components.keybind({
-        Parent = hotkeyCard, Size = UDim2.fromOffset(80, 24), Position = UDim2.new(1, -92, 0, 76),
-        Default = "X",
-    })
-
-    label({
-        Parent = hotkeyCard, Text = "Aurora [Z]", Position = UDim2.new(0, 12, 0, 106),
-        Size = UDim2.new(1, -100, 0, 12), TextSize = 10, Color = theme.dim,
-    })
-    local auroraKeyInput = components.keybind({
-        Parent = hotkeyCard, Size = UDim2.fromOffset(80, 24), Position = UDim2.new(1, -92, 0, 102),
-        Default = "Z",
-    })
-
-    -- Wire tab clicks
-    tabOverviewBtn.MouseButton1Click:Connect(function()
-        setTab("Overview")
-    end)
-    tabActionsBtn.MouseButton1Click:Connect(function()
-        setTab("Actions")
-    end)
-    tabBuyBtn.MouseButton1Click:Connect(function()
-        setTab("Buy")
-    end)
-    tabSettingsBtn.MouseButton1Click:Connect(function()
-        setTab("Settings")
-    end)
+    tabOverviewBtn.MouseButton1Click:Connect(function() setTab("Overview") end)
+    tabActionsBtn.MouseButton1Click:Connect(function() setTab("Actions") end)
+    tabBuyBtn.MouseButton1Click:Connect(function() setTab("Buy") end)
+    tabSettingsBtn.MouseButton1Click:Connect(function() setTab("Settings") end)
 
     setTab("Overview")
 
     return {
         Theme = theme,
-        Toast = components.toast, -- kit toast component (gui.Toast.show({ Text=..., Variant=... }))
+        Toast = components.toast,
         ScreenGui = screenGui,
         Main = main,
         Frame = main,

@@ -54,7 +54,7 @@ return function(ctx)
 
 		local header = Instance.new("TextLabel")
 		header.Name = "Header"
-		header.Size = UDim2.new(1, -8, 0, 22)
+		header.Size = UDim2.new(1, -160, 0, 22)
 		header.Position = UDim2.new(0, 4, 0, 2)
 		header.BackgroundTransparency = 1
 		header.Font = Enum.Font.GothamBold
@@ -68,8 +68,8 @@ return function(ctx)
 		selectAllBtn.Name = "SelectAllBtn"
 		selectAllBtn.Size = UDim2.new(0, 70, 0, 20)
 		selectAllBtn.Position = UDim2.new(1, -150, 0, 2)
-		selectAllBtn.BackgroundColor3 = Color3.fromRGB(60, 140, 220)
-		selectAllBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+		selectAllBtn.BackgroundColor3 = (ctx.config.Theme and ctx.config.Theme.accent) or Color3.fromRGB(255, 165, 0)
+		selectAllBtn.TextColor3 = (ctx.config.Theme and ctx.config.Theme.bg) or Color3.fromRGB(12, 12, 12)
 		selectAllBtn.Font = Enum.Font.Gotham
 		selectAllBtn.TextSize = 12
 		selectAllBtn.Text = "All"
@@ -79,7 +79,7 @@ return function(ctx)
 		clearAllBtn.Name = "ClearAllBtn"
 		clearAllBtn.Size = UDim2.new(0, 70, 0, 20)
 		clearAllBtn.Position = UDim2.new(1, -76, 0, 2)
-		clearAllBtn.BackgroundColor3 = Color3.fromRGB(180, 70, 70)
+		clearAllBtn.BackgroundColor3 = (ctx.config.Theme and ctx.config.Theme.danger) or Color3.fromRGB(210, 95, 55)
 		clearAllBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 		clearAllBtn.Font = Enum.Font.Gotham
 		clearAllBtn.TextSize = 12
@@ -104,10 +104,10 @@ return function(ctx)
 
 		local function setCheckboxVisual(box, checked)
 			if checked then
-				box.BackgroundColor3 = Color3.fromRGB(70, 200, 100)
+				box.BackgroundColor3 = (ctx.config.Theme and ctx.config.Theme.success) or Color3.fromRGB(255, 205, 80)
 				box.Text = "X"
 			else
-				box.BackgroundColor3 = Color3.fromRGB(60, 60, 65)
+				box.BackgroundColor3 = (ctx.config.Theme and ctx.config.Theme.panel2) or Color3.fromRGB(32, 30, 26)
 				box.Text = ""
 			end
 		end
@@ -138,7 +138,7 @@ return function(ctx)
 			label.Font = Enum.Font.Gotham
 			label.TextSize = 13
 			label.TextXAlignment = Enum.TextXAlignment.Left
-			label.TextColor3 = Color3.fromRGB(230, 230, 230)
+			label.TextColor3 = (ctx.config.Theme and ctx.config.Theme.text) or Color3.fromRGB(255, 255, 255)
 			label.Text = flowerName
 			label.Parent = row
 

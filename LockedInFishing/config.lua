@@ -10,8 +10,15 @@ local config = {}
 
 config.Version = "v2.0"
 
--- Where profiles live on disk (executor workspace folder)
+-- Where profiles and auto-saved settings live on disk (executor workspace folder)
 config.SaveFolder = "LockedInFishing"
+config.SettingsFile = "settings.json"
+
+-- Loader used by queue_on_teleport to reload the script after rejoin / server hop
+config.LoaderUrl = "https://raw.githubusercontent.com/LyraTheGuy/XRoblox/refs/heads/main/LockedInFishing/bootstrap.lua"
+config.Reload = {
+    Enabled = true,        -- queue the loader again after each teleport
+}
 
 config.Window = {
     Title = "LOCKED IN FISHING",
@@ -105,6 +112,8 @@ config.Themes = {
 
 config.Theme = config.Themes[config.ThemeName] or config.Themes.Halloween
 
+config.ThemeOrder = { "Halloween", "Sangaskara", "Clean" }
+
 --------------------------------------------------------------------------------
 -- DEFAULT SETTINGS (saved / loaded per profile)
 --------------------------------------------------------------------------------
@@ -117,7 +126,8 @@ config.Defaults = {
     CastDelay = 1500,       -- ms between automatic casts
     AutoTwitch = false,
     TwitchDelay = 500,      -- ms between twitch clicks
-    AntiAFK = false,        -- sends a small key tap so the game does not kick for idle
+    AntiAFK = false,        -- sends small key taps + look nudge so the game does not kick for idle
+    AntiAFKInterval = 60,   -- seconds between anti-idle actions
 
     -- World visuals
     Fullbright = false,
@@ -147,6 +157,7 @@ config.Defaults = {
     AutoCastKeybind = "",
 
     -- Config behaviour
+    Theme = "Halloween",
     AutoLoadConfig = false,
 
     -- Waypoints: name -> { x, y, z }
@@ -173,7 +184,9 @@ config.Visuals = {
 }
 
 config.AntiAFK = {
-    Interval = 60,          -- seconds between anti-idle key taps
+    Interval = 60,          -- default seconds between anti-idle actions
+    MinInterval = 15,       -- slider lower bound (seconds)
+    MaxInterval = 180,      -- slider upper bound (seconds)
     Key = "RightShift",     -- harmless key tapped to reset the idle timer
 }
 

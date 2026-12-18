@@ -183,7 +183,21 @@ return function(ctx)
             if k ~= "Parent" then b[k] = v end
         end
         b.Parent = parent
-        corner(b, 6)
+        corner(b, 8)
+        local hoverStroke = stroke(b, THEME.divider or THEME.border, 1)
+        hoverStroke.Transparency = 0.55
+        b.MouseEnter:Connect(function()
+            if hoverStroke and hoverStroke.Parent then
+                hoverStroke.Color = THEME.accent
+                hoverStroke.Transparency = 0.15
+            end
+        end)
+        b.MouseLeave:Connect(function()
+            if hoverStroke and hoverStroke.Parent then
+                hoverStroke.Color = THEME.divider or THEME.border
+                hoverStroke.Transparency = 0.55
+            end
+        end)
         return b
     end
 
@@ -204,11 +218,19 @@ return function(ctx)
     local U = { featureBtns = {}, panels = {}, condRows = {} }
 
     -- Title -----------------------------------------------------------------
+    local titleBar = Instance.new("Frame")
+    titleBar.Size = UDim2.fromOffset(3, 12)
+    titleBar.Position = UDim2.fromOffset(10, 7)
+    titleBar.BackgroundColor3 = THEME.accent
+    titleBar.BorderSizePixel = 0
+    titleBar.Parent = root
+    corner(titleBar, 2)
+
     makeLabel(root, {
-        Text = "👤 Player Admin Menu",
-        Position = UDim2.new(0, 10, 0, 6),
-        Size = UDim2.new(1, -20, 0, 14),
-        TextSize = 12,
+        Text = "PLAYER ADMIN",
+        Position = UDim2.new(0, 20, 0, 6),
+        Size = UDim2.new(1, -30, 0, 14),
+        TextSize = 11,
         Font = Enum.Font.GothamBold,
         TextColor3 = THEME.accentGlow or THEME.accent,
     })
@@ -217,7 +239,7 @@ return function(ctx)
     local toolbar = Instance.new("Frame")
     toolbar.BackgroundTransparency = 1
     toolbar.Position = UDim2.new(0, 10, 0, 24)
-    toolbar.Size = UDim2.new(1, -20, 0, 30)
+    toolbar.Size = UDim2.new(1, -20, 0, 32)
     toolbar.Parent = root
 
     local FEATURES = { "ESP", "BEAM", "VIEW", "TP" }
@@ -226,7 +248,8 @@ return function(ctx)
             Text = name,
             Size = UDim2.new(0.25, -5, 1, 0),
             Position = UDim2.new((i - 1) * 0.25, (i - 1) * 2 + 1, 0, 0),
-            TextSize = 11,
+            TextSize = 10,
+            TextColor3 = THEME.dim,
         })
         U.featureBtns[name] = btn
     end
@@ -234,40 +257,49 @@ return function(ctx)
     -- Body: left = target list, right = options panels ---------------------
     local body = Instance.new("Frame")
     body.BackgroundTransparency = 1
-    body.Position = UDim2.new(0, 10, 0, 60)
-    body.Size = UDim2.new(1, -20, 1, -70)
+    body.Position = UDim2.new(0, 10, 0, 62)
+    body.Size = UDim2.new(1, -20, 1, -72)
     body.Parent = root
 
     -- Left: target selection
     local targetPanel = Instance.new("Frame")
-    targetPanel.BackgroundColor3 = THEME.bg2
-    targetPanel.BackgroundTransparency = 0.35
+    targetPanel.BackgroundColor3 = THEME.panel2
+    targetPanel.BackgroundTransparency = 0.55
     targetPanel.BorderSizePixel = 0
-    targetPanel.Size = UDim2.new(0, 168, 1, 0)
+    targetPanel.Size = UDim2.new(0, 174, 1, 0)
     targetPanel.Parent = body
-    corner(targetPanel, 8)
+    corner(targetPanel, 10)
+    local targetStroke = stroke(targetPanel, THEME.divider or THEME.border, 1)
+    targetStroke.Transparency = 0.5
 
     U.search = Instance.new("TextBox")
     U.search.PlaceholderText = "Search player..."
     U.search.Text = ""
     U.search.ClearTextOnFocus = false
-    U.search.Size = UDim2.new(1, -12, 0, 24)
+    U.search.Size = UDim2.new(1, -12, 0, 26)
     U.search.Position = UDim2.new(0, 6, 0, 6)
-    U.search.BackgroundColor3 = THEME.panel2
+    U.search.BackgroundColor3 = THEME.panel
     U.search.TextColor3 = THEME.text
-    U.search.PlaceholderColor3 = THEME.dim
+    U.search.PlaceholderColor3 = THEME.faint or THEME.dim
     U.search.Font = Enum.Font.Gotham
-    U.search.TextSize = 11
+    U.search.TextSize = 10
     U.search.BorderSizePixel = 0
     U.search.Parent = targetPanel
-    corner(U.search, 6)
+    corner(U.search, 8)
+    local searchStroke = stroke(U.search, THEME.divider or THEME.border, 1)
+    searchStroke.Transparency = 0.5
+    local searchPad = Instance.new("UIPadding", U.search)
+    searchPad.PaddingLeft = UDim.new(0, 8)
+    searchPad.PaddingRight = UDim.new(0, 8)
 
     local list = Instance.new("ScrollingFrame")
     list.BackgroundTransparency = 1
     list.BorderSizePixel = 0
-    list.ScrollBarThickness = 3
-    list.Position = UDim2.new(0, 6, 0, 34)
-    list.Size = UDim2.new(1, -12, 1, -40)
+    list.ScrollBarThickness = 4
+    list.ScrollBarImageColor3 = THEME.accent
+    list.ScrollBarImageTransparency = 0.35
+    list.Position = UDim2.new(0, 6, 0, 36)
+    list.Size = UDim2.new(1, -12, 1, -42)
     list.CanvasSize = UDim2.new(0, 0, 0, 0)
     list.AutomaticCanvasSize = Enum.AutomaticSize.Y
     list.Parent = targetPanel
@@ -275,20 +307,24 @@ return function(ctx)
 
     -- Right: feature options panel
     local optionsPanel = Instance.new("Frame")
-    optionsPanel.BackgroundColor3 = THEME.bg2
-    optionsPanel.BackgroundTransparency = 0.35
+    optionsPanel.BackgroundColor3 = THEME.panel2
+    optionsPanel.BackgroundTransparency = 0.55
     optionsPanel.BorderSizePixel = 0
-    optionsPanel.Position = UDim2.new(0, 176, 0, 0)
-    optionsPanel.Size = UDim2.new(1, -176, 1, 0)
+    optionsPanel.Position = UDim2.new(0, 184, 0, 0)
+    optionsPanel.Size = UDim2.new(1, -184, 1, 0)
     optionsPanel.Parent = body
-    corner(optionsPanel, 8)
+    corner(optionsPanel, 10)
+    local optionsStroke = stroke(optionsPanel, THEME.divider or THEME.border, 1)
+    optionsStroke.Transparency = 0.5
 
     local function makeSubPanel(name)
         local p = Instance.new("ScrollingFrame")
         p.Name = name .. "Panel"
         p.BackgroundTransparency = 1
         p.BorderSizePixel = 0
-        p.ScrollBarThickness = 3
+        p.ScrollBarThickness = 4
+        p.ScrollBarImageColor3 = THEME.accent
+        p.ScrollBarImageTransparency = 0.35
         p.Size = UDim2.new(1, -8, 1, -8)
         p.Position = UDim2.new(0, 4, 0, 4)
         p.CanvasSize = UDim2.new(0, 0, 0, 0)
@@ -311,26 +347,35 @@ return function(ctx)
             BackgroundTransparency = 0.4,
         })
         local box = Instance.new("Frame")
-        box.Size = UDim2.new(0, 14, 0, 14)
-        box.Position = UDim2.new(0, 6, 0.5, -7)
+        box.Size = UDim2.fromOffset(16, 16)
+        box.Position = UDim2.new(0, 8, 0.5, -8)
         box.BackgroundColor3 = THEME.panel
         box.BorderSizePixel = 0
         box.Parent = row
-        corner(box, 4)
+        corner(box, 5)
         local boxStroke = stroke(box, THEME.dim, 1)
-        local tick = makeLabel(box, { Text = "", Size = UDim2.new(1, 0, 1, 0), TextXAlignment = Enum.TextXAlignment.Center })
-        makeLabel(row, { Text = text, Position = UDim2.new(0, 28, 0, 0), Size = UDim2.new(1, -34, 1, 0), TextSize = 10 })
+        boxStroke.Transparency = 0.4
+        local tick = makeLabel(box, {
+            Text = "",
+            Size = UDim2.new(1, 0, 1, 0),
+            TextSize = 11,
+            Font = Enum.Font.GothamBold,
+            TextXAlignment = Enum.TextXAlignment.Center,
+        })
+        makeLabel(row, { Text = text, Position = UDim2.new(0, 32, 0, 0), Size = UDim2.new(1, -38, 1, 0), TextSize = 10, TextColor3 = THEME.text })
 
         local state = initial and true or false
         local function refresh()
             if state then
                 box.BackgroundColor3 = THEME.success
                 boxStroke.Color = THEME.success
+                boxStroke.Transparency = 0
                 tick.Text = "✓"
-                tick.TextColor3 = Color3.new(1, 1, 1)
+                tick.TextColor3 = THEME.bg or Color3.new(0, 0, 0)
             else
                 box.BackgroundColor3 = THEME.panel
                 boxStroke.Color = THEME.dim
+                boxStroke.Transparency = 0.4
                 tick.Text = ""
             end
         end
@@ -363,9 +408,9 @@ return function(ctx)
             for value, b in pairs(btns) do
                 if value == current then
                     b.BackgroundColor3 = THEME.accent
-                    b.TextColor3 = Color3.new(1, 1, 1)
+                    b.TextColor3 = THEME.bg or Color3.new(0, 0, 0)
                 else
-                    b.BackgroundColor3 = THEME.panel2
+                    b.BackgroundColor3 = THEME.panel
                     b.TextColor3 = THEME.dim
                 end
             end
@@ -403,9 +448,9 @@ return function(ctx)
         local lbl = makeLabel(row, { Text = text, Size = UDim2.new(1, 0, 0, 14), TextSize = 10, TextColor3 = THEME.dim })
 
         local track = Instance.new("Frame")
-        track.Size = UDim2.new(1, -8, 0, 6)
-        track.Position = UDim2.new(0, 4, 0, 22)
-        track.BackgroundColor3 = THEME.panel2
+        track.Size = UDim2.new(1, -8, 0, 5)
+        track.Position = UDim2.new(0, 4, 0, 23)
+        track.BackgroundColor3 = THEME.panel
         track.BorderSizePixel = 0
         track.Parent = row
         corner(track, 3)
@@ -419,12 +464,18 @@ return function(ctx)
 
         local knob = makeButton(track, {
             Text = "",
-            Size = UDim2.new(0, 14, 0, 14),
+            Size = UDim2.fromOffset(16, 16),
             AnchorPoint = Vector2.new(0.5, 0.5),
             Position = UDim2.new(0, 0, 0.5, 0),
-            BackgroundColor3 = THEME.accentGlow or THEME.accent,
+            BackgroundColor3 = Color3.new(1, 1, 1),
         })
-        corner(knob, 7)
+        local knobStroke = knob:FindFirstChildOfClass("UIStroke")
+        if knobStroke then
+            knobStroke.Color = THEME.accent
+            knobStroke.Thickness = 1.5
+            knobStroke.Transparency = 0
+        end
+        corner(knob, 8)
 
         fmt = fmt or "%.2f"
         local function setValue(v, fire)
@@ -580,8 +631,8 @@ return function(ctx)
             Text = "",
             Size = UDim2.new(1, -4, 0, 26),
             Position = UDim2.new(0, 2, 0, y),
-            BackgroundColor3 = THEME.panel2,
-            BackgroundTransparency = 0.3,
+            BackgroundColor3 = THEME.panel,
+            BackgroundTransparency = 0.35,
         })
         local selected = (player == S.target)
         if selected then
@@ -590,12 +641,12 @@ return function(ctx)
         end
         makeLabel(row, {
             Text = player.DisplayName,
-            Position = UDim2.new(0, 8, 0, 0),
-            Size = UDim2.new(1, -70, 1, 0),
+            Position = UDim2.new(0, 10, 0, 0),
+            Size = UDim2.new(1, -20, 1, 0),
             TextSize = 10,
             Font = Enum.Font.GothamBold,
             TextTruncate = Enum.TextTruncate.AtEnd,
-            TextColor3 = selected and Color3.new(1, 1, 1) or THEME.text,
+            TextColor3 = selected and (THEME.bg or Color3.new(0, 0, 0)) or THEME.text,
         })
                 -- (Health indicator removed from the player list — request: no HP text.)
         -- The name row IS the switch: click = ESP + Beam on for this player,
@@ -1411,10 +1462,12 @@ return function(ctx)
         local y = 6
 
         local tpNow = makeButton(p, {
-            Text = "⚡ TELEPORT TO TARGET",
-            Size = UDim2.new(1, -8, 0, 30),
+            Text = "TELEPORT TO TARGET",
+            Size = UDim2.new(1, -8, 0, 32),
             Position = UDim2.new(0, 4, 0, y),
             BackgroundColor3 = THEME.tp or THEME.accent,
+            TextColor3 = THEME.bg or Color3.new(0, 0, 0),
+            TextSize = 11,
         })
         bind(tpNow.MouseButton1Click, function()
             if not S.target then
@@ -1441,7 +1494,7 @@ return function(ctx)
             Position = UDim2.new(0, 4, 0, y),
             TextSize = 9,
             Font = Enum.Font.GothamBold,
-            TextColor3 = THEME.dim,
+            TextColor3 = THEME.accent2 or THEME.accent,
         })
         y = y + 18
 
@@ -1451,28 +1504,37 @@ return function(ctx)
                 Text = "",
                 Size = UDim2.new(1, -8, 0, 26),
                 Position = UDim2.new(0, 4, 0, y),
-                BackgroundTransparency = 0.5,
+                BackgroundColor3 = THEME.panel,
+                BackgroundTransparency = 0.4,
             })
             local box = Instance.new("Frame")
-            box.Size = UDim2.new(0, 14, 0, 14)
-            box.Position = UDim2.new(0, 6, 0.5, -7)
+            box.Size = UDim2.fromOffset(16, 16)
+            box.Position = UDim2.new(0, 8, 0.5, -8)
             box.BackgroundColor3 = THEME.panel
             box.BorderSizePixel = 0
             box.Parent = row
-            corner(box, 4)
+            corner(box, 5)
             local boxStroke = stroke(box, THEME.dim, 1)
-            local tick = makeLabel(box, { Text = "", Size = UDim2.new(1, 0, 1, 0), TextXAlignment = Enum.TextXAlignment.Center })
+            boxStroke.Transparency = 0.4
+            local tick = makeLabel(box, {
+                Text = "",
+                Size = UDim2.new(1, 0, 1, 0),
+                TextSize = 11,
+                Font = Enum.Font.GothamBold,
+                TextXAlignment = Enum.TextXAlignment.Center,
+            })
 
             makeLabel(row, {
                 Text = def.label,
-                Position = UDim2.new(0, 28, 0, 0),
-                Size = UDim2.new(1, -104, 1, 0),
+                Position = UDim2.new(0, 32, 0, 0),
+                Size = UDim2.new(1, -112, 1, 0),
                 TextSize = 9,
+                TextColor3 = THEME.text,
             })
             local status = makeLabel(row, {
                 Text = "",
-                Position = UDim2.new(1, -72, 0, 0),
-                Size = UDim2.new(0, 66, 1, 0),
+                Position = UDim2.new(1, -76, 0, 0),
+                Size = UDim2.new(0, 70, 1, 0),
                 TextSize = 9,
                 Font = Enum.Font.GothamBold,
                 TextXAlignment = Enum.TextXAlignment.Right,
@@ -1482,11 +1544,13 @@ return function(ctx)
                 if TP[def.key] then
                     box.BackgroundColor3 = THEME.success
                     boxStroke.Color = THEME.success
+                    boxStroke.Transparency = 0
                     tick.Text = "✓"
-                    tick.TextColor3 = Color3.new(1, 1, 1)
+                    tick.TextColor3 = THEME.bg or Color3.new(0, 0, 0)
                 else
                     box.BackgroundColor3 = THEME.panel
                     boxStroke.Color = THEME.dim
+                    boxStroke.Transparency = 0.4
                     tick.Text = ""
                 end
             end
@@ -1525,11 +1589,11 @@ return function(ctx)
         for name, btn in pairs(U.featureBtns) do
             local on = (name == "ESP" and S.espOn) or (name == "BEAM" and S.beamOn) or (name == "VIEW" and S.viewOn)
             local selected = (S.selectedFeature == name)
-            btn.BackgroundColor3 = on and THEME.success or (selected and THEME.accent or THEME.panel2)
-            btn.TextColor3 = (on or selected) and Color3.new(1, 1, 1) or THEME.dim
+            btn.BackgroundColor3 = on and THEME.success or (selected and THEME.accent or THEME.panel)
+            btn.TextColor3 = (on or selected) and (THEME.bg or Color3.new(0, 0, 0)) or THEME.dim
             if name == "TP" and selected then
                 btn.BackgroundColor3 = THEME.tp or THEME.accent
-                btn.TextColor3 = Color3.new(1, 1, 1)
+                btn.TextColor3 = THEME.bg or Color3.new(0, 0, 0)
             end
         end
         for name, panel in pairs(U.panels) do
