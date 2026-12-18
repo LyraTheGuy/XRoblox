@@ -140,15 +140,6 @@ config.Defaults = {
     LockDuration = 2,       -- seconds the character stays locked on a fish
     TPHeight = 5,           -- studs above the fish pivot
 
-    -- Movement
-    Fly = false,
-    FlySpeed = 50,
-    Airwalk = false,
-    SpeedBoost = false,
-    WalkSpeed = 50,
-    Noclip = false,
-    InfJump = false,
-
     -- Keybinds (Enum.KeyCode names). Empty string = no key bound.
     ToggleUI = "",
     TwitchKeybind = "",
@@ -171,13 +162,6 @@ config.Combat = {
     ReequipDelay = 0.3,     -- seconds after returning to Idle before re-equip
     FightWords = { "fight", "reel", "pull", "minigame" },
     IdleWords = { "idle", "none" },
-}
-
-config.Movement = {
-    AirwalkHeightOffset = 3.2,           -- platform height below HRP
-    AirwalkPlatformSize = Vector3.new(6, 0.5, 6),
-    AirwalkStep = 1.0,                   -- PageUp / PageDown step
-    BaseWalkSpeed = 16,
 }
 
 config.Visuals = {

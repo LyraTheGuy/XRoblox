@@ -18,7 +18,6 @@ return function(view, config)
     local Controls = view.Controls
     local DEFAULTS = config.Defaults
     local Combat = config.Combat
-    local MovementCfg = config.Movement
     local VisualCfg = config.Visuals
     local ZoneCfg = config.Zones
     local FishTPCfg = config.FishTP
@@ -1413,210 +1412,6 @@ return function(view, config)
     end
 
     ----------------------------------------------------------------------------
-    -- Movement
-    ----------------------------------------------------------------------------
-    local flyBV, flyBG
-    local airwalkPart = nil
-    local airwalkHeight = 0
-
-    local function cleanupFly()
-        if flyBV then
-            pcall(function() flyBV:Destroy() end)
-            flyBV = nil
-        end
-        if flyBG then
-            pcall(function() flyBG:Destroy() end)
-            flyBG = nil
-        end
-        local hum = getHumanoid()
-        if hum then
-            hum.PlatformStand = false
-        end
-    end
-
-    local function cleanupAirwalk()
-        if airwalkPart then
-            pcall(function() airwalkPart:Destroy() end)
-            airwalkPart = nil
-        end
-    end
-
-    local function setFly(state)
-        Settings.Fly = state and true or false
-        if not Settings.Fly then
-            cleanupFly()
-        end
-        log("Fly " .. (Settings.Fly and "on" or "off"), "info")
-    end
-
-    local function setAirwalk(state)
-        Settings.Airwalk = state and true or false
-        if Settings.Airwalk then
-            local hrp = getHRP()
-            if hrp then
-                airwalkHeight = hrp.Position.Y - MovementCfg.AirwalkHeightOffset
-            end
-        else
-            cleanupAirwalk()
-        end
-        log("Airwalk " .. (Settings.Airwalk and "on" or "off"), "info")
-    end
-
-    local NoclipOriginals = setmetatable({}, { __mode = "k" })
-    local OriginalWalkSpeed = setmetatable({}, { __mode = "k" })
-
-    local function restoreNoclip()
-        for part, collidable in pairs(NoclipOriginals) do
-            pcall(function()
-                if part and part.Parent then
-                    part.CanCollide = collidable
-                end
-            end)
-            NoclipOriginals[part] = nil
-        end
-    end
-
-    local function restoreWalkSpeed(hum)
-        if not hum then
-            hum = getHumanoid()
-        end
-        if hum and OriginalWalkSpeed[hum] ~= nil then
-            pcall(function()
-                hum.WalkSpeed = OriginalWalkSpeed[hum]
-            end)
-            OriginalWalkSpeed[hum] = nil
-        end
-    end
-
-    local function setSpeedBoost(state)
-        Settings.SpeedBoost = state and true or false
-        if not Settings.SpeedBoost then
-            restoreWalkSpeed()
-        end
-    end
-
-    track(RunService.RenderStepped:Connect(function(dt)
-        if unloaded then
-            return
-        end
-        local char = getCharacter()
-        local hrp = char and char:FindFirstChild("HumanoidRootPart")
-        local hum = char and char:FindFirstChildOfClass("Humanoid")
-
-        -- Fly
-        if Settings.Fly and hrp and hum then
-            hum.PlatformStand = true
-            if not flyBV or not flyBV.Parent then
-                flyBV = Instance.new("BodyVelocity")
-                flyBV.Name = "LIF_FlyVelocity"
-                flyBV.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
-                flyBV.Velocity = Vector3.zero
-                flyBV.Parent = hrp
-            end
-            if not flyBG or not flyBG.Parent then
-                flyBG = Instance.new("BodyGyro")
-                flyBG.Name = "LIF_FlyGyro"
-                flyBG.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
-                flyBG.P = 9000
-                flyBG.CFrame = hrp.CFrame
-                flyBG.Parent = hrp
-            end
-            local cam = workspace.CurrentCamera
-            if cam then
-                local camLook = cam.CFrame.LookVector
-                local flatLook = Vector3.new(camLook.X, 0, camLook.Z)
-                if flatLook.Magnitude > 0 then flatLook = flatLook.Unit else flatLook = Vector3.new(0, 0, -1) end
-                local camRight = cam.CFrame.RightVector
-                local flatRight = Vector3.new(camRight.X, 0, camRight.Z)
-                if flatRight.Magnitude > 0 then flatRight = flatRight.Unit end
-                local moveDir = Vector3.zero
-                if UserInputService:IsKeyDown(Enum.KeyCode.W) then moveDir = moveDir + flatLook end
-                if UserInputService:IsKeyDown(Enum.KeyCode.S) then moveDir = moveDir - flatLook end
-                if UserInputService:IsKeyDown(Enum.KeyCode.A) then moveDir = moveDir - flatRight end
-                if UserInputService:IsKeyDown(Enum.KeyCode.D) then moveDir = moveDir + flatRight end
-                if UserInputService:IsKeyDown(Enum.KeyCode.Space) then moveDir = moveDir + Vector3.new(0, 1, 0) end
-                if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then moveDir = moveDir - Vector3.new(0, 1, 0) end
-                if moveDir.Magnitude > 0 then
-                    flyBV.Velocity = moveDir.Unit * Settings.FlySpeed
-                else
-                    flyBV.Velocity = Vector3.zero
-                end
-                flyBG.CFrame = cam.CFrame
-            end
-        elseif not Settings.Fly and (flyBV or flyBG) then
-            cleanupFly()
-        end
-
-        -- Airwalk
-        if Settings.Airwalk and hrp then
-            if not airwalkPart or not airwalkPart.Parent then
-                airwalkPart = Instance.new("Part")
-                airwalkPart.Name = "LIF_AirwalkPlatform"
-                airwalkPart.Size = MovementCfg.AirwalkPlatformSize
-                airwalkPart.Anchored = true
-                airwalkPart.Transparency = 1
-                airwalkPart.CanCollide = true
-                airwalkPart.CanQuery = false
-                airwalkPart.CanTouch = false
-                airwalkPart.CastShadow = false
-                airwalkPart.Parent = workspace
-            end
-            airwalkPart.CFrame = CFrame.new(hrp.Position.X, airwalkHeight, hrp.Position.Z)
-        elseif not Settings.Airwalk and airwalkPart then
-            cleanupAirwalk()
-        end
-
-        -- Speed boost
-        if Settings.SpeedBoost and hrp and hum then
-            if OriginalWalkSpeed[hum] == nil then
-                OriginalWalkSpeed[hum] = hum.WalkSpeed
-            end
-            hum.WalkSpeed = MovementCfg.BaseWalkSpeed
-            if hum.MoveDirection.Magnitude > 0 then
-                local extra = Settings.WalkSpeed - MovementCfg.BaseWalkSpeed
-                if extra > 0 then
-                    hrp.CFrame = hrp.CFrame + hum.MoveDirection * (extra * dt)
-                end
-            end
-        end
-
-        -- Noclip
-        if Settings.Noclip and char then
-            for _, part in ipairs(char:GetDescendants()) do
-                if part:IsA("BasePart") and part.CanCollide then
-                    NoclipOriginals[part] = true
-                    part.CanCollide = false
-                end
-            end
-        elseif not Settings.Noclip and next(NoclipOriginals) ~= nil then
-            restoreNoclip()
-        end
-    end))
-
-    track(UserInputService.JumpRequest:Connect(function()
-        if unloaded or not Settings.InfJump then
-            return
-        end
-        local hum = getHumanoid()
-        if hum then
-            hum:ChangeState(Enum.HumanoidStateType.Jumping)
-        end
-    end))
-
-    track(UserInputService.InputBegan:Connect(function(input, gameProcessed)
-        if unloaded or gameProcessed then
-            return
-        end
-        if Settings.Airwalk then
-            if input.KeyCode == Enum.KeyCode.PageUp then
-                airwalkHeight = airwalkHeight + MovementCfg.AirwalkStep
-            elseif input.KeyCode == Enum.KeyCode.PageDown then
-                airwalkHeight = airwalkHeight - MovementCfg.AirwalkStep
-            end
-        end
-    end))
-
-    ----------------------------------------------------------------------------
     -- Waypoints
     ----------------------------------------------------------------------------
     local SaveFolder = config.SaveFolder
@@ -1873,18 +1668,6 @@ return function(view, config)
         else
             clearAllSpecialESP()
         end
-        if not Settings.Fly then
-            cleanupFly()
-        end
-        if not Settings.Airwalk then
-            cleanupAirwalk()
-        end
-        if not Settings.Noclip then
-            restoreNoclip()
-        end
-        if not Settings.SpeedBoost then
-            restoreWalkSpeed()
-        end
         refreshPhaseDisplay()
         refreshWaypoints()
     end
@@ -2098,7 +1881,7 @@ return function(view, config)
         log("Auto Twitch " .. (value and "on" or "off"), "info")
     end)
 
-    for _, key in ipairs({ "ReelDelay", "CastDelay", "TwitchDelay", "LockDuration", "TPHeight", "FlySpeed", "WalkSpeed" }) do
+    for _, key in ipairs({ "ReelDelay", "CastDelay", "TwitchDelay", "LockDuration", "TPHeight" }) do
         local control = Controls[key]
         if control then
             control.Set(Settings[key], false)
@@ -2194,16 +1977,6 @@ return function(view, config)
             clearAllSpecialESP()
             log("Special fish highlight off", "info")
         end
-    end)
-
-    bindToggle("Fly", setFly)
-    bindToggle("Airwalk", setAirwalk)
-    bindToggle("SpeedBoost", setSpeedBoost)
-    bindToggle("Noclip", function(value)
-        log("Noclip " .. (value and "on" or "off"), "info")
-    end)
-    bindToggle("InfJump", function(value)
-        log("Infinite Jump " .. (value and "on" or "off"), "info")
     end)
 
     for _, list in ipairs({ FishTPCfg.Mythic, FishTPCfg.Legendary }) do
@@ -2390,8 +2163,13 @@ return function(view, config)
 
     equipRod()
     log("Locked In Fishing " .. config.Version .. " ready", "ok")
-    log("Press " .. tostring(Settings.ToggleUI) .. " to show or hide the window", "info")
-    toast("Locked In Fishing", "Loaded " .. config.Version .. " — press " .. tostring(Settings.ToggleUI) .. " to hide the window.", "ok")
+    if Settings.ToggleUI ~= "" then
+        log("Press " .. Settings.ToggleUI .. " to show or hide the window", "info")
+        toast("Locked In Fishing", "Loaded " .. config.Version .. " — press " .. Settings.ToggleUI .. " to hide the window.", "ok")
+    else
+        log("No toggle key bound. Use the close button or Unload Script to close the window.", "info")
+        toast("Locked In Fishing", "Loaded " .. config.Version, "ok")
+    end
 
     ----------------------------------------------------------------------------
     -- Unload (full teardown, restores game state, destroys the UI)
@@ -2424,7 +2202,7 @@ return function(view, config)
         conns = {}
         stopFishLock()
 
-        for _, key in ipairs({ "AutoHook", "AutoReel", "AutoCast", "AutoTwitch", "Fly", "Airwalk", "SpeedBoost", "Noclip", "InfJump" }) do
+        for _, key in ipairs({ "AutoHook", "AutoReel", "AutoCast", "AutoTwitch" }) do
             Settings[key] = false
         end
         resetVisuals(true)
@@ -2432,14 +2210,6 @@ return function(view, config)
         LocalPlayer:SetAttribute("FishESP", false)
         safeFire(Action, "Esp", false)
 
-        cleanupFly()
-        cleanupAirwalk()
-        restoreNoclip()
-        restoreWalkSpeed()
-        local hum = getHumanoid()
-        if hum then
-            hum.PlatformStand = false
-        end
         clearAllSpecialESP()
         cleanupZoneInspector()
 
