@@ -89,7 +89,6 @@ return function(ctx)
             Text = (text ~= "") and (wheelLabel .. " · " .. text) or wheelLabel,
             Variant = "success",
             Duration = DURATION,
-            Size = UDim2.new(1, 0, 0, 44),
             StackAnchor = Vector2.new(1, 1),
             StackPosition = UDim2.new(1, -16, 1, -16),
             StackSize = UDim2.new(0, WIDTH, 0, 0),

@@ -74,7 +74,13 @@ return function(theme, shared)
 
         local toast = Instance.new("TextButton")
         toast.Name = "Toast"
-        toast.Size = opts.Size or UDim2.new(1, 0, 0, 62)
+        -- Layout has a title row plus a two-line body area; clamp custom
+        -- heights so short sizes cannot clip the text or glyph tile.
+        local toastSize = opts.Size or UDim2.new(1, 0, 0, 62)
+        if toastSize.Y.Scale == 0 and toastSize.Y.Offset < 62 then
+            toastSize = UDim2.new(toastSize.X.Scale, toastSize.X.Offset, 0, 62)
+        end
+        toast.Size = toastSize
         toast.BackgroundColor3 = theme.panel2 or Color3.fromRGB(32, 30, 26)
         toast.BackgroundTransparency = 0.04
         toast.AutoButtonColor = false
