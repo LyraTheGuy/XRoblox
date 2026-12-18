@@ -1607,6 +1607,11 @@ return function(config)
             { Key = "ResetVisuals", Text = "Reset Visuals", Kind = "soft" },
         })
 
+        -- Anti AFK + interface keybind -----------------------------------------
+        local _, addInterface = makeCard(dash, "Anti AFK & Interface", "Stay in the server and control the window from the keyboard")
+        addToggleRow(addInterface, "Anti AFK", "Sends a small key tap every minute so the game does not kick you for idling", "AntiAFK", DEFAULTS.AntiAFK)
+        addKeybindRow(addInterface, "Hide GUI Key", "Shows or hides this window from the keyboard", "ToggleUI", keyEnum(DEFAULTS.ToggleUI, Enum.KeyCode.Unknown))
+
         -- Activity log ----------------------------------------------------------
         local _, addLog = makeCard(dash, "Activity", "Colour-coded session log — newest at the bottom")
         local logScroll = Instance.new("ScrollingFrame")

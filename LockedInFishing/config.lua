@@ -117,6 +117,7 @@ config.Defaults = {
     CastDelay = 1500,       -- ms between automatic casts
     AutoTwitch = false,
     TwitchDelay = 500,      -- ms between twitch clicks
+    AntiAFK = false,        -- sends a small key tap so the game does not kick for idle
 
     -- World visuals
     Fullbright = false,
@@ -169,6 +170,11 @@ config.Visuals = {
     MinZoomDistance = 0.5,
     RefreshInterval = 0.25,              -- seconds between visual enforcement ticks
     WaterCleanupInterval = 1,            -- seconds between ocean bypass attempts
+}
+
+config.AntiAFK = {
+    Interval = 60,          -- seconds between anti-idle key taps
+    Key = "RightShift",     -- harmless key tapped to reset the idle timer
 }
 
 config.ServerHop = {
