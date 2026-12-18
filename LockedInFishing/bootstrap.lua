@@ -83,10 +83,8 @@ local function destroyOld()
 end
 
 local function fetch(url, name)
-    local sep = string.find(url, "?") and "&" or "?"
-    local freshUrl = url .. sep .. "v=" .. tostring(os.time())
     local ok, result = pcall(function()
-        return game:HttpGet(freshUrl)
+        return game:HttpGet(url)
     end)
     if not ok or not result or result == "404: Not Found" or result == "Not Found" then
         error("Failed to fetch " .. tostring(name) .. " from " .. tostring(url))
