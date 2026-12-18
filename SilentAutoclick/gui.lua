@@ -259,7 +259,7 @@ return function(config, components)
 
         local lbl = Instance.new("TextLabel")
         lbl.Text = text
-        lbl.Size = UDim2.new(1, -164, 1, 0)
+        lbl.Size = UDim2.new(1, -190, 1, 0)
         lbl.Position = UDim2.fromOffset(2, 0)
         lbl.BackgroundTransparency = 1
         lbl.TextColor3 = THEME.text
@@ -412,7 +412,7 @@ return function(config, components)
 
     local modeRow = makeControlRow(clickerSection, 2, "Click Mode")
     local ModeDropdown = components.dropdown({
-        Parent = modeRow, Size = UDim2.fromOffset(162, 28),
+        Parent = modeRow, Size = UDim2.fromOffset(176, 28),
         AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -2, 0.5, 0),
         Items = { "Follow Cursor", "Fixed Position" }, Default = "Follow Cursor", ItemHeight = 28,
         ZIndex = 14,
@@ -447,7 +447,7 @@ return function(config, components)
 
     local timingModeRow = makeControlRow(timingSection, 1, "Timing Mode")
     local TimingModeDropdown = components.dropdown({
-        Parent = timingModeRow, Size = UDim2.fromOffset(162, 28),
+        Parent = timingModeRow, Size = UDim2.fromOffset(176, 28),
         AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -2, 0.5, 0),
         Items = { "Clicks per Second", "1 Click per X Seconds" }, Default = "Clicks per Second", ItemHeight = 28,
         ZIndex = 14,
@@ -484,7 +484,7 @@ return function(config, components)
     local presetBtns = {}
     for _, cps in ipairs({ 10, 20, 50, 100 }) do
         local btn = components.button({
-            Parent = PresetsRow, Size = UDim2.fromOffset(56, 24),
+            Parent = PresetsRow, Size = UDim2.new(0.25, -5, 0, 24),
             Text = tostring(cps), TextSize = 10, Color = THEME.panel2, TextColor = THEME.dim,
             HoverColor = THEME.accent, CornerRadius = UDim.new(0, 7), Glow = false, ZIndex = 5,
         })

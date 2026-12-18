@@ -34,6 +34,7 @@ return function(theme, shared)
         header.Font = Enum.Font.GothamBold
         header.TextSize = 12
         header.TextXAlignment = Enum.TextXAlignment.Left
+        header.TextTruncate = Enum.TextTruncate.AtEnd
         header.AutoButtonColor = false
         header.BorderSizePixel = 0
         header.Parent = frame
@@ -41,6 +42,7 @@ return function(theme, shared)
         shared.stroke(header, theme.divider, 1, 0.55)
         local headerPad = Instance.new("UIPadding")
         headerPad.PaddingLeft = UDim.new(0, 12)
+        headerPad.PaddingRight = UDim.new(0, 34)
         headerPad.Parent = header
 
         local chevron = Instance.new("TextLabel")

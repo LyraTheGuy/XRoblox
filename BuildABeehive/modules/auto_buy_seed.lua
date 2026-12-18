@@ -54,7 +54,7 @@ return function(ctx)
 
 		local header = Instance.new("TextLabel")
 		header.Name = "Header"
-		header.Size = UDim2.new(1, -8, 0, 22)
+		header.Size = UDim2.new(1, -160, 0, 22)
 		header.Position = UDim2.new(0, 4, 0, 2)
 		header.BackgroundTransparency = 1
 		header.Font = Enum.Font.GothamBold

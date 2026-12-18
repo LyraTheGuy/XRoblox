@@ -66,7 +66,7 @@ return function(config, components)
         return f
     end
 
-    local function sectionHeader(parent, text, subText)
+    local function sectionHeader(parent, text, subText, rightInset)
         local bar = Instance.new("Frame")
         bar.Size = UDim2.fromOffset(3, 16)
         bar.Position = UDim2.fromOffset(0, 5)
@@ -75,16 +75,17 @@ return function(config, components)
         bar.ZIndex = 3
         bar.Parent = parent
         shared.corner(bar, UDim.new(1, 0))
+        local width = -(12 + (rightInset or 0))
 
         label({
             Parent = parent, Text = text, Position = UDim2.fromOffset(12, 2),
-            Size = UDim2.new(1, -12, 0, 22), TextSize = 16, Font = Enum.Font.GothamBold,
+            Size = UDim2.new(1, width, 0, 22), TextSize = 16, Font = Enum.Font.GothamBold,
             Color = theme.text,
         })
         if subText then
             label({
                 Parent = parent, Text = subText, Position = UDim2.fromOffset(12, 24),
-                Size = UDim2.new(1, -12, 0, 14), TextSize = 10, Color = theme.dim,
+                Size = UDim2.new(1, width, 0, 14), TextSize = 10, Color = theme.dim,
             })
         end
     end
@@ -344,7 +345,7 @@ return function(config, components)
     -- ═══════════════════════════════════════════
     -- OVERVIEW TAB
     -- ═══════════════════════════════════════════
-    sectionHeader(overviewTab, "Overview", "Live session stats and total actions performed.")
+    sectionHeader(overviewTab, "Overview", "Live session stats and total actions performed.", 134)
 
     local statusBadge = Instance.new("Frame")
     statusBadge.Size = UDim2.fromOffset(122, 28)
@@ -367,7 +368,7 @@ return function(config, components)
     local statsFrame = card(overviewTab, UDim2.fromOffset(0, 52), UDim2.new(1, 0, 0, 164))
     local statsGrid = Instance.new("UIGridLayout")
     statsGrid.CellPadding = UDim2.new(0, 8, 0, 8)
-    statsGrid.CellSize = UDim2.new(0.5, -4, 0, 74)
+    statsGrid.CellSize = UDim2.new(0.5, -4, 0, 70)
     statsGrid.SortOrder = Enum.SortOrder.LayoutOrder
     statsGrid.Parent = statsFrame
 
@@ -388,10 +389,11 @@ return function(config, components)
         c.Parent = parent or statsFrame
         shared.corner(c, UDim.new(0, 8))
         shared.stroke(c, theme.divider or theme.panel2, 1, 0.5)
+        local compact = parent ~= nil and parent ~= statsFrame
 
         local dot = Instance.new("Frame")
-        dot.Size = UDim2.fromOffset(4, 12)
-        dot.Position = UDim2.fromOffset(10, 12)
+        dot.Size = UDim2.fromOffset(4, compact and 10 or 12)
+        dot.Position = UDim2.fromOffset(10, compact and 10 or 12)
         dot.BackgroundColor3 = theme.accent
         dot.BorderSizePixel = 0
         dot.ZIndex = 4
@@ -399,15 +401,14 @@ return function(config, components)
         shared.corner(dot, UDim.new(1, 0))
 
         label({
-            Parent = c, Text = labelText, Position = UDim2.fromOffset(20, 10),
-            Size = UDim2.new(1, -30, 0, 14), TextSize = 8, Color = theme.dim,
+            Parent = c, Text = labelText, Position = UDim2.fromOffset(20, compact and 8 or 10),
+            Size = UDim2.new(1, -30, 0, compact and 12 or 14), TextSize = 8, Color = theme.dim,
             Font = Enum.Font.GothamBold, ZIndex = 4,
         })
-        local compact = parent ~= nil and parent ~= statsFrame
         return label({
-            Parent = c, Text = "0", Position = UDim2.fromOffset(10, compact and 22 or 32),
-            Size = UDim2.new(1, -20, 0, compact and 20 or 26),
-            TextSize = compact and 15 or 20, Font = Enum.Font.GothamBold, ZIndex = 4,
+            Parent = c, Text = "0", Position = UDim2.fromOffset(10, compact and 23 or 32),
+            Size = UDim2.new(1, -20, 0, compact and 17 or 26),
+            TextSize = compact and 14 or 20, Font = Enum.Font.GothamBold, ZIndex = 4,
         })
     end
 
@@ -512,17 +513,18 @@ return function(config, components)
         local c = card(actionsTab, UDim2.new(0, 0, 0, 54 + (order - 1) * 104), UDim2.new(1, 0, 0, 94), order)
         label({
             Parent = c, Text = title, Position = UDim2.fromOffset(14, 10),
-            Size = UDim2.new(1, -120, 0, 18), TextSize = 12, Font = Enum.Font.GothamBold, ZIndex = 4,
+            Size = UDim2.new(1, -190, 0, 18), TextSize = 12, Font = Enum.Font.GothamBold,
+            TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 4,
         })
         label({
             Parent = c, Text = desc, Position = UDim2.fromOffset(14, 28),
-            Size = UDim2.new(1, -140, 0, 14), TextSize = 9, Color = theme.dim,
+            Size = UDim2.new(1, -150, 0, 14), TextSize = 9, Color = theme.dim,
             TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 4,
         })
 
         local intervalLbl = label({
-            Parent = c, Text = "Interval (s)", Position = UDim2.new(1, -156, 0, 12),
-            Size = UDim2.fromOffset(60, 12), TextSize = 8, Color = theme.faint or theme.dim,
+            Parent = c, Text = "Interval (s)", Position = UDim2.new(1, -170, 0, 12),
+            Size = UDim2.fromOffset(66, 12), TextSize = 8, Color = theme.faint or theme.dim,
             TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 4,
         })
 

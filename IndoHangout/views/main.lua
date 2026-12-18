@@ -550,10 +550,10 @@ return function(config, components)
         if max <= min then max = min + 1 end
         step = tonumber(step) or 0
         local row = featureRow(parent, 38)
-        rowLabel(row, labelText, 182)
+        rowLabel(row, labelText, 176)
         local valLabel = label({
             Parent = row, Text = "", AnchorPoint = Vector2.new(1, 0),
-            Position = UDim2.new(1, -46, 0, 6), Size = UDim2.fromOffset(38, 14),
+            Position = UDim2.new(1, -12, 0, 6), Size = UDim2.fromOffset(42, 14),
             TextSize = 10, Color = theme.accentGlow, Font = Enum.Font.GothamBold,
             TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 3,
         })
@@ -568,9 +568,9 @@ return function(config, components)
         local initialRatio = ((tonumber(default) or min) - min) / (max - min)
         local handle = slider({
             Parent = row,
-            Size = UDim2.new(1, -302, 0, 6),
+            Size = UDim2.new(1, -270, 0, 6),
             AnchorPoint = Vector2.new(0, 0.5),
-            Position = UDim2.new(0, 200, 0.5, 0),
+            Position = UDim2.new(0, 202, 0.5, 0),
             Default = initialRatio,
             TrackThickness = 6, ZIndex = 3,
         })
@@ -640,7 +640,7 @@ return function(config, components)
                 shared.corner(donateRow, UDim.new(0, 8))
                 label({
                     Parent = donateRow, Text = "Saweria: saweria.co/ahzencal",
-                    Position = UDim2.fromOffset(10, 0), Size = UDim2.new(1, -100, 1, 0),
+                    Position = UDim2.fromOffset(10, 0), Size = UDim2.new(1, -108, 1, 0),
                     TextSize = 12, Color = theme.text, Font = Enum.Font.GothamBold,
                 })
                 local copyBtn = Instance.new("TextButton")
