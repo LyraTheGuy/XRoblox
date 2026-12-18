@@ -4,8 +4,8 @@
 -- ============================================================================
 -- WINTER THEME PALETTE (centralized)
 -- ============================================================================
--- Sangaskara winter look: near-black navy backgrounds, snow-white accents and
--- Sangaskara blue highlights. Every UI file must read colors from
+-- LockedInFishing Halloween look: charcoal surfaces, warm orange accents and
+-- gold highlights. Every UI file must read colors from
 -- config.Theme (never hardcode them in gui.lua / core.lua / modules).
 --
 -- The variant tables below are the single source of truth for the palette.
@@ -13,49 +13,49 @@
 -- alternatives the Settings theme buttons switch between.
 -- ============================================================================
 local WINTER_FROST = {
-    Background = Color3.fromRGB(7, 10, 16),    -- midnight black-navy
-    Secondary  = Color3.fromRGB(11, 16, 24),   -- raised near-black
-    Panel      = Color3.fromRGB(15, 21, 31),   -- deep navy panel
-    Surface    = Color3.fromRGB(24, 32, 46),   -- steel-blue surface
-    Sidebar    = Color3.fromRGB(5, 8, 13),
-    Topbar     = Color3.fromRGB(10, 15, 22),
-    Accent     = Color3.fromRGB(56, 132, 255),  -- Sangaskara blue
-    AccentSoft = Color3.fromRGB(128, 180, 255),
-    AccentDark = Color3.fromRGB(20, 48, 96),
-    Snow       = Color3.fromRGB(226, 240, 255), -- snow-white accent
-    Ice        = Color3.fromRGB(64, 176, 232),  -- success / ON state
-    Frost      = Color3.fromRGB(116, 164, 214), -- warn / waiting
-    Danger     = Color3.fromRGB(219, 84, 108),  -- errors and close
+    Background = Color3.fromRGB(12, 12, 12),   -- charcoal black
+    Secondary  = Color3.fromRGB(18, 18, 18),   -- raised charcoal
+    Panel      = Color3.fromRGB(20, 20, 20),   -- flat panel
+    Surface    = Color3.fromRGB(32, 30, 26),   -- warm card surface
+    Sidebar    = Color3.fromRGB(10, 10, 10),
+    Topbar     = Color3.fromRGB(16, 16, 16),
+    Accent     = Color3.fromRGB(255, 165, 0),   -- pumpkin orange
+    AccentSoft = Color3.fromRGB(255, 190, 90),
+    AccentDark = Color3.fromRGB(70, 55, 25),
+    Snow       = Color3.fromRGB(255, 205, 80),  -- warm gold accent
+    Ice        = Color3.fromRGB(255, 205, 80),  -- success / ON state
+    Frost      = Color3.fromRGB(255, 165, 0),   -- warn / waiting
+    Danger     = Color3.fromRGB(210, 95, 55),   -- errors and close
     Text       = Color3.fromRGB(255, 255, 255),
-    SubText    = Color3.fromRGB(183, 197, 214),
-    Faint      = Color3.fromRGB(118, 134, 154),
-    Border     = Color3.fromRGB(36, 50, 72),
-    Bone       = Color3.fromRGB(214, 232, 255),
-    Beam       = Color3.fromRGB(140, 196, 255),
+    SubText    = Color3.fromRGB(190, 190, 190),
+    Faint      = Color3.fromRGB(138, 138, 138),
+    Border     = Color3.fromRGB(70, 55, 25),
+    Bone       = Color3.fromRGB(255, 205, 80),
+    Beam       = Color3.fromRGB(255, 205, 80),
 }
 
 -- Brighter "Snow" variant used by the alternate theme button (same winter
 -- palette: steel-blue surfaces with brighter ice accents).
 local WINTER_SNOW = {
-    Background = Color3.fromRGB(13, 18, 27),
-    Secondary  = Color3.fromRGB(18, 26, 38),
-    Panel      = Color3.fromRGB(24, 33, 48),
-    Surface    = Color3.fromRGB(34, 46, 66),
-    Sidebar    = Color3.fromRGB(9, 13, 20),
-    Topbar     = Color3.fromRGB(16, 23, 34),
-    Accent     = Color3.fromRGB(96, 166, 255),
-    AccentSoft = Color3.fromRGB(160, 206, 255),
-    AccentDark = Color3.fromRGB(30, 72, 136),
-    Snow       = Color3.fromRGB(245, 250, 255),
-    Ice        = Color3.fromRGB(110, 208, 246),
-    Frost      = Color3.fromRGB(146, 190, 230),
-    Danger     = Color3.fromRGB(228, 102, 124),
+    Background = Color3.fromRGB(10, 13, 10),
+    Secondary  = Color3.fromRGB(14, 18, 14),
+    Panel      = Color3.fromRGB(18, 23, 18),
+    Surface    = Color3.fromRGB(26, 33, 25),
+    Sidebar    = Color3.fromRGB(7, 10, 7),
+    Topbar     = Color3.fromRGB(12, 16, 12),
+    Accent     = Color3.fromRGB(116, 219, 108),
+    AccentSoft = Color3.fromRGB(170, 245, 152),
+    AccentDark = Color3.fromRGB(40, 54, 38),
+    Snow       = Color3.fromRGB(170, 245, 152),
+    Ice        = Color3.fromRGB(116, 219, 108),
+    Frost      = Color3.fromRGB(240, 190, 90),
+    Danger     = Color3.fromRGB(232, 96, 96),
     Text       = Color3.fromRGB(255, 255, 255),
-    SubText    = Color3.fromRGB(198, 212, 230),
-    Faint      = Color3.fromRGB(142, 160, 182),
-    Border     = Color3.fromRGB(54, 76, 108),
-    Bone       = Color3.fromRGB(232, 244, 255),
-    Beam       = Color3.fromRGB(178, 216, 255),
+    SubText    = Color3.fromRGB(190, 202, 188),
+    Faint      = Color3.fromRGB(120, 134, 118),
+    Border     = Color3.fromRGB(40, 54, 38),
+    Bone       = Color3.fromRGB(170, 245, 152),
+    Beam       = Color3.fromRGB(150, 245, 130),
 }
 
 -- Maps a palette variant to the flat key set the UI historically reads
@@ -123,11 +123,11 @@ return {
     Window = {
         Title = "LyraHub",
         Subtitle = "IndoVoice Automation",
-        Size = Vector2.new(620, 420), -- wide layout
+        Size = Vector2.new(680, 520), -- LockedInFishing-style layout
     },
 
     -- Version marker compared by the update-checker against the live raw config
-    Build = "Winter Version",
+    Build = "Halloween Edition",
 
     Clicker = {
         DefaultCPS = 20,
@@ -257,11 +257,11 @@ return {
     -- Snow/ice swatches used by the Players tab beam + ESP colour pickers.
     ThemePresets = {
         Color3.fromRGB(255, 255, 255),
-        Color3.fromRGB(226, 240, 255),
-        Color3.fromRGB(128, 180, 255),
-        Color3.fromRGB(56, 132, 255),
-        Color3.fromRGB(64, 176, 232),
-        Color3.fromRGB(20, 48, 96),
+        Color3.fromRGB(255, 205, 80),
+        Color3.fromRGB(255, 165, 0),
+        Color3.fromRGB(255, 190, 90),
+        Color3.fromRGB(210, 95, 55),
+        Color3.fromRGB(70, 55, 25),
     },
 
     AutoSell = {

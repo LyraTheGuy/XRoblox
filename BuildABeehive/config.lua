@@ -6,7 +6,7 @@ return {
     Window = {
         Title = "Build A Beehive",
         Subtitle = "Honey automation · LyraHub UI v1.2",
-        Size = Vector2.new(620, 420),
+        Size = Vector2.new(680, 480),
     },
 
     -- Build marker compared by the update-checker against the live raw config
@@ -21,29 +21,29 @@ return {
     },
 
     Theme = {
-        -- Backgrounds
-        bg = Color3.fromRGB(16, 16, 22),
-        bg2 = Color3.fromRGB(22, 22, 30),
-        panel = Color3.fromRGB(24, 24, 32),
-        panel2 = Color3.fromRGB(32, 32, 42),
-        sidebar = Color3.fromRGB(18, 18, 26),
-        topbar = Color3.fromRGB(20, 20, 28),
+        -- LockedInFishing Halloween palette (charcoal + honey gold)
+        bg = Color3.fromRGB(12, 12, 12),
+        bg2 = Color3.fromRGB(18, 18, 18),
+        panel = Color3.fromRGB(20, 20, 20),
+        panel2 = Color3.fromRGB(32, 30, 26),
+        sidebar = Color3.fromRGB(10, 10, 10),
+        topbar = Color3.fromRGB(16, 16, 16),
 
         -- Text
-        text = Color3.fromRGB(235, 235, 245),
-        dim = Color3.fromRGB(130, 130, 145),
-        faint = Color3.fromRGB(105, 105, 122),
+        text = Color3.fromRGB(255, 255, 255),
+        dim = Color3.fromRGB(190, 190, 190),
+        faint = Color3.fromRGB(138, 138, 138),
 
-        -- Accents (cyan identity)
-        accent = Color3.fromRGB(0, 170, 255),
-        accent2 = Color3.fromRGB(90, 200, 255),
-        glow = Color3.fromRGB(90, 200, 255),
-        divider = Color3.fromRGB(38, 38, 50),
+        -- Accents (honey gold identity)
+        accent = Color3.fromRGB(255, 165, 0),
+        accent2 = Color3.fromRGB(255, 190, 90),
+        glow = Color3.fromRGB(255, 205, 80),
+        divider = Color3.fromRGB(70, 55, 25),
 
         -- Semantic
-        success = Color3.fromRGB(80, 220, 140),
-        danger = Color3.fromRGB(255, 80, 100),
-        warn = Color3.fromRGB(255, 200, 80),
+        success = Color3.fromRGB(255, 205, 80),
+        danger = Color3.fromRGB(210, 95, 55),
+        warn = Color3.fromRGB(255, 165, 0),
     },
 
     ComponentDefaults = {
