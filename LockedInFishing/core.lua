@@ -21,6 +21,7 @@ return function(view, config)
     local VisualCfg = config.Visuals
     local ZoneCfg = config.Zones
     local FishTPCfg = config.FishTP
+    local AntiAFKCfg = config.AntiAFK
 
     ----------------------------------------------------------------------------
     -- State + helpers
@@ -297,6 +298,25 @@ return function(view, config)
                 end)
             end
             task.wait(math.max(Settings.TwitchDelay / 1000, 0.05))
+        end
+    end)
+
+    -- Anti AFK loop
+    task.spawn(function()
+        while not unloaded do
+            if Settings.AntiAFK then
+                local key = keyEnum(AntiAFKCfg.Key, Enum.KeyCode.RightShift)
+                pcall(function()
+                    VirtualInputManager:SendKeyEvent(true, key, false, game)
+                end)
+                task.wait(0.05)
+                pcall(function()
+                    VirtualInputManager:SendKeyEvent(false, key, false, game)
+                end)
+                task.wait(math.max(AntiAFKCfg.Interval, 5))
+            else
+                task.wait(0.5)
+            end
         end
     end)
 
@@ -1633,7 +1653,7 @@ return function(view, config)
                         control.Set(ActiveFishTP[fishName], false)
                     end
                 elseif Settings[key] ~= nil then
-                    if type(key) == "string" and string.sub(key, -7) == "Keybind" then
+                    if type(key) == "string" and (string.sub(key, -7) == "Keybind" or key == "ToggleUI") then
                         control.Set(keyEnum(Settings[key], Enum.KeyCode.Unknown), false)
                     else
                         control.Set(Settings[key], false)
@@ -1880,6 +1900,9 @@ return function(view, config)
     bindToggle("AutoTwitch", function(value)
         log("Auto Twitch " .. (value and "on" or "off"), "info")
     end)
+    bindToggle("AntiAFK", function(value)
+        log("Anti AFK " .. (value and "on" or "off"), "info")
+    end)
 
     for _, key in ipairs({ "ReelDelay", "CastDelay", "TwitchDelay", "LockDuration", "TPHeight" }) do
         local control = Controls[key]
@@ -1891,7 +1914,7 @@ return function(view, config)
         end
     end
 
-    for _, key in ipairs({ "AutoCastKeybind", "TwitchKeybind" }) do
+    for _, key in ipairs({ "AutoCastKeybind", "TwitchKeybind", "ToggleUI" }) do
         local control = Controls[key]
         if control then
             control.Set(keyEnum(Settings[key], Enum.KeyCode.Unknown), false)
@@ -2202,7 +2225,7 @@ return function(view, config)
         conns = {}
         stopFishLock()
 
-        for _, key in ipairs({ "AutoHook", "AutoReel", "AutoCast", "AutoTwitch" }) do
+        for _, key in ipairs({ "AutoHook", "AutoReel", "AutoCast", "AutoTwitch", "AntiAFK" }) do
             Settings[key] = false
         end
         resetVisuals(true)
