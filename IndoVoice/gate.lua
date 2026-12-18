@@ -1,5 +1,5 @@
 -- IndoVoice/gate.lua
--- Password gate UI — must pass before main loads
+-- Password gate UI — must pass before main loads (LockedInFishing card style).
 --
 -- PASSWORD BYPASS SUPPORT (session persistence):
 --   The factory now accepts an optional second argument `opts`:
@@ -11,7 +11,7 @@ return function(config, opts)
     local Players = game:GetService("Players")
     local TweenService = game:GetService("TweenService")
     local lp = Players.LocalPlayer
-    -- Centralized Winter theme (config.Theme) — no hardcoded colors here.
+    -- Centralized Halloween theme (config.Theme) — no hardcoded colors here.
     local T = (config and config.Theme) or {}
 
     -- ------------------------------------------------------------------
@@ -67,67 +67,130 @@ return function(config, opts)
     -- Background overlay
     local Overlay = Instance.new("Frame")
     Overlay.Size = UDim2.new(1, 0, 1, 0)
-    Overlay.BackgroundColor3 = T.bg or Color3.fromRGB(7, 10, 16)
-    Overlay.BackgroundTransparency = 0.15
+    Overlay.BackgroundColor3 = T.bg or Color3.fromRGB(12, 12, 12)
+    Overlay.BackgroundTransparency = 0.12
     Overlay.BorderSizePixel = 0
     Overlay.Parent = GateGui
 
-    -- Main card
+    -- Main card (LockedInFishing-style rounded window)
     local Card = Instance.new("Frame")
-    Card.Size = UDim2.new(0, 360, 0, 320)
+    Card.Size = UDim2.fromOffset(400, 342)
     Card.AnchorPoint = Vector2.new(0.5, 0.5)
     Card.Position = UDim2.new(0.5, 0, 0.5, 0)
-    Card.BackgroundColor3 = T.panel or Color3.fromRGB(15, 21, 31)
+    Card.BackgroundColor3 = T.bg or Color3.fromRGB(12, 12, 12)
     Card.BorderSizePixel = 0
+    Card.ClipsDescendants = true
     Card.Parent = GateGui
     Instance.new("UICorner", Card).CornerRadius = UDim.new(0, 14)
 
+    local CardGradient = Instance.new("UIGradient")
+    CardGradient.Color = ColorSequence.new(T.bg or Color3.fromRGB(12, 12, 12), T.bg2 or Color3.fromRGB(18, 18, 18))
+    CardGradient.Rotation = 90
+    CardGradient.Parent = Card
+
     local CardStroke = Instance.new("UIStroke", Card)
-    CardStroke.Color = T.accent or Color3.fromRGB(56, 132, 255)
-    CardStroke.Thickness = 1.5
-    CardStroke.Transparency = 0.3
+    CardStroke.Color = T.accent or Color3.fromRGB(255, 165, 0)
+    CardStroke.Thickness = 1.4
+    CardStroke.Transparency = 0.25
+
+    local CardGlow = Instance.new("UIStroke", Card)
+    CardGlow.Color = T.glow or T.accent or Color3.fromRGB(255, 205, 80)
+    CardGlow.Thickness = 5
+    CardGlow.Transparency = 0.9
+
+    -- Top bar strip
+    local TopStrip = Instance.new("Frame")
+    TopStrip.Size = UDim2.new(1, 0, 0, 52)
+    TopStrip.BackgroundColor3 = T.topbar or T.bg2 or Color3.fromRGB(16, 16, 16)
+    TopStrip.BorderSizePixel = 0
+    TopStrip.Parent = Card
+
+    local TopLine = Instance.new("Frame")
+    TopLine.Size = UDim2.new(1, 0, 0, 1)
+    TopLine.Position = UDim2.new(0, 0, 1, -1)
+    TopLine.BackgroundColor3 = T.divider or Color3.fromRGB(70, 55, 25)
+    TopLine.BackgroundTransparency = 0.4
+    TopLine.BorderSizePixel = 0
+    TopLine.Parent = TopStrip
+
+    local AccentDot = Instance.new("Frame")
+    AccentDot.Size = UDim2.fromOffset(9, 9)
+    AccentDot.Position = UDim2.fromOffset(18, 22)
+    AccentDot.BackgroundColor3 = T.accent or Color3.fromRGB(255, 165, 0)
+    AccentDot.BorderSizePixel = 0
+    AccentDot.Parent = TopStrip
+    Instance.new("UICorner", AccentDot).CornerRadius = UDim.new(1, 0)
 
     -- Title
     local Title = Instance.new("TextLabel")
-    Title.Size = UDim2.new(1, 0, 0, 40)
-    Title.Position = UDim2.new(0, 0, 0, 20)
+    Title.Size = UDim2.new(1, -70, 0, 18)
+    Title.Position = UDim2.fromOffset(36, 10)
     Title.BackgroundTransparency = 1
-    Title.Text = "LYRA HUB"
-    Title.TextColor3 = T.accentGlow or Color3.fromRGB(226, 240, 255)
-    Title.Font = Enum.Font.GothamBlack
-    Title.TextSize = 26
-    Title.Parent = Card
+    Title.Text = config.Window and config.Window.Title or "LyraHub"
+    Title.TextColor3 = T.text or Color3.fromRGB(255, 255, 255)
+    Title.Font = Enum.Font.GothamBold
+    Title.TextSize = 14
+    Title.TextXAlignment = Enum.TextXAlignment.Left
+    Title.Parent = TopStrip
 
     local Subtitle = Instance.new("TextLabel")
-    Subtitle.Size = UDim2.new(1, 0, 0, 20)
-    Subtitle.Position = UDim2.new(0, 0, 0, 55)
+    Subtitle.Size = UDim2.new(1, -70, 0, 12)
+    Subtitle.Position = UDim2.fromOffset(36, 28)
     Subtitle.BackgroundTransparency = 1
-    Subtitle.Text = "Gate"
-    Subtitle.TextColor3 = T.dim or Color3.fromRGB(183, 197, 214)
+    Subtitle.Text = "ACCESS GATE"
+    Subtitle.TextColor3 = T.faint or Color3.fromRGB(138, 138, 138)
     Subtitle.Font = Enum.Font.GothamBold
-    Subtitle.TextSize = 14
-    Subtitle.Parent = Card
+    Subtitle.TextSize = 8
+    Subtitle.TextXAlignment = Enum.TextXAlignment.Left
+    Subtitle.Parent = TopStrip
+
+    -- Body heading
+    local Heading = Instance.new("TextLabel")
+    Heading.Size = UDim2.new(1, -52, 0, 20)
+    Heading.Position = UDim2.fromOffset(26, 68)
+    Heading.BackgroundTransparency = 1
+    Heading.Text = "Enter your access password"
+    Heading.TextColor3 = T.text or Color3.fromRGB(255, 255, 255)
+    Heading.Font = Enum.Font.GothamBold
+    Heading.TextSize = 13
+    Heading.TextXAlignment = Enum.TextXAlignment.Left
+    Heading.Parent = Card
+
+    local Hint = Instance.new("TextLabel")
+    Hint.Size = UDim2.new(1, -52, 0, 14)
+    Hint.Position = UDim2.fromOffset(26, 90)
+    Hint.BackgroundTransparency = 1
+    Hint.Text = "This build is protected. Enter the password to continue."
+    Hint.TextColor3 = T.dim or Color3.fromRGB(190, 190, 190)
+    Hint.Font = Enum.Font.Gotham
+    Hint.TextSize = 10
+    Hint.TextXAlignment = Enum.TextXAlignment.Left
+    Hint.Parent = Card
 
     -- Password input
     local realInput = "" -- store actual password text
     local InputBox = Instance.new("TextBox")
-    InputBox.Size = UDim2.new(0, 280, 0, 38)
-    InputBox.AnchorPoint = Vector2.new(0.5, 0)
-    InputBox.Position = UDim2.new(0.5, 0, 0, 90)
-    InputBox.BackgroundColor3 = T.bg2 or Color3.fromRGB(11, 16, 24)
+    InputBox.Size = UDim2.new(1, -52, 0, 36)
+    InputBox.Position = UDim2.fromOffset(26, 114)
+    InputBox.BackgroundColor3 = T.panel2 or Color3.fromRGB(32, 30, 26)
     InputBox.TextColor3 = T.text or Color3.fromRGB(255, 255, 255)
-    InputBox.PlaceholderText = ""
-    InputBox.PlaceholderColor3 = T.faint or Color3.fromRGB(118, 134, 154)
+    InputBox.PlaceholderText = "Password"
+    InputBox.PlaceholderColor3 = T.faint or Color3.fromRGB(138, 138, 138)
     InputBox.Text = ""
-    InputBox.Font = Enum.Font.GothamBold
-    InputBox.TextSize = 14
+    InputBox.Font = Enum.Font.Gotham
+    InputBox.TextSize = 12
+    InputBox.TextXAlignment = Enum.TextXAlignment.Left
     InputBox.ClearTextOnFocus = false
     InputBox.BorderSizePixel = 0
     InputBox.Parent = Card
     Instance.new("UICorner", InputBox).CornerRadius = UDim.new(0, 8)
     local InputStroke = Instance.new("UIStroke", InputBox)
-    InputStroke.Color = T.divider or Color3.fromRGB(36, 50, 72)
+    InputStroke.Color = T.divider or Color3.fromRGB(70, 55, 25)
     InputStroke.Thickness = 1
+    InputStroke.Transparency = 0.35
+    local InputPad = Instance.new("UIPadding", InputBox)
+    InputPad.PaddingLeft = UDim.new(0, 12)
+    InputPad.PaddingRight = UDim.new(0, 12)
 
     -- Mask password input with asterisks
     InputBox:GetPropertyChangedSignal("Text"):Connect(function()
@@ -152,72 +215,90 @@ return function(config, opts)
 
     -- Status label
     local StatusLbl = Instance.new("TextLabel")
-    StatusLbl.Size = UDim2.new(1, 0, 0, 16)
-    StatusLbl.Position = UDim2.new(0, 0, 0, 132)
+    StatusLbl.Size = UDim2.new(1, -52, 0, 16)
+    StatusLbl.Position = UDim2.fromOffset(26, 156)
     StatusLbl.BackgroundTransparency = 1
     StatusLbl.Text = ""
-    StatusLbl.TextColor3 = T.danger or Color3.fromRGB(219, 84, 108)
+    StatusLbl.TextColor3 = T.danger or Color3.fromRGB(210, 95, 55)
     StatusLbl.Font = Enum.Font.Gotham
-    StatusLbl.TextSize = 11
+    StatusLbl.TextSize = 10
+    StatusLbl.TextXAlignment = Enum.TextXAlignment.Left
     StatusLbl.Parent = Card
 
     -- Enter button
     local EnterBtn = Instance.new("TextButton")
-    EnterBtn.Size = UDim2.new(0, 280, 0, 36)
-    EnterBtn.AnchorPoint = Vector2.new(0.5, 0)
-    EnterBtn.Position = UDim2.new(0.5, 0, 0, 155)
-    EnterBtn.BackgroundColor3 = T.accent or Color3.fromRGB(56, 132, 255)
-    EnterBtn.TextColor3 = Color3.new(1, 1, 1)
+    EnterBtn.Size = UDim2.new(1, -52, 0, 38)
+    EnterBtn.Position = UDim2.fromOffset(26, 176)
+    EnterBtn.BackgroundColor3 = T.accent or Color3.fromRGB(255, 165, 0)
+    EnterBtn.TextColor3 = T.bg or Color3.fromRGB(12, 12, 12)
     EnterBtn.Font = Enum.Font.GothamBold
-    EnterBtn.TextSize = 14
+    EnterBtn.TextSize = 12
     EnterBtn.Text = "Enter"
+    EnterBtn.AutoButtonColor = false
     EnterBtn.BorderSizePixel = 0
     EnterBtn.Parent = Card
     Instance.new("UICorner", EnterBtn).CornerRadius = UDim.new(0, 8)
+    local EnterStroke = Instance.new("UIStroke", EnterBtn)
+    EnterStroke.Color = T.accent or Color3.fromRGB(255, 165, 0)
+    EnterStroke.Thickness = 1
+    EnterStroke.Transparency = 0.45
 
     -- Discord button
     local DiscordBtn = Instance.new("TextButton")
-    DiscordBtn.Size = UDim2.new(0, 135, 0, 30)
-    DiscordBtn.Position = UDim2.new(0, 40, 0, 205)
-    DiscordBtn.BackgroundColor3 = T.accentDark or Color3.fromRGB(20, 48, 96)
-    DiscordBtn.TextColor3 = Color3.new(1, 1, 1)
+    DiscordBtn.Size = UDim2.new(0.5, -30, 0, 32)
+    DiscordBtn.Position = UDim2.fromOffset(26, 228)
+    DiscordBtn.BackgroundColor3 = T.panel2 or Color3.fromRGB(32, 30, 26)
+    DiscordBtn.TextColor3 = T.text or Color3.fromRGB(255, 255, 255)
     DiscordBtn.Font = Enum.Font.GothamBold
     DiscordBtn.TextSize = 11
     DiscordBtn.Text = "DM Ahzencal"
+    DiscordBtn.AutoButtonColor = false
     DiscordBtn.BorderSizePixel = 0
     DiscordBtn.Parent = Card
     Instance.new("UICorner", DiscordBtn).CornerRadius = UDim.new(0, 8)
+    local DiscordStroke = Instance.new("UIStroke", DiscordBtn)
+    DiscordStroke.Color = T.divider or Color3.fromRGB(70, 55, 25)
+    DiscordStroke.Thickness = 1
+    DiscordStroke.Transparency = 0.45
 
     -- Saweria button
     local SaweriaBtn = Instance.new("TextButton")
-    SaweriaBtn.Size = UDim2.new(0, 135, 0, 30)
-    SaweriaBtn.Position = UDim2.new(0, 185, 0, 205)
-    SaweriaBtn.BackgroundColor3 = T.accent or Color3.fromRGB(56, 132, 255)
-    SaweriaBtn.TextColor3 = Color3.new(1, 1, 1)
+    SaweriaBtn.Size = UDim2.new(0.5, -30, 0, 32)
+    SaweriaBtn.Position = UDim2.new(0.5, 4, 0, 228)
+    SaweriaBtn.BackgroundColor3 = T.panel2 or Color3.fromRGB(32, 30, 26)
+    SaweriaBtn.TextColor3 = T.accent2 or Color3.fromRGB(255, 190, 90)
     SaweriaBtn.Font = Enum.Font.GothamBold
     SaweriaBtn.TextSize = 11
     SaweriaBtn.Text = "Saweria"
+    SaweriaBtn.AutoButtonColor = false
     SaweriaBtn.BorderSizePixel = 0
     SaweriaBtn.Parent = Card
     Instance.new("UICorner", SaweriaBtn).CornerRadius = UDim.new(0, 8)
+    local SaweriaStroke = Instance.new("UIStroke", SaweriaBtn)
+    SaweriaStroke.Color = T.divider or Color3.fromRGB(70, 55, 25)
+    SaweriaStroke.Thickness = 1
+    SaweriaStroke.Transparency = 0.45
 
     -- Footer
     local Footer = Instance.new("TextLabel")
-    Footer.Size = UDim2.new(1, 0, 0, 40)
-    Footer.Position = UDim2.new(0, 0, 1, -50)
+    Footer.Size = UDim2.new(1, 0, 0, 18)
+    Footer.Position = UDim2.new(0, 0, 1, -30)
     Footer.BackgroundTransparency = 1
     Footer.Text = "LyraHub est. 2026 • by Ahzencal"
-    Footer.TextColor3 = T.faint or Color3.fromRGB(118, 134, 154)
+    Footer.TextColor3 = T.faint or Color3.fromRGB(138, 138, 138)
     Footer.Font = Enum.Font.Gotham
-    Footer.TextSize = 10
+    Footer.TextSize = 9
     Footer.Parent = Card
 
     -- Animate in
     Card.BackgroundTransparency = 1
     Title.TextTransparency = 1
     Subtitle.TextTransparency = 1
+    Heading.TextTransparency = 1
+    Hint.TextTransparency = 1
     InputBox.BackgroundTransparency = 1
     InputBox.TextTransparency = 1
+    StatusLbl.TextTransparency = 1
     EnterBtn.BackgroundTransparency = 1
     EnterBtn.TextTransparency = 1
     DiscordBtn.BackgroundTransparency = 1
@@ -226,21 +307,38 @@ return function(config, opts)
     SaweriaBtn.TextTransparency = 1
     Footer.TextTransparency = 1
     CardStroke.Transparency = 1
+    CardGlow.Transparency = 1
     InputStroke.Transparency = 1
+    EnterStroke.Transparency = 1
+    DiscordStroke.Transparency = 1
+    SaweriaStroke.Transparency = 1
+    TopStrip.BackgroundTransparency = 1
+    TopLine.BackgroundTransparency = 1
+    AccentDot.BackgroundTransparency = 1
 
     local fadeIn = TweenInfo.new(0.4, Enum.EasingStyle.Quart)
     TweenService:Create(Card, fadeIn, { BackgroundTransparency = 0 }):Play()
-    TweenService:Create(CardStroke, fadeIn, { Transparency = 0.3 }):Play()
+    TweenService:Create(CardStroke, fadeIn, { Transparency = 0.25 }):Play()
+    TweenService:Create(CardGlow, fadeIn, { Transparency = 0.9 }):Play()
+    TweenService:Create(TopStrip, fadeIn, { BackgroundTransparency = 0 }):Play()
+    TweenService:Create(TopLine, fadeIn, { BackgroundTransparency = 0.4 }):Play()
+    TweenService:Create(AccentDot, fadeIn, { BackgroundTransparency = 0 }):Play()
     task.wait(0.15)
     TweenService:Create(Title, fadeIn, { TextTransparency = 0 }):Play()
     TweenService:Create(Subtitle, fadeIn, { TextTransparency = 0 }):Play()
+    TweenService:Create(Heading, fadeIn, { TextTransparency = 0 }):Play()
+    TweenService:Create(Hint, fadeIn, { TextTransparency = 0 }):Play()
     task.wait(0.1)
     TweenService:Create(InputBox, fadeIn, { BackgroundTransparency = 0, TextTransparency = 0 }):Play()
-    TweenService:Create(InputStroke, fadeIn, { Transparency = 0 }):Play()
+    TweenService:Create(InputStroke, fadeIn, { Transparency = 0.35 }):Play()
+    TweenService:Create(StatusLbl, fadeIn, { TextTransparency = 0 }):Play()
     TweenService:Create(EnterBtn, fadeIn, { BackgroundTransparency = 0, TextTransparency = 0 }):Play()
+    TweenService:Create(EnterStroke, fadeIn, { Transparency = 0.45 }):Play()
     task.wait(0.1)
     TweenService:Create(DiscordBtn, fadeIn, { BackgroundTransparency = 0, TextTransparency = 0 }):Play()
+    TweenService:Create(DiscordStroke, fadeIn, { Transparency = 0.45 }):Play()
     TweenService:Create(SaweriaBtn, fadeIn, { BackgroundTransparency = 0, TextTransparency = 0 }):Play()
+    TweenService:Create(SaweriaStroke, fadeIn, { Transparency = 0.45 }):Play()
     TweenService:Create(Footer, fadeIn, { TextTransparency = 0 }):Play()
 
     -- Logic
@@ -272,25 +370,37 @@ return function(config, opts)
             authenticated = true
             StatusLbl.Text = ""
             EnterBtn.Text = "✓"
-            EnterBtn.BackgroundColor3 = T.success or Color3.fromRGB(64, 176, 232)
+            EnterBtn.BackgroundColor3 = T.success or Color3.fromRGB(255, 205, 80)
+            EnterBtn.TextColor3 = T.bg or Color3.fromRGB(12, 12, 12)
             -- Fade out
             task.wait(0.3)
             local fadeOut = TweenInfo.new(0.35, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
             TweenService:Create(Card, fadeOut, { BackgroundTransparency = 1 }):Play()
             TweenService:Create(CardStroke, fadeOut, { Transparency = 1 }):Play()
+            TweenService:Create(CardGlow, fadeOut, { Transparency = 1 }):Play()
             TweenService:Create(Overlay, fadeOut, { BackgroundTransparency = 1 }):Play()
+            TweenService:Create(TopStrip, fadeOut, { BackgroundTransparency = 1 }):Play()
+            TweenService:Create(TopLine, fadeOut, { BackgroundTransparency = 1 }):Play()
+            TweenService:Create(AccentDot, fadeOut, { BackgroundTransparency = 1 }):Play()
             TweenService:Create(Title, fadeOut, { TextTransparency = 1 }):Play()
             TweenService:Create(Subtitle, fadeOut, { TextTransparency = 1 }):Play()
+            TweenService:Create(Heading, fadeOut, { TextTransparency = 1 }):Play()
+            TweenService:Create(Hint, fadeOut, { TextTransparency = 1 }):Play()
             TweenService:Create(InputBox, fadeOut, { BackgroundTransparency = 1, TextTransparency = 1 }):Play()
+            TweenService:Create(InputStroke, fadeOut, { Transparency = 1 }):Play()
+            TweenService:Create(StatusLbl, fadeOut, { TextTransparency = 1 }):Play()
             TweenService:Create(EnterBtn, fadeOut, { BackgroundTransparency = 1, TextTransparency = 1 }):Play()
+            TweenService:Create(EnterStroke, fadeOut, { Transparency = 1 }):Play()
             TweenService:Create(DiscordBtn, fadeOut, { BackgroundTransparency = 1, TextTransparency = 1 }):Play()
+            TweenService:Create(DiscordStroke, fadeOut, { Transparency = 1 }):Play()
             TweenService:Create(SaweriaBtn, fadeOut, { BackgroundTransparency = 1, TextTransparency = 1 }):Play()
+            TweenService:Create(SaweriaStroke, fadeOut, { Transparency = 1 }):Play()
             TweenService:Create(Footer, fadeOut, { TextTransparency = 1 }):Play()
             task.wait(0.4)
             GateGui:Destroy()
         else
             StatusLbl.Text = "Invalid password"
-            StatusLbl.TextColor3 = T.danger or Color3.fromRGB(219, 84, 108)
+            StatusLbl.TextColor3 = T.danger or Color3.fromRGB(210, 95, 55)
             -- Shake animation
             local orig = Card.Position
             for i = 1, 3 do
