@@ -343,8 +343,9 @@ return function(config, components)
     Title.Parent = Sidebar
 
     local Subtitle = Instance.new("TextLabel")
-    Subtitle.Text = string.upper((config.Build or "Halloween Edition") .. " | LyraHub UI")
+    Subtitle.Text = string.upper(config.Build or "Halloween Edition")
     Subtitle.Size = UDim2.new(1, -28, 0, 12)
+    Subtitle.TextTruncate = Enum.TextTruncate.AtEnd
     Subtitle.Position = UDim2.new(0, 14, 0, 32)
     Subtitle.BackgroundTransparency = 1
     Subtitle.TextColor3 = LYRA.dim
@@ -499,7 +500,7 @@ return function(config, components)
     AboutDiscord.Parent = Tabs.About
 
     local AboutSaweria = Instance.new("TextLabel")
-    AboutSaweria.Size = UDim2.new(1, -20, 0, 20)
+    AboutSaweria.Size = UDim2.new(1, -110, 0, 20)
     AboutSaweria.Position = UDim2.new(0, 12, 0, 104)
     AboutSaweria.BackgroundTransparency = 1
     AboutSaweria.Text = "Saweria: saweria.co/ahzencal"
@@ -774,7 +775,7 @@ return function(config, components)
 
     -- AutoFish Status
     local AutoFishStatus = Instance.new("TextLabel")
-    AutoFishStatus.Size = UDim2.new(1, -190, 0, 18)
+    AutoFishStatus.Size = UDim2.new(1, -200, 0, 18)
     AutoFishStatus.Position = UDim2.new(0, 10, 0, 380)
     AutoFishStatus.BackgroundTransparency = 1
     AutoFishStatus.TextColor3 = LYRA.dim
@@ -873,7 +874,7 @@ return function(config, components)
         local btn = Instance.new("TextButton")
         btn.Text = rarity
         btn.Size = UDim2.new(0, 56, 0, 20)
-        btn.Position = UDim2.new(0, 10 + ((i - 1) % 5) * 62, 0, 498 + math.floor((i - 1) / 5) * 26)
+        btn.Position = UDim2.new(0, 10 + ((i - 1) % 5) * 62, 0, 496 + math.floor((i - 1) / 5) * 24)
         btn.BackgroundColor3 = LYRA.success
         btn.BackgroundTransparency = 0.2
         btn.TextColor3 = Color3.new(1, 1, 1)
@@ -930,7 +931,7 @@ return function(config, components)
     FishRarityStats.Parent = FishScroll
 
     pageCard(FishScroll, 0, 444)
-    pageCard(FishScroll, 446, 98)
+    pageCard(FishScroll, 446, 100)
     pageCard(FishScroll, 550, 164)
 
     -- Hidden elements for API compatibility
@@ -949,7 +950,7 @@ return function(config, components)
     MiningScroll.ScrollBarThickness = 4
     MiningScroll.ScrollBarImageColor3 = LYRA.accent
     MiningScroll.ScrollBarImageTransparency = 0.35
-    MiningScroll.CanvasSize = UDim2.new(0, 0, 0, 680)
+    MiningScroll.CanvasSize = UDim2.new(0, 0, 0, 724)
     MiningScroll.Parent = Tabs.Mining
 
     local MiningTitle = Instance.new("TextLabel")
@@ -992,7 +993,7 @@ return function(config, components)
 
     -- Status labels
     local AutoMineStatus = Instance.new("TextLabel")
-    AutoMineStatus.Size = UDim2.new(1, -190, 0, 18)
+    AutoMineStatus.Size = UDim2.new(1, -200, 0, 18)
     AutoMineStatus.Position = UDim2.new(0, 10, 0, 380)
     AutoMineStatus.BackgroundTransparency = 1
     AutoMineStatus.TextColor3 = LYRA.dim
@@ -1030,7 +1031,7 @@ return function(config, components)
     -- Separator
     local MineSep1 = Instance.new("Frame")
     MineSep1.Size = UDim2.new(1, -20, 0, 1)
-    MineSep1.Position = UDim2.new(0, 10, 0, 424)
+    MineSep1.Position = UDim2.new(0, 10, 0, 430)
     MineSep1.BackgroundColor3 = LYRA.panel2
     MineSep1.BorderSizePixel = 0
     MineSep1.Parent = MiningScroll
@@ -1038,7 +1039,7 @@ return function(config, components)
     -- Sell interval
     local OreSellIntervalLbl = Instance.new("TextLabel")
     OreSellIntervalLbl.Size = UDim2.new(0, 100, 0, 20)
-    OreSellIntervalLbl.Position = UDim2.new(0, 10, 0, 432)
+    OreSellIntervalLbl.Position = UDim2.new(0, 10, 0, 458)
     OreSellIntervalLbl.BackgroundTransparency = 1
     OreSellIntervalLbl.Text = "Sell Interval (s):"
     OreSellIntervalLbl.TextColor3 = LYRA.dim
@@ -1049,7 +1050,7 @@ return function(config, components)
 
     local OreSellIntervalInput = Instance.new("TextBox")
     OreSellIntervalInput.Size = UDim2.new(0, 76, 0, 24)
-    OreSellIntervalInput.Position = UDim2.new(0, 126, 0, 430)
+    OreSellIntervalInput.Position = UDim2.new(0, 126, 0, 456)
     OreSellIntervalInput.BackgroundColor3 = LYRA.panel2
     OreSellIntervalInput.TextColor3 = LYRA.text
     OreSellIntervalInput.Text = "3600"
@@ -1064,7 +1065,7 @@ return function(config, components)
     -- Sell Rarities
     local OreSellRarityTitle = Instance.new("TextLabel")
     OreSellRarityTitle.Size = UDim2.new(1, -20, 0, 16)
-    OreSellRarityTitle.Position = UDim2.new(0, 10, 0, 460)
+    OreSellRarityTitle.Position = UDim2.new(0, 10, 0, 486)
     OreSellRarityTitle.BackgroundTransparency = 1
     OreSellRarityTitle.Text = "Sell Rarities:"
     OreSellRarityTitle.TextColor3 = LYRA.dim
@@ -1079,7 +1080,7 @@ return function(config, components)
         local btn = Instance.new("TextButton")
         btn.Text = rarity
         btn.Size = UDim2.new(0, 56, 0, 20)
-        btn.Position = UDim2.new(0, 10 + ((i - 1) % 5) * 62, 0, 480 + math.floor((i - 1) / 5) * 26)
+        btn.Position = UDim2.new(0, 10 + ((i - 1) % 5) * 62, 0, 506 + math.floor((i - 1) / 5) * 24)
         btn.BackgroundColor3 = LYRA.success
         btn.BackgroundTransparency = 0.2
         btn.TextColor3 = Color3.new(1, 1, 1)
@@ -1094,7 +1095,7 @@ return function(config, components)
     -- Separator 2
     local MineSep2 = Instance.new("Frame")
     MineSep2.Size = UDim2.new(1, -20, 0, 1)
-    MineSep2.Position = UDim2.new(0, 10, 0, 538)
+    MineSep2.Position = UDim2.new(0, 10, 0, 559)
     MineSep2.BackgroundColor3 = LYRA.panel2
     MineSep2.BorderSizePixel = 0
     MineSep2.Parent = MiningScroll
@@ -1102,7 +1103,7 @@ return function(config, components)
     -- Mine Stats
     local MineStatsTitle = Instance.new("TextLabel")
     MineStatsTitle.Size = UDim2.new(1, -20, 0, 18)
-    MineStatsTitle.Position = UDim2.new(0, 10, 0, 546)
+    MineStatsTitle.Position = UDim2.new(0, 10, 0, 570)
     MineStatsTitle.BackgroundTransparency = 1
     MineStatsTitle.Text = "MINE STATS"
     MineStatsTitle.TextColor3 = LYRA.accentGlow
@@ -1113,7 +1114,7 @@ return function(config, components)
 
     local MineOreStats = Instance.new("TextLabel")
     MineOreStats.Size = UDim2.new(1, -20, 0, 100)
-    MineOreStats.Position = UDim2.new(0, 10, 0, 568)
+    MineOreStats.Position = UDim2.new(0, 10, 0, 592)
     MineOreStats.BackgroundTransparency = 1
     MineOreStats.TextColor3 = LYRA.dim
     MineOreStats.Text = "Total Mined: 0"
@@ -1126,8 +1127,8 @@ return function(config, components)
 
     -- ═══════════════════════════════════════════
     pageCard(MiningScroll, 0, 444)
-    pageCard(MiningScroll, 448, 90)
-    pageCard(MiningScroll, 540, 144)
+    pageCard(MiningScroll, 448, 108)
+    pageCard(MiningScroll, 562, 150)
 
     -- FUN THINGS TAB (Auto Clicker + Auto Gacha)
     -- ═══════════════════════════════════════════
@@ -1506,7 +1507,7 @@ return function(config, components)
         sep.Parent = scroll
 
         local title = Instance.new("TextLabel")
-        title.Size = UDim2.new(1, -20, 0, 18)
+        title.Size = UDim2.new(1, -160, 0, 18)
         title.Position = UDim2.new(0, 10, 0, yPos)
         title.BackgroundTransparency = 1
         title.Text = "BUY LUCKTICKET (TOKENS)"
@@ -2174,7 +2175,7 @@ return function(config, components)
 
         pageCard(scroll, 4, 84)
         pageCard(scroll, 98, 184)
-        pageCard(scroll, 286, 166)
+        pageCard(scroll, 286, 176)
         pageCard(scroll, 486, 112)
         pageCard(scroll, 602, 258)
 

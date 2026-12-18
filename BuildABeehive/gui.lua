@@ -614,13 +614,13 @@ return function(config, components)
     })
     label({
         Parent = themeCard, Text = "Halloween palette · honey gold accent · charcoal cards",
-        Position = UDim2.fromOffset(14, 30), Size = UDim2.new(1, -110, 0, 16), TextSize = 9,
-        Color = theme.dim, ZIndex = 4,
+        Position = UDim2.fromOffset(14, 30), Size = UDim2.new(1, -140, 0, 16), TextSize = 9,
+        Color = theme.dim, ZIndex = 4, TextTruncate = Enum.TextTruncate.AtEnd,
     })
     for i, swatchColor in ipairs({ theme.accent, theme.accent2, theme.glow, theme.danger }) do
         local sw = Instance.new("Frame")
         sw.Size = UDim2.fromOffset(16, 16)
-        sw.Position = UDim2.new(1, -20 - (4 - i) * 22, 0, 30)
+        sw.Position = UDim2.new(1, -34 - (4 - i) * 22, 0, 30)
         sw.BackgroundColor3 = swatchColor
         sw.BorderSizePixel = 0
         sw.ZIndex = 4
