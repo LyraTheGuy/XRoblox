@@ -599,7 +599,7 @@ return function(view, config)
         for _, key in ipairs({ "Fullbright", "NoFog", "NoShadows", "ClearWater", "AntiBlur", "MaxZoom" }) do
             local control = Controls[key]
             if control then
-                control:Set(false, false)
+                control.Set(false, false)
             end
         end
         if not silent then
@@ -1682,7 +1682,7 @@ return function(view, config)
             toast("Waypoints", "Character is not ready.", "warn")
             return
         end
-        local name = sanitizeName(Controls.WaypointName and Controls.WaypointName:GetText() or "")
+        local name = sanitizeName(Controls.WaypointName and Controls.WaypointName.GetText() or "")
         if name == "" then
             local count = 0
             for _ in pairs(Settings.TPPoints) do
@@ -1698,7 +1698,7 @@ return function(view, config)
         }
         refreshWaypoints()
         if Controls.WaypointName then
-            Controls.WaypointName:SetText("", false)
+            Controls.WaypointName.SetText("", false)
         end
         log("Waypoint saved: " .. name, "ok")
         toast("Waypoints", "Saved \"" .. name .. "\" at your position.", "ok")
@@ -1763,9 +1763,9 @@ return function(view, config)
         local list = readIndex()
         if Controls.ProfileDropdown then
             if #list == 0 then
-                Controls.ProfileDropdown:SetItems({ "Default" }, preferred or "Default")
+                Controls.ProfileDropdown.SetItems({ "Default" }, preferred or "Default")
             else
-                Controls.ProfileDropdown:SetItems(list, preferred)
+                Controls.ProfileDropdown.SetItems(list, preferred)
             end
         end
         return list
@@ -1835,13 +1835,13 @@ return function(view, config)
                 if type(key) == "string" and string.sub(key, 1, 7) == "FishTP_" then
                     local fishName = string.sub(key, 8)
                     if ActiveFishTP[fishName] ~= nil then
-                        control:Set(ActiveFishTP[fishName], false)
+                        control.Set(ActiveFishTP[fishName], false)
                     end
                 elseif Settings[key] ~= nil then
                     if type(key) == "string" and string.sub(key, -7) == "Keybind" then
-                        control:Set(keyEnum(Settings[key], Enum.KeyCode.Unknown), false)
+                        control.Set(keyEnum(Settings[key], Enum.KeyCode.Unknown), false)
                     else
-                        control:Set(Settings[key], false)
+                        control.Set(Settings[key], false)
                     end
                 end
             end
@@ -1928,7 +1928,7 @@ return function(view, config)
             end
         end
         if Controls.ProfileDropdown then
-            Controls.ProfileDropdown:SetSelected(name, false)
+            Controls.ProfileDropdown.SetSelected(name, false)
         end
         syncControlsFromSettings()
         applyLoadedState()
@@ -1943,7 +1943,7 @@ return function(view, config)
     end
 
     local function deleteSelectedProfile()
-        local selected = Controls.ProfileDropdown and Controls.ProfileDropdown:GetSelected()
+        local selected = Controls.ProfileDropdown and Controls.ProfileDropdown.GetSelected()
         if not selected or selected == "Default" then
             toast("Profiles", "Pick a saved profile first.", "warn")
             return
@@ -2075,8 +2075,8 @@ return function(view, config)
         if not control then
             return
         end
-        control:Set(Settings[key], false)
-        control:OnChanged(function(value)
+        control.Set(Settings[key], false)
+        control.OnChanged(function(value)
             Settings[key] = value
             handler(value)
         end)
@@ -2101,8 +2101,8 @@ return function(view, config)
     for _, key in ipairs({ "ReelDelay", "CastDelay", "TwitchDelay", "LockDuration", "TPHeight", "FlySpeed", "WalkSpeed" }) do
         local control = Controls[key]
         if control then
-            control:Set(Settings[key], false)
-            control:OnChanged(function(value)
+            control.Set(Settings[key], false)
+            control.OnChanged(function(value)
                 Settings[key] = value
             end)
         end
@@ -2111,8 +2111,8 @@ return function(view, config)
     for _, key in ipairs({ "AutoCastKeybind", "TwitchKeybind", "FlyKeybind", "AirwalkKeybind", "SpeedKeybind" }) do
         local control = Controls[key]
         if control then
-            control:Set(keyEnum(Settings[key], Enum.KeyCode.Unknown), false)
-            control:OnChanged(function(keyCode)
+            control.Set(keyEnum(Settings[key], Enum.KeyCode.Unknown), false)
+            control.OnChanged(function(keyCode)
                 Settings[key] = keyCode.Name
             end)
         end
@@ -2206,8 +2206,8 @@ return function(view, config)
         for _, fishName in ipairs(list) do
             local control = Controls["FishTP_" .. fishName]
             if control then
-                control:Set(ActiveFishTP[fishName], false)
-                control:OnChanged(function(value)
+                control.Set(ActiveFishTP[fishName], false)
+                control.OnChanged(function(value)
                     setFishTP(fishName, value)
                 end)
             end
@@ -2216,7 +2216,7 @@ return function(view, config)
 
     bindToggle("AutoLoadConfig", function(value)
         if value then
-            local selected = Controls.ProfileDropdown and Controls.ProfileDropdown:GetSelected()
+            local selected = Controls.ProfileDropdown and Controls.ProfileDropdown.GetSelected()
             if selected and selected ~= "Default" then
                 ensureFolder()
                 safeWrite(AUTOLOAD_PATH, selected)
@@ -2265,7 +2265,7 @@ return function(view, config)
         for _, key in ipairs({ "AutoHook", "AutoReel", "AutoCast", "AutoTwitch" }) do
             local control = Controls[key]
             if control then
-                control:Set(false)
+                control.Set(false)
             end
         end
         toast("Automation", "All fishing automation is off.", "ok")
@@ -2282,9 +2282,9 @@ return function(view, config)
     onClick("RejoinServer", rejoinServer)
 
     onClick("SaveProfile", function()
-        local typed = sanitizeName(Controls.ProfileName and Controls.ProfileName:GetText() or "")
+        local typed = sanitizeName(Controls.ProfileName and Controls.ProfileName.GetText() or "")
         if typed == "" then
-            local selected = Controls.ProfileDropdown and Controls.ProfileDropdown:GetSelected()
+            local selected = Controls.ProfileDropdown and Controls.ProfileDropdown.GetSelected()
             if selected and selected ~= "Default" then
                 typed = selected
             end
@@ -2297,7 +2297,7 @@ return function(view, config)
     end)
 
     onClick("LoadProfile", function()
-        local selected = Controls.ProfileDropdown and Controls.ProfileDropdown:GetSelected()
+        local selected = Controls.ProfileDropdown and Controls.ProfileDropdown.GetSelected()
         if not selected or selected == "Default" then
             toast("Profiles", "Pick a saved profile to load.", "warn")
             return
@@ -2314,7 +2314,7 @@ return function(view, config)
     local function toggleControl(key)
         local control = Controls[key]
         if control and control.Toggle then
-            control:Toggle()
+            control.Toggle()
         end
     end
 
