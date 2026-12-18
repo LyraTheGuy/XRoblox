@@ -2108,12 +2108,16 @@ return function(view, config)
         end
     end
 
-    for _, key in ipairs({ "AutoCastKeybind", "TwitchKeybind", "FlyKeybind", "AirwalkKeybind", "SpeedKeybind" }) do
+    for _, key in ipairs({ "AutoCastKeybind", "TwitchKeybind" }) do
         local control = Controls[key]
         if control then
             control.Set(keyEnum(Settings[key], Enum.KeyCode.Unknown), false)
             control.OnChanged(function(keyCode)
-                Settings[key] = keyCode.Name
+                if keyCode and keyCode ~= Enum.KeyCode.Unknown then
+                    Settings[key] = keyCode.Name
+                else
+                    Settings[key] = ""
+                end
             end)
         end
     end
@@ -2337,15 +2341,9 @@ return function(view, config)
             view.ToggleVisible()
             return
         end
-        if name == Settings.FlyKeybind then
-            toggleControl("Fly")
-        elseif name == Settings.AirwalkKeybind then
-            toggleControl("Airwalk")
-        elseif name == Settings.SpeedKeybind then
-            toggleControl("SpeedBoost")
-        elseif name == Settings.TwitchKeybind then
+        if Settings.TwitchKeybind ~= "" and name == Settings.TwitchKeybind then
             toggleControl("AutoTwitch")
-        elseif name == Settings.AutoCastKeybind then
+        elseif Settings.AutoCastKeybind ~= "" and name == Settings.AutoCastKeybind then
             toggleControl("AutoCast")
         end
     end))
@@ -2404,6 +2402,11 @@ return function(view, config)
         end
         unloaded = true
         hooksActive = false
+        local env = (type(getgenv) == "function" and getgenv()) or _G
+        if env then
+            env.LockedInFishing_Running = nil
+            env.LockedInFishing_Destroy = nil
+        end
         if type(hookmetamethod) == "function" then
             if oldNamecall then
                 pcall(hookmetamethod, game, "__namecall", oldNamecall)

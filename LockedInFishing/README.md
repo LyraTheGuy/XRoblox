@@ -36,22 +36,18 @@ LockedInFishing/
 | **Visuals** | Fullbright, No Fog, No Shadows, Anti Blur, Clear Water, Max Zoom, Disable FightCam, reset |
 | **Zones** | Zone Inspector HUD (zone fish pool with drop chances, fish density, live conditions) + 3D zone labels |
 | **ESP & TP** | Dev Fish ESP remote, Special Fish Highlight, Fish Auto TP with lock duration and height sliders |
-| **Movement** | Fly (+ key + speed), Airwalk (+ key, Page Up/Down), Speed Boost (+ key + speed), Noclip, Infinite Jump |
 | **Teleport** | Waypoints (save / teleport / delete), Server Hop, Rejoin, JSON profiles with autoload, reset defaults |
 
 ## Key defaults
 
-| Action | Key |
+| Action | Default key |
 |---|---|
-| Show / hide window | `K` |
-| Fly | `F` |
-| Airwalk | `T` |
-| Speed boost | `RightShift` |
-| Auto Twitch | `E` |
-| Auto Cast | `R` |
+| Show / hide window | none |
+| Auto Twitch | none |
+| Auto Cast | none |
 
-All keybinds are rebindable from the Fishing and Movement tabs and are saved
-inside each profile.
+Keybinds start empty (no key bound). Bind them from the Fishing tab; they are
+saved inside each profile.
 
 ## Profiles
 
@@ -69,6 +65,8 @@ All colours are in `config.Themes`.
 ## Unload
 
 Press **Unload Script** in the sidebar or the **✕** button in the title bar.
+If you run the loader again while the script is still active, it unloads the
+old copy first, then starts clean.
 Unload stops every loop, disconnects every connection, restores lighting,
 water, camera, and FightCam values, removes ESP tags, zone cards, the airwalk
 platform, and the fly body movers, turns off Dev ESP, and destroys the UI.
