@@ -91,9 +91,13 @@ return function(config)
     end
 
     local function keyEnum(name, fallback)
-        local k = type(name) == "string" and Enum.KeyCode[name] or nil
-        if k and k ~= Enum.KeyCode.Unknown then
-            return k
+        if type(name) == "string" and name ~= "" then
+            local ok, k = pcall(function()
+                return Enum.KeyCode[name]
+            end)
+            if ok and k and k ~= Enum.KeyCode.Unknown then
+                return k
+            end
         end
         return fallback or Enum.KeyCode.Unknown
     end
