@@ -1612,7 +1612,7 @@ return function(view, config)
     local AUTOLOAD_PATH = SaveFolder .. "/autoload.txt"
 
     local function profilePath(name)
-        return SaveFolder .. "/" .. name ".json"
+        return SaveFolder .. "/" .. name .. ".json"
     end
 
     local function safeWrite(path, content)
