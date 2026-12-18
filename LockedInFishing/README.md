@@ -69,6 +69,8 @@ All colours are in `config.Themes`.
 ## Unload
 
 Press **Unload Script** in the sidebar or the **✕** button in the title bar.
+If you run the loader again while the script is still active, it unloads the
+old copy first, then starts clean.
 Unload stops every loop, disconnects every connection, restores lighting,
 water, camera, and FightCam values, removes ESP tags, zone cards, the airwalk
 platform, and the fly body movers, turns off Dev ESP, and destroys the UI.

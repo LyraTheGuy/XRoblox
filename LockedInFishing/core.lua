@@ -2404,6 +2404,11 @@ return function(view, config)
         end
         unloaded = true
         hooksActive = false
+        local env = (type(getgenv) == "function" and getgenv()) or _G
+        if env then
+            env.LockedInFishing_Running = nil
+            env.LockedInFishing_Destroy = nil
+        end
         if type(hookmetamethod) == "function" then
             if oldNamecall then
                 pcall(hookmetamethod, game, "__namecall", oldNamecall)

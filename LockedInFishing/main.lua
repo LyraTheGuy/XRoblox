@@ -72,6 +72,13 @@ local function showErrorGui(message)
     end)
 end
 
+local function getEnv()
+    if type(getgenv) == "function" then
+        return getgenv()
+    end
+    return _G
+end
+
 local function run()
     local config = compile(fetch(BASE_URL .. "config.lua", "config.lua"), "config.lua")()
     assert(type(config) == "table", "config.lua must return a table")
@@ -85,7 +92,14 @@ local function run()
     local coreFactory = compile(fetch(BASE_URL .. "core.lua", "core.lua"), "core.lua")()
     assert(type(coreFactory) == "function", "core.lua must return a factory function")
 
-    coreFactory(view, config)
+    local handle = coreFactory(view, config)
+    local env = getEnv()
+    if type(handle) == "table" and type(handle.unload) == "function" then
+        env.LockedInFishing_Destroy = function()
+            pcall(handle.unload)
+        end
+    end
+    env.LockedInFishing_Running = true
 end
 
 local ok, err = pcall(run)
