@@ -435,7 +435,7 @@ return function(config)
     local function makeKeybind(parent, opts)
         opts = opts or {}
         local listeners = {}
-        local current = opts.Default or Enum.KeyCode.F
+        local current = opts.Default or Enum.KeyCode.Unknown
         local listening = false
         local captureConn = nil
         local scrim = nil
@@ -474,8 +474,15 @@ return function(config)
         recDot.Parent = button
         corner(recDot, UDim.new(1, 0))
 
+        local function keyLabel(key)
+            if key and key ~= Enum.KeyCode.Unknown then
+                return key.Name
+            end
+            return "None"
+        end
+
         local function refresh()
-            button.Text = listening and "Press a key…" or current.Name
+            button.Text = listening and "Press a key…" or keyLabel(current)
         end
 
         local function notify()
@@ -1083,7 +1090,7 @@ return function(config)
     ----------------------------------------------------------------------------
     -- Sidebar: tabs + live status chip + unload
     ----------------------------------------------------------------------------
-    local tabNames = { "Dashboard", "Fishing", "Visuals", "Zones", "ESP & TP", "Movement", "Teleport" }
+    local tabNames = { "Dashboard", "Fishing", "Visuals", "Zones", "ESP & TP", "Teleport" }
     local tabs = {}
     local pages = {}
 
@@ -1690,14 +1697,14 @@ return function(config)
         addSliderRow(add, "Cast Delay", "Pause between automatic casts", "CastDelay", {
             Min = 300, Max = 5000, Step = 50, Default = DEFAULTS.CastDelay, Suffix = " ms",
         })
-        addKeybindRow(add, "Auto Cast Key", "Toggles auto cast from the keyboard", "AutoCastKeybind", keyEnum(DEFAULTS.AutoCastKeybind, Enum.KeyCode.R))
+        addKeybindRow(add, "Auto Cast Key", "Toggles auto cast from the keyboard", "AutoCastKeybind", keyEnum(DEFAULTS.AutoCastKeybind, Enum.KeyCode.Unknown))
 
         local _, add2 = makeCard(fishingPage, "Auto Twitch", "Right-click and twitch pulses while a fish is active")
         addToggleRow(add2, "Auto Twitch", "Sends RightClick + Twitch during a fight", "AutoTwitch", DEFAULTS.AutoTwitch)
         addSliderRow(add2, "Twitch Delay", "Delay between twitch pulses", "TwitchDelay", {
             Min = 50, Max = 2000, Step = 50, Default = DEFAULTS.TwitchDelay, Suffix = " ms",
         })
-        addKeybindRow(add2, "Twitch Key", "Toggles auto twitch from the keyboard", "TwitchKeybind", keyEnum(DEFAULTS.TwitchKeybind, Enum.KeyCode.E))
+        addKeybindRow(add2, "Twitch Key", "Toggles auto twitch from the keyboard", "TwitchKeybind", keyEnum(DEFAULTS.TwitchKeybind, Enum.KeyCode.Unknown))
     end
 
     ----------------------------------------------------------------------------
@@ -1755,34 +1762,6 @@ return function(config)
         for _, fish in ipairs(config.FishTP.Legendary) do
             addToggleRow(add2, "TP " .. fish, nil, "FishTP_" .. fish, false)
         end
-    end
-
-    ----------------------------------------------------------------------------
-    -- Page: Movement
-    ----------------------------------------------------------------------------
-    local movementPage = buildPage("Movement")
-    do
-        local _, add = makeCard(movementPage, "Fly", "Space = up · Left Ctrl = down · WASD = move")
-        addToggleRow(add, "Fly", "Static hover flight with no drift", "Fly", DEFAULTS.Fly)
-        addKeybindRow(add, "Fly Key", "Toggles fly from the keyboard", "FlyKeybind", keyEnum(DEFAULTS.FlyKeybind, Enum.KeyCode.F))
-        addSliderRow(add, "Fly Speed", "Studs per second while flying", "FlySpeed", {
-            Min = 10, Max = 1000, Step = 10, Default = DEFAULTS.FlySpeed, Suffix = " spd",
-        })
-
-        local _, add2 = makeCard(movementPage, "Airwalk", "Invisible platform under your feet")
-        addToggleRow(add2, "Airwalk", "Page Up / Page Down to change height", "Airwalk", DEFAULTS.Airwalk)
-        addKeybindRow(add2, "Airwalk Key", "Toggles airwalk from the keyboard", "AirwalkKeybind", keyEnum(DEFAULTS.AirwalkKeybind, Enum.KeyCode.T))
-
-        local _, add3 = makeCard(movementPage, "Speed", "Extra movement speed on top of the base walk speed")
-        addToggleRow(add3, "Speed Boost", "Adds smooth extra speed while moving", "SpeedBoost", DEFAULTS.SpeedBoost)
-        addKeybindRow(add3, "Speed Key", "Toggles speed boost from the keyboard", "SpeedKeybind", keyEnum(DEFAULTS.SpeedKeybind, Enum.KeyCode.RightShift))
-        addSliderRow(add3, "Walk Speed", "Target movement speed", "WalkSpeed", {
-            Min = 16, Max = 1000, Step = 10, Default = DEFAULTS.WalkSpeed, Suffix = " spd",
-        })
-
-        local _, add4 = makeCard(movementPage, "Extras", "Physics helpers")
-        addToggleRow(add4, "Noclip", "Pass through walls and parts", "Noclip", DEFAULTS.Noclip)
-        addToggleRow(add4, "Infinite Jump", "Jump again while in the air", "InfJump", DEFAULTS.InfJump)
     end
 
     ----------------------------------------------------------------------------

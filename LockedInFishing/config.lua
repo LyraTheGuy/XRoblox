@@ -149,13 +149,10 @@ config.Defaults = {
     Noclip = false,
     InfJump = false,
 
-    -- Keybinds (Enum.KeyCode names)
-    ToggleUI = "K",
-    FlyKeybind = "F",
-    AirwalkKeybind = "T",
-    SpeedKeybind = "RightShift",
-    TwitchKeybind = "E",
-    AutoCastKeybind = "R",
+    -- Keybinds (Enum.KeyCode names). Empty string = no key bound.
+    ToggleUI = "",
+    TwitchKeybind = "",
+    AutoCastKeybind = "",
 
     -- Config behaviour
     AutoLoadConfig = false,
