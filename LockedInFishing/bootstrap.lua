@@ -27,9 +27,6 @@ local GUI_NAMES = {
 
 local OBJ_NAMES = {
     LockedInFishing_ZoneOverlay = true,
-    LIF_AirwalkPlatform = true,
-    LIF_FlyVelocity = true,
-    LIF_FlyGyro = true,
 }
 
 -- Unload the old copy (if alive), then remove any leftover UI or world objects.
