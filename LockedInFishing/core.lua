@@ -2163,8 +2163,13 @@ return function(view, config)
 
     equipRod()
     log("Locked In Fishing " .. config.Version .. " ready", "ok")
-    log("Press " .. tostring(Settings.ToggleUI) .. " to show or hide the window", "info")
-    toast("Locked In Fishing", "Loaded " .. config.Version .. " — press " .. tostring(Settings.ToggleUI) .. " to hide the window.", "ok")
+    if Settings.ToggleUI ~= "" then
+        log("Press " .. Settings.ToggleUI .. " to show or hide the window", "info")
+        toast("Locked In Fishing", "Loaded " .. config.Version .. " — press " .. Settings.ToggleUI .. " to hide the window.", "ok")
+    else
+        log("No toggle key bound. Use the close button or Unload Script to close the window.", "info")
+        toast("Locked In Fishing", "Loaded " .. config.Version, "ok")
+    end
 
     ----------------------------------------------------------------------------
     -- Unload (full teardown, restores game state, destroys the UI)
