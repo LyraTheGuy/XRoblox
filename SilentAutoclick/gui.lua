@@ -1,6 +1,6 @@
 -- SilentAutoclick/gui.lua
--- LockedInFishing / MakeANewFruit style single-page GUI:
--- dark rounded window, 52px top bar with accent dot, card sections with
+-- Christmas single-page GUI:
+-- evergreen rounded window, 52px top bar with bauble, card sections with
 -- pill toggles, sliders and a compact bottom-right style minimized panel.
 -- All handles used by core.lua and modules/* are preserved.
 return function(config, components)
@@ -61,24 +61,11 @@ return function(config, components)
     TopBar.Parent = Main
     shared.corner(TopBar, UDim.new(0, 14))
 
-    local topLine = Instance.new("Frame")
-    topLine.Size = UDim2.new(1, 0, 0, 1)
-    topLine.Position = UDim2.new(0, 0, 1, -1)
-    topLine.BackgroundColor3 = THEME.divider
-    topLine.BackgroundTransparency = 0.4
-    topLine.BorderSizePixel = 0
-    topLine.ZIndex = 4
-    topLine.Parent = TopBar
+    shared.festiveBand(TopBar, { ZIndex = 4 })
 
-    local logo = Instance.new("Frame")
-    logo.Size = UDim2.fromOffset(9, 9)
-    logo.Position = UDim2.fromOffset(18, 22)
-    logo.BackgroundColor3 = THEME.accent
-    logo.BorderSizePixel = 0
-    logo.ZIndex = 4
-    logo.Parent = TopBar
-    shared.corner(logo, UDim.new(1, 0))
-    shared.glow(logo, THEME.glow, 2, 0.45)
+    local logo = shared.ornament(TopBar, {
+        Size = 12, Position = UDim2.fromOffset(23, 26), ZIndex = 4,
+    })
 
     local TopTitle = Instance.new("TextLabel")
     TopTitle.Text = config.Window.Title
@@ -107,12 +94,12 @@ return function(config, components)
     local minBtn = components.button({
         Parent = TopBar, Size = UDim2.fromOffset(28, 26), Position = UDim2.new(1, -72, 0, 13),
         Text = "—", TextSize = 12, Color = THEME.panel2, TextColor = THEME.text,
-        HoverColor = THEME.accent2, CornerRadius = UDim.new(0, 8), ZIndex = 6, Glow = false,
+        HoverColor = THEME.accent:Lerp(Color3.new(1, 1, 1), 0.12), CornerRadius = UDim.new(0, 8), ZIndex = 6, Glow = false,
     })
     local closeBtn = components.button({
         Parent = TopBar, Size = UDim2.fromOffset(28, 26), Position = UDim2.new(1, -40, 0, 13),
-        Text = "✕", TextSize = 11, Color = THEME.danger:Lerp(THEME.panel, 0.72), TextColor = THEME.danger,
-        HoverColor = THEME.danger:Lerp(THEME.panel, 0.4), CornerRadius = UDim.new(0, 8), ZIndex = 6, Glow = false,
+        Text = "✕", TextSize = 11, Color = THEME.danger:Lerp(THEME.panel, 0.72), TextColor = THEME.danger:Lerp(THEME.text, 0.55),
+        HoverColor = THEME.danger:Lerp(THEME.panel, 0.58), CornerRadius = UDim.new(0, 8), ZIndex = 6, Glow = false,
     })
     view.MinBtn = minBtn.Instance
     view.CloseBtn = closeBtn.Instance
@@ -158,7 +145,7 @@ return function(config, components)
     contentPadding.Parent = scrollFrame
 
     -- ═══════════════════════════════════════════
-    -- HELPERS (LockedInFishing card look)
+    -- HELPERS (Christmas card look)
     -- ═══════════════════════════════════════════
     local sectionOrder = 0
     local function makeSection(title)
@@ -272,7 +259,7 @@ return function(config, components)
         return row, lbl
     end
 
-    -- LockedInFishing pill toggle kept compatible with movement.lua:
+    -- Pill toggle kept compatible with movement.lua:
     -- returns (clickableButton, toggle()) where toggle() flips state and
     -- returns the new boolean.
     local function makeToggle(parent, text, default, order)
@@ -328,10 +315,10 @@ return function(config, components)
         local state = default or false
         local function apply()
             local on = state
-            shared.tween(track, { BackgroundColor3 = on and THEME.accent or THEME.panel2 }, 0.15)
+            shared.tween(track, { BackgroundColor3 = on and THEME.success or THEME.panel2 }, 0.15)
             shared.tween(knob, {
                 Position = on and UDim2.new(1, -19, 0, 3) or UDim2.fromOffset(3, 3),
-                BackgroundColor3 = on and THEME.bg or THEME.dim,
+                BackgroundColor3 = on and THEME.text or THEME.dim,
             }, 0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
         end
         apply()
@@ -347,8 +334,10 @@ return function(config, components)
         local btn = Instance.new("TextButton")
         btn.Text = text
         btn.Size = UDim2.new(1, 0, 0, 34)
-        btn.BackgroundColor3 = color or THEME.accent
-        btn.TextColor3 = THEME.bg
+        local baseColor = color or THEME.accent
+        btn.BackgroundColor3 = baseColor
+        local brightness = 0.299 * baseColor.R + 0.587 * baseColor.G + 0.114 * baseColor.B
+        btn.TextColor3 = brightness > 0.5 and THEME.bg or THEME.text
         btn.Font = Enum.Font.GothamBold
         btn.TextSize = 11
         btn.BorderSizePixel = 0
@@ -389,7 +378,7 @@ return function(config, components)
     StatusLbl.Position = UDim2.fromOffset(12, 0)
     StatusLbl.BackgroundTransparency = 1
     StatusLbl.Text = "Status: OFF"
-    StatusLbl.TextColor3 = THEME.danger
+    StatusLbl.TextColor3 = THEME.danger:Lerp(THEME.text, 0.55)
     StatusLbl.Font = Enum.Font.GothamBold
     StatusLbl.TextSize = 11
     StatusLbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -426,8 +415,8 @@ return function(config, components)
 
     local ToggleBtn = components.button({
         Parent = clickerSection, Size = UDim2.new(1, 0, 0, 36),
-        Text = "Start [F]", TextSize = 12, Color = THEME.accent, TextColor = THEME.bg,
-        HoverColor = THEME.accent2, CornerRadius = UDim.new(0, 8), LayoutOrder = 4, ZIndex = 5,
+        Text = "Start [F]", TextSize = 12, Color = THEME.accent, TextColor = THEME.text,
+        HoverColor = THEME.accent:Lerp(Color3.new(1, 1, 1), 0.12), CornerRadius = UDim.new(0, 8), LayoutOrder = 4, ZIndex = 5,
     })
     ToggleBtn.Instance.LayoutOrder = 4
     view.ToggleBtn = ToggleBtn
@@ -485,7 +474,7 @@ return function(config, components)
     for _, cps in ipairs({ 10, 20, 50, 100 }) do
         local btn = components.button({
             Parent = PresetsRow, Size = UDim2.new(0.25, -5, 0, 24),
-            Text = tostring(cps), TextSize = 10, Color = THEME.panel2, TextColor = THEME.dim,
+            Text = tostring(cps), TextSize = 10, Color = THEME.panel2, TextColor = THEME.text,
             HoverColor = THEME.accent, CornerRadius = UDim.new(0, 7), Glow = false, ZIndex = 5,
         })
         btn.Instance.LayoutOrder = cps
@@ -719,6 +708,11 @@ return function(config, components)
 
     view.Theme = THEME
     view.Toast = components.toast
+
+    -- Shared unload card from the LyraHub UI kit.
+    view.PlayUnload = function()
+        if components.unload then components.unload(config, THEME) end
+    end
 
     return view
 end

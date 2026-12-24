@@ -575,27 +575,40 @@ do
 		if not parentOk or not gui.Parent then gui.Parent = lp:WaitForChild("PlayerGui") end
 		genv.__StandaloneAntiAfkGui = gui
 
+		-- Christmas palette shared with the hub scripts
+		local PALETTE = {
+			bg = Color3.fromRGB(7, 18, 13),
+			panel = Color3.fromRGB(14, 38, 27),
+			panel2 = Color3.fromRGB(20, 50, 36),
+			accent = Color3.fromRGB(190, 40, 53),
+			glow = Color3.fromRGB(246, 201, 107),
+			success = Color3.fromRGB(93, 201, 138),
+			text = Color3.fromRGB(247, 251, 248),
+			dim = Color3.fromRGB(183, 202, 190),
+		}
+
 		local frame = Instance.new("Frame")
 		frame.Name = "Panel"
 		frame.Size = UDim2.new(0, 190, 0, 118)
 		frame.Position = UDim2.new(1, -200, 0, 10)
-		frame.BackgroundColor3 = Color3.fromRGB(24, 26, 32)
+		frame.BackgroundColor3 = PALETTE.panel
 		frame.BorderSizePixel = 0
 		frame.Active = true
 		frame.Draggable = true
 		frame.Parent = gui
 		Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 8)
 		local stroke = Instance.new("UIStroke", frame)
-		stroke.Color = Color3.fromRGB(60, 66, 80)
+		stroke.Color = PALETTE.glow
 		stroke.Thickness = 1
+		stroke.Transparency = 0.35
 
 		local header = Instance.new("TextLabel")
 		header.Size = UDim2.new(1, 0, 0, 26)
-		header.BackgroundColor3 = Color3.fromRGB(46, 110, 168)
+		header.BackgroundColor3 = PALETTE.accent
 		header.BorderSizePixel = 0
 		header.Font = Enum.Font.GothamBold
 		header.TextSize = 13
-		header.TextColor3 = Color3.fromRGB(255, 255, 255)
+		header.TextColor3 = PALETTE.text
 		header.Text = "Anti-AFK: ON"
 		header.Parent = frame
 		Instance.new("UICorner", header).CornerRadius = UDim.new(0, 8)
@@ -603,10 +616,26 @@ do
 		local headerFix = Instance.new("Frame")
 		headerFix.Size = UDim2.new(1, 0, 0, 8)
 		headerFix.Position = UDim2.new(0, 0, 1, -8)
-		headerFix.BackgroundColor3 = Color3.fromRGB(46, 110, 168)
+		headerFix.BackgroundColor3 = PALETTE.accent
 		headerFix.BorderSizePixel = 0
 		headerFix.ZIndex = header.ZIndex
 		headerFix.Parent = header
+
+		local ribbon = Instance.new("Frame")
+		ribbon.Name = "FestiveRibbon"
+		ribbon.Size = UDim2.new(1, 0, 0, 2)
+		ribbon.Position = UDim2.new(0, 0, 1, -2)
+		ribbon.BackgroundColor3 = PALETTE.accent
+		ribbon.BorderSizePixel = 0
+		ribbon.Parent = headerFix
+		local ribbonGradient = Instance.new("UIGradient")
+		ribbonGradient.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, PALETTE.accent),
+			ColorSequenceKeypoint.new(0.42, PALETTE.glow),
+			ColorSequenceKeypoint.new(0.72, PALETTE.accent),
+			ColorSequenceKeypoint.new(1, PALETTE.success),
+		})
+		ribbonGradient.Parent = ribbon
 
 		local function makeRow(yOffset, labelText)
 			local label = Instance.new("TextLabel")
@@ -616,7 +645,7 @@ do
 			label.Font = Enum.Font.Gotham
 			label.TextSize = 12
 			label.TextXAlignment = Enum.TextXAlignment.Left
-			label.TextColor3 = Color3.fromRGB(150, 156, 168)
+			label.TextColor3 = PALETTE.dim
 			label.Text = labelText
 			label.Parent = frame
 
@@ -627,7 +656,7 @@ do
 			value.Font = Enum.Font.GothamBold
 			value.TextSize = 12
 			value.TextXAlignment = Enum.TextXAlignment.Right
-			value.TextColor3 = Color3.fromRGB(235, 238, 245)
+			value.TextColor3 = PALETTE.text
 			value.Text = "--"
 			value.Parent = frame
 			return value

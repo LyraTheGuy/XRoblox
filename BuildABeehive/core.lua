@@ -130,8 +130,8 @@ return function(gui, config)
 		end
 
 		button.Text = label .. ": " .. (enabled and "ON" or "OFF")
-		button.BackgroundColor3 = enabled and (config.Theme and config.Theme.success or Color3.fromRGB(60, 180, 60))
-			or (config.Theme and config.Theme.danger or Color3.fromRGB(180, 60, 60))
+		button.BackgroundColor3 = enabled and (config.Theme and config.Theme.success or Color3.fromRGB(93, 201, 138))
+			or (config.Theme and config.Theme.danger or Color3.fromRGB(232, 96, 96))
 	end
 	ctx.setButtonState = setButtonState
 
@@ -266,8 +266,8 @@ return function(gui, config)
 
 		if gui.StatusLbl then
 			gui.StatusLbl.Text = "Status: " .. (active and "ON" or "OFF")
-			gui.StatusLbl.TextColor3 = active and (theme.success or Color3.fromRGB(80, 220, 140))
-				or (theme.danger or Color3.fromRGB(255, 80, 100))
+			gui.StatusLbl.TextColor3 = active and (theme.success or Color3.fromRGB(93, 201, 138))
+				or (theme.danger and theme.danger:Lerp(theme.text or Color3.fromRGB(247, 251, 248), 0.55)) or Color3.fromRGB(247, 142, 142)
 		end
 
 		if gui.Stats then
@@ -518,6 +518,7 @@ return function(gui, config)
 	end
 
 	local function destroyAll()
+		if ctx.Destroyed then return end
 		ctx.Destroyed = true
 		saveCounters()
 		for _, connection in ipairs(ctx.connections) do
@@ -526,6 +527,9 @@ return function(gui, config)
 			end)
 		end
 		table.clear(ctx.connections)
+		pcall(function()
+			if gui.PlayUnload then gui.PlayUnload() end
+		end)
 		pcall(function()
 			gui.ScreenGui:Destroy()
 		end)

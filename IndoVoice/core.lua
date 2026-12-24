@@ -122,6 +122,32 @@ return function(gui, config)
 
     local THEME = ctx.THEME
 
+    -- TextButton state tone helper: keeps label text readable when a button
+    -- switches between cranberry, holly green, gold, bronze and soft red.
+    local function setBtnTone(btn, tone)
+        if not btn then return end
+        if tone == "success" then
+            btn.BackgroundColor3 = THEME.success
+            btn.TextColor3 = THEME.bg
+        elseif tone == "danger" then
+            btn.BackgroundColor3 = THEME.danger
+            btn.TextColor3 = THEME.bg
+        elseif tone == "warn" then
+            btn.BackgroundColor3 = THEME.warn
+            btn.TextColor3 = THEME.bg
+        elseif tone == "accent" then
+            btn.BackgroundColor3 = THEME.accent
+            btn.TextColor3 = THEME.text
+        elseif tone == "tp" then
+            btn.BackgroundColor3 = THEME.tp
+            btn.TextColor3 = THEME.text
+        else
+            btn.BackgroundColor3 = THEME.panel2
+            btn.TextColor3 = THEME.dim
+        end
+    end
+    ctx.setBtnTone = setBtnTone
+
     -- ═══════════════════════════════════════════
     -- UTILITY FUNCTIONS
     -- ═══════════════════════════════════════════
@@ -492,14 +518,14 @@ return function(gui, config)
         ctx.currentZone = nil
         unfreezeCharacter()
         gui.FishZone.AutoTPBtn.Text = "Auto TP Active FishZone: OFF"
-        gui.FishZone.AutoTPBtn.BackgroundColor3 = THEME.tp
+        setBtnTone(gui.FishZone.AutoTPBtn, "tp")
     end
     ctx.stopAutoTP = stopAutoTP
 
     local function startAutoTP()
         ctx.autoTPEnabled = true
         gui.FishZone.AutoTPBtn.Text = "Auto TP Active FishZone: ON"
-        gui.FishZone.AutoTPBtn.BackgroundColor3 = THEME.success
+        setBtnTone(gui.FishZone.AutoTPBtn, "success")
     end
     ctx.startAutoTP = startAutoTP
 
@@ -512,12 +538,12 @@ return function(gui, config)
             gui.Clicker.StatusLbl.Text = "Status: ON"
             gui.Clicker.StatusLbl.TextColor3 = THEME.success
             gui.Clicker.ToggleBtn.Text = "Stop [" .. tostring(ctx.TOGGLE_KEY):gsub("Enum.KeyCode.", "") .. "]"
-            gui.Clicker.ToggleBtn.BackgroundColor3 = THEME.danger
+            setBtnTone(gui.Clicker.ToggleBtn, "danger")
         else
             gui.Clicker.StatusLbl.Text = "Status: OFF"
             gui.Clicker.StatusLbl.TextColor3 = THEME.danger
             gui.Clicker.ToggleBtn.Text = "Start [" .. tostring(ctx.TOGGLE_KEY):gsub("Enum.KeyCode.", "") .. "]"
-            gui.Clicker.ToggleBtn.BackgroundColor3 = THEME.accent
+            setBtnTone(gui.Clicker.ToggleBtn, "accent")
         end
 
         gui.Clicker.MethodLbl.Text = useVIM and "Mode: Silent" or "Mode: Fallback"
@@ -538,14 +564,12 @@ return function(gui, config)
         if gui.Settings.AutoClaimDailyRewardBtn then
             gui.Settings.AutoClaimDailyRewardBtn.Text = ctx.autoClaimDailyRewardEnabled and "Auto Claim Daily Reward: ON" or
             "Auto Claim Daily Reward: OFF"
-            gui.Settings.AutoClaimDailyRewardBtn.BackgroundColor3 = ctx.autoClaimDailyRewardEnabled and THEME.success or
-            THEME.accent
+            setBtnTone(gui.Settings.AutoClaimDailyRewardBtn, ctx.autoClaimDailyRewardEnabled and "success" or "accent")
         end
         if gui.Settings.AutoClaimSessionRewardBtn then
             gui.Settings.AutoClaimSessionRewardBtn.Text = ctx.autoClaimSessionRewardEnabled and
             "Auto Claim Session Reward: ON" or "Auto Claim Session Reward: OFF"
-            gui.Settings.AutoClaimSessionRewardBtn.BackgroundColor3 = ctx.autoClaimSessionRewardEnabled and THEME.success or
-            THEME.tp
+            setBtnTone(gui.Settings.AutoClaimSessionRewardBtn, ctx.autoClaimSessionRewardEnabled and "success" or "tp")
         end
     end
     ctx.updateRewardButtons = updateRewardButtons
@@ -586,10 +610,20 @@ return function(gui, config)
             gui.MainGradient.Color = ColorSequence.new(THEME.bg, THEME.bg2)
         end
         if gui.MainGlow then
-            gui.MainGlow.Color = THEME.accent
+            gui.MainGlow.Color = THEME.glow
         end
         gui.Settings.AccentPreview.BackgroundColor3 = THEME.accent
         gui.Clicker.SliderFill.BackgroundColor3 = THEME.accent
+
+        -- Keep the two Christmas variant buttons in sync with the active theme
+        -- (including profiles restored from older saved theme names).
+        if gui.Settings and gui.Settings.DarkThemeBtn and gui.Settings.LightThemeBtn then
+            local isSanta = (ctx.activeThemeVariant or "Santa") == "Santa"
+            gui.Settings.DarkThemeBtn.BackgroundColor3 = isSanta and THEME.accent or THEME.panel2
+            gui.Settings.DarkThemeBtn.TextColor3 = isSanta and THEME.text or THEME.dim
+            gui.Settings.LightThemeBtn.BackgroundColor3 = (not isSanta) and THEME.accent or THEME.panel2
+            gui.Settings.LightThemeBtn.TextColor3 = (not isSanta) and THEME.text or THEME.dim
+        end
 
         for name, btn in pairs(gui.TabButtons) do
             if name == ctx.activeTab then
@@ -618,13 +652,17 @@ return function(gui, config)
 
     -- Apply a named theme variant from config.ThemeVariants (used by the
     -- Settings theme buttons and by saved-profile restoration).
+    local THEME_ALIASES = {
+        Frost = "Santa", Dark = "Santa",
+        Snow = "Holly", Ember = "Holly",
+    }
     ctx.applyThemeVariant = function(name)
         local variant = config.ThemeVariants and config.ThemeVariants[name]
         if not variant then return false end
         for k, v in pairs(variant) do
             THEME[k] = v
         end
-        ctx.activeThemeVariant = name
+        ctx.activeThemeVariant = THEME_ALIASES[name] or name
         applyTheme()
         return true
     end
@@ -652,10 +690,14 @@ return function(gui, config)
 
     local function playCloseAnimation()
         task.spawn(function()
+            local winSize = config.Window and config.Window.Size
+            local W = (winSize and winSize.X) or 680
+            local H = (winSize and winSize.Y) or 520
             local CloseGui = Instance.new("ScreenGui")
             CloseGui.Name = "LyraHubClose"
             CloseGui.ResetOnSpawn = false
             CloseGui.DisplayOrder = 9999
+            CloseGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
             pcall(function() CloseGui.Parent = game:GetService("CoreGui") end)
             if not CloseGui.Parent then CloseGui.Parent = lp:WaitForChild("PlayerGui") end
 
@@ -664,8 +706,10 @@ return function(gui, config)
             CloseScale.Scale = (config.UI and tonumber(config.UI.Scale)) or 1.2
             CloseScale.Parent = CloseGui
 
+            -- Match the main window size and the gate/loading card chrome:
+            -- evergreen gradient, rounded 14px corners, accent stroke and glow.
             local CloseFrame = Instance.new("Frame")
-            CloseFrame.Size = UDim2.new(0, 620, 0, 420)
+            CloseFrame.Size = UDim2.fromOffset(W, H)
             CloseFrame.AnchorPoint = Vector2.new(0.5, 0.5)
             CloseFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
             CloseFrame.BackgroundColor3 = THEME.bg
@@ -673,32 +717,168 @@ return function(gui, config)
             CloseFrame.BorderSizePixel = 0
             CloseFrame.ClipsDescendants = true
             CloseFrame.Parent = CloseGui
-            Instance.new("UICorner", CloseFrame).CornerRadius = UDim.new(0, 12)
+            Instance.new("UICorner", CloseFrame).CornerRadius = UDim.new(0, 14)
+            local CloseGradient = Instance.new("UIGradient")
+            CloseGradient.Color = ColorSequence.new(THEME.bg, THEME.bg2 or THEME.bg)
+            CloseGradient.Rotation = 90
+            CloseGradient.Parent = CloseFrame
             local CloseStroke = Instance.new("UIStroke", CloseFrame)
-            CloseStroke.Color = THEME.accentDark
-            CloseStroke.Thickness = 1
+            CloseStroke.Color = THEME.accent
+            CloseStroke.Thickness = 1.4
+            CloseStroke.Transparency = 1
+            local CloseGlow = Instance.new("UIStroke", CloseFrame)
+            CloseGlow.Color = THEME.glow or THEME.accent
+            CloseGlow.Thickness = 5
+            CloseGlow.Transparency = 1
+
+            -- Top strip with the same bauble, title and festive ribbon as
+            -- the gate and main window.
+            local CloseTop = Instance.new("Frame")
+            CloseTop.Size = UDim2.new(1, 0, 0, 52)
+            CloseTop.BackgroundColor3 = THEME.topbar or THEME.bg2 or THEME.bg
+            CloseTop.BackgroundTransparency = 1
+            CloseTop.BorderSizePixel = 0
+            CloseTop.Parent = CloseFrame
+            Instance.new("UICorner", CloseTop).CornerRadius = UDim.new(0, 14)
+
+            local CloseDot = Instance.new("Frame")
+            CloseDot.Size = UDim2.fromOffset(12, 12)
+            CloseDot.AnchorPoint = Vector2.new(0.5, 0.5)
+            CloseDot.Position = UDim2.fromOffset(23, 26)
+            CloseDot.BackgroundColor3 = THEME.accent
+            CloseDot.BackgroundTransparency = 1
+            CloseDot.BorderSizePixel = 0
+            CloseDot.Parent = CloseTop
+            Instance.new("UICorner", CloseDot).CornerRadius = UDim.new(1, 0)
+            local CloseDotStroke = Instance.new("UIStroke", CloseDot)
+            CloseDotStroke.Color = THEME.glow or THEME.accent
+            CloseDotStroke.Thickness = 1
+            CloseDotStroke.Transparency = 1
+            local CloseDotGlow = Instance.new("UIStroke", CloseDot)
+            CloseDotGlow.Color = THEME.glow or THEME.accent
+            CloseDotGlow.Thickness = 2
+            CloseDotGlow.Transparency = 1
+            local CloseCap = Instance.new("Frame")
+            CloseCap.Name = "Cap"
+            CloseCap.Size = UDim2.fromOffset(4, 3)
+            CloseCap.AnchorPoint = Vector2.new(0.5, 1)
+            CloseCap.Position = UDim2.new(0.5, 0, 0, 1)
+            CloseCap.BackgroundColor3 = THEME.glow or THEME.accent
+            CloseCap.BackgroundTransparency = 1
+            CloseCap.BorderSizePixel = 0
+            CloseCap.ZIndex = 2
+            CloseCap.Parent = CloseDot
+            Instance.new("UICorner", CloseCap).CornerRadius = UDim.new(1, 0)
+            local CloseShine = Instance.new("Frame")
+            CloseShine.Name = "Shine"
+            CloseShine.Size = UDim2.fromOffset(2, 2)
+            CloseShine.Position = UDim2.fromOffset(2, 3)
+            CloseShine.BackgroundColor3 = THEME.text
+            CloseShine.BackgroundTransparency = 1
+            CloseShine.BorderSizePixel = 0
+            CloseShine.ZIndex = 2
+            CloseShine.Parent = CloseDot
+            Instance.new("UICorner", CloseShine).CornerRadius = UDim.new(1, 0)
+
+            local CloseTitle = Instance.new("TextLabel")
+            CloseTitle.Text = (config.Window and config.Window.Title) or "LyraHub"
+            CloseTitle.Size = UDim2.new(1, -70, 0, 18)
+            CloseTitle.Position = UDim2.fromOffset(36, 10)
+            CloseTitle.BackgroundTransparency = 1
+            CloseTitle.TextColor3 = THEME.text
+            CloseTitle.Font = Enum.Font.GothamBold
+            CloseTitle.TextSize = 14
+            CloseTitle.TextXAlignment = Enum.TextXAlignment.Left
+            CloseTitle.TextTransparency = 1
+            CloseTitle.Parent = CloseTop
+
+            local CloseSubtitle = Instance.new("TextLabel")
+            CloseSubtitle.Text = "UNLOADING"
+            CloseSubtitle.Size = UDim2.new(1, -70, 0, 12)
+            CloseSubtitle.Position = UDim2.fromOffset(36, 28)
+            CloseSubtitle.BackgroundTransparency = 1
+            CloseSubtitle.TextColor3 = THEME.faint
+            CloseSubtitle.Font = Enum.Font.GothamBold
+            CloseSubtitle.TextSize = 8
+            CloseSubtitle.TextXAlignment = Enum.TextXAlignment.Left
+            CloseSubtitle.TextTransparency = 1
+            CloseSubtitle.Parent = CloseTop
+
+            local CloseRibbon = Instance.new("Frame")
+            CloseRibbon.Size = UDim2.new(1, -28, 0, 2)
+            CloseRibbon.AnchorPoint = Vector2.new(0.5, 1)
+            CloseRibbon.Position = UDim2.new(0.5, 0, 1, 0)
+            CloseRibbon.BackgroundColor3 = THEME.accent
+            CloseRibbon.BackgroundTransparency = 1
+            CloseRibbon.BorderSizePixel = 0
+            CloseRibbon.Parent = CloseTop
+            local CloseRibbonGradient = Instance.new("UIGradient")
+            CloseRibbonGradient.Color = ColorSequence.new({
+                ColorSequenceKeypoint.new(0, THEME.accent),
+                ColorSequenceKeypoint.new(0.42, THEME.glow or THEME.accent),
+                ColorSequenceKeypoint.new(0.72, THEME.accent),
+                ColorSequenceKeypoint.new(1, THEME.success or THEME.accent),
+            })
+            CloseRibbonGradient.Parent = CloseRibbon
 
             local CloseText = Instance.new("TextLabel")
             CloseText.Text = "Unloaded. Stay safe."
-            CloseText.Size = UDim2.new(0, 400, 0, 40)
+            CloseText.Size = UDim2.new(1, -48, 0, 40)
             CloseText.AnchorPoint = Vector2.new(0.5, 0.5)
-            CloseText.Position = UDim2.new(0.5, 0, 0.5, 0)
+            CloseText.Position = UDim2.new(0.5, 0, 0.5, -14)
             CloseText.BackgroundTransparency = 1
-            CloseText.TextColor3 = THEME.accentGlow
+            CloseText.TextColor3 = THEME.accentGlow or THEME.glow or THEME.accent
             CloseText.Font = Enum.Font.GothamBold
             CloseText.TextSize = 24
             CloseText.TextTransparency = 1
             CloseText.Parent = CloseFrame
 
-            TweenService:Create(CloseFrame, TweenInfo.new(0.25, Enum.EasingStyle.Quart),
-                { BackgroundTransparency = 0.08 }):Play()
+            local CloseSub = Instance.new("TextLabel")
+            CloseSub.Text = ((config.Window and config.Window.Subtitle) or "IndoVoice Automation")
+                .. " · " .. (config.Build or "Christmas Edition")
+            CloseSub.Size = UDim2.new(1, -48, 0, 20)
+            CloseSub.AnchorPoint = Vector2.new(0.5, 0.5)
+            CloseSub.Position = UDim2.new(0.5, 0, 0.5, 24)
+            CloseSub.BackgroundTransparency = 1
+            CloseSub.TextColor3 = THEME.dim
+            CloseSub.Font = Enum.Font.Gotham
+            CloseSub.TextSize = 10
+            CloseSub.TextTransparency = 1
+            CloseSub.Parent = CloseFrame
+
+            local fadeIn = TweenInfo.new(0.25, Enum.EasingStyle.Quart)
+            TweenService:Create(CloseFrame, fadeIn, { BackgroundTransparency = 0 }):Play()
+            TweenService:Create(CloseStroke, fadeIn, { Transparency = 0.25 }):Play()
+            TweenService:Create(CloseGlow, fadeIn, { Transparency = 0.9 }):Play()
+            TweenService:Create(CloseTop, fadeIn, { BackgroundTransparency = 0 }):Play()
+            TweenService:Create(CloseDot, fadeIn, { BackgroundTransparency = 0 }):Play()
+            TweenService:Create(CloseDotStroke, fadeIn, { Transparency = 0.15 }):Play()
+            TweenService:Create(CloseDotGlow, fadeIn, { Transparency = 0.55 }):Play()
+            TweenService:Create(CloseCap, fadeIn, { BackgroundTransparency = 0 }):Play()
+            TweenService:Create(CloseShine, fadeIn, { BackgroundTransparency = 0.3 }):Play()
+            TweenService:Create(CloseTitle, fadeIn, { TextTransparency = 0 }):Play()
+            TweenService:Create(CloseSubtitle, fadeIn, { TextTransparency = 0 }):Play()
+            TweenService:Create(CloseRibbon, fadeIn, { BackgroundTransparency = 0.15 }):Play()
             task.wait(0.15)
-            TweenService:Create(CloseText, TweenInfo.new(0.35, Enum.EasingStyle.Quart), { TextTransparency = 0 }):Play()
+            local textIn = TweenInfo.new(0.35, Enum.EasingStyle.Quart)
+            TweenService:Create(CloseText, textIn, { TextTransparency = 0 }):Play()
+            TweenService:Create(CloseSub, textIn, { TextTransparency = 0 }):Play()
             task.wait(0.8)
-            TweenService:Create(CloseFrame, TweenInfo.new(0.45, Enum.EasingStyle.Quint, Enum.EasingDirection.In),
-                { BackgroundTransparency = 1 }):Play()
-            TweenService:Create(CloseText, TweenInfo.new(0.45, Enum.EasingStyle.Quint, Enum.EasingDirection.In),
-                { TextTransparency = 1 }):Play()
+            local fadeOut = TweenInfo.new(0.45, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
+            TweenService:Create(CloseFrame, fadeOut, { BackgroundTransparency = 1 }):Play()
+            TweenService:Create(CloseStroke, fadeOut, { Transparency = 1 }):Play()
+            TweenService:Create(CloseGlow, fadeOut, { Transparency = 1 }):Play()
+            TweenService:Create(CloseTop, fadeOut, { BackgroundTransparency = 1 }):Play()
+            TweenService:Create(CloseDot, fadeOut, { BackgroundTransparency = 1 }):Play()
+            TweenService:Create(CloseDotStroke, fadeOut, { Transparency = 1 }):Play()
+            TweenService:Create(CloseDotGlow, fadeOut, { Transparency = 1 }):Play()
+            TweenService:Create(CloseCap, fadeOut, { BackgroundTransparency = 1 }):Play()
+            TweenService:Create(CloseShine, fadeOut, { BackgroundTransparency = 1 }):Play()
+            TweenService:Create(CloseTitle, fadeOut, { TextTransparency = 1 }):Play()
+            TweenService:Create(CloseSubtitle, fadeOut, { TextTransparency = 1 }):Play()
+            TweenService:Create(CloseRibbon, fadeOut, { BackgroundTransparency = 1 }):Play()
+            TweenService:Create(CloseText, fadeOut, { TextTransparency = 1 }):Play()
+            TweenService:Create(CloseSub, fadeOut, { TextTransparency = 1 }):Play()
             task.wait(0.5)
             CloseGui:Destroy()
         end)
@@ -945,7 +1125,7 @@ return function(gui, config)
         ctx.autoSellEnabled = on
         if on then
             gui.FishZone.AutoSellBtn.Text = "Auto Sell Fish: ON"
-            gui.FishZone.AutoSellBtn.BackgroundColor3 = THEME.success
+            setBtnTone(gui.FishZone.AutoSellBtn, "success")
             log("Auto Sell: ON (interval " .. ctx.AUTO_SELL_INTERVAL .. "s)", THEME.success)
             task.spawn(function()
                 while ctx.autoSellEnabled and not ctx.destroyed do
@@ -960,7 +1140,7 @@ return function(gui, config)
             end)
         else
             gui.FishZone.AutoSellBtn.Text = "Auto Sell Fish: OFF"
-            gui.FishZone.AutoSellBtn.BackgroundColor3 = THEME.warn
+            setBtnTone(gui.FishZone.AutoSellBtn, "warn")
             log("Auto Sell: OFF", THEME.dim)
         end
     end
@@ -1068,7 +1248,7 @@ return function(gui, config)
             table.insert(ctx.antiIdleConnections, c)
         end
         gui.Settings.AntiIdleBtn.Text = "Anti Idle: ON"
-        gui.Settings.AntiIdleBtn.BackgroundColor3 = THEME.success
+        setBtnTone(gui.Settings.AntiIdleBtn, "success")
         log("Anti Idle: ON", THEME.success)
     end
 
@@ -1079,7 +1259,7 @@ return function(gui, config)
         end
         table.clear(ctx.antiIdleConnections)
         gui.Settings.AntiIdleBtn.Text = "Anti Idle: OFF"
-        gui.Settings.AntiIdleBtn.BackgroundColor3 = THEME.warn
+        setBtnTone(gui.Settings.AntiIdleBtn, "warn")
         log("Anti Idle: OFF", THEME.dim)
     end
 
@@ -1306,13 +1486,11 @@ return function(gui, config)
     local function updateSellRarityUI()
         for rarity, btn in pairs(gui.FishZone.SellRarityButtons) do
             if ctx.sellRarities[rarity] then
-                btn.BackgroundColor3 = THEME.success
+                setBtnTone(btn, "success")
                 btn.BackgroundTransparency = 0.2
-                btn.TextColor3 = Color3.new(1, 1, 1)
             else
-                btn.BackgroundColor3 = THEME.panel2
+                setBtnTone(btn, "panel")
                 btn.BackgroundTransparency = 0.6
-                btn.TextColor3 = THEME.dim
             end
         end
     end
@@ -1429,10 +1607,10 @@ return function(gui, config)
                 if gui.Mining then
                     if ctx.mineESPOn then
                         gui.Mining.ESPBtn.Text = "Hotspot ESP: ON"
-                        gui.Mining.ESPBtn.BackgroundColor3 = THEME.success
+                        setBtnTone(gui.Mining.ESPBtn, "success")
                     else
                         gui.Mining.ESPBtn.Text = "Hotspot ESP: OFF"
-                        gui.Mining.ESPBtn.BackgroundColor3 = THEME.warn
+                        setBtnTone(gui.Mining.ESPBtn, "warn")
                     end
                 end
             end
@@ -1519,7 +1697,7 @@ return function(gui, config)
                 ctx.perfGachaCount = tonumber(result.perfGachaCount) or 0
             end
             gui.Settings.WebhookToggleBtn.Text = ctx.webhookEnabled and "Webhook: ON" or "Webhook: OFF"
-            gui.Settings.WebhookToggleBtn.BackgroundColor3 = ctx.webhookEnabled and THEME.success or THEME.panel2
+            setBtnTone(gui.Settings.WebhookToggleBtn, ctx.webhookEnabled and "success" or "panel")
             updateSellRarityUI()
             updateWebhookRarityUI()
             log("Settings loaded", THEME.dim)
@@ -1534,7 +1712,7 @@ return function(gui, config)
     bind(gui.Settings.WebhookToggleBtn.MouseButton1Click, function()
         ctx.webhookEnabled = not ctx.webhookEnabled
         gui.Settings.WebhookToggleBtn.Text = ctx.webhookEnabled and "Webhook: ON" or "Webhook: OFF"
-        gui.Settings.WebhookToggleBtn.BackgroundColor3 = ctx.webhookEnabled and THEME.success or THEME.panel2
+        setBtnTone(gui.Settings.WebhookToggleBtn, ctx.webhookEnabled and "success" or "panel")
         log("Webhook: " .. (ctx.webhookEnabled and "ON" or "OFF"), ctx.webhookEnabled and THEME.success or THEME.dim)
     end)
 
@@ -1596,11 +1774,11 @@ return function(gui, config)
             setclipboard("https://saweria.co/ahzencal")
         end)
         gui.About.CopySaweriaBtn.Text = "Copied!"
-        gui.About.CopySaweriaBtn.BackgroundColor3 = THEME.success
+        setBtnTone(gui.About.CopySaweriaBtn, "success")
         task.delay(2, function()
             if gui.About.CopySaweriaBtn and gui.About.CopySaweriaBtn.Parent then
                 gui.About.CopySaweriaBtn.Text = "Copy"
-                gui.About.CopySaweriaBtn.BackgroundColor3 = THEME.accent
+                setBtnTone(gui.About.CopySaweriaBtn, "accent")
             end
         end)
     end)

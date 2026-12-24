@@ -3,7 +3,7 @@
 -- Pure presentation. It builds the widgets, returns handles in `gui.Controls`,
 -- and lets core.lua / modules/ bind the behavior.
 
-return function(config)
+return function(config, unload)
     local Players = game:GetService("Players")
     local TweenService = game:GetService("TweenService")
     local UserInputService = game:GetService("UserInputService")
@@ -61,6 +61,67 @@ return function(config)
     gui.Glow = glow
     gui.Tween = tween
 
+    -- Christmas bauble logo with a gold cap and snow shine.
+    local function ornament(parent, opts)
+        opts = opts or {}
+        local size = opts.Size or 12
+        local bauble = Instance.new("Frame")
+        bauble.Name = "Ornament"
+        bauble.Size = UDim2.fromOffset(size, size)
+        bauble.AnchorPoint = Vector2.new(0.5, 0.5)
+        bauble.Position = opts.Position or UDim2.fromOffset(23, 24)
+        bauble.BackgroundColor3 = theme.accent
+        bauble.BorderSizePixel = 0
+        bauble.ZIndex = opts.ZIndex or 1
+        bauble.Parent = parent
+        corner(bauble, UDim.new(1, 0))
+        stroke(bauble, theme.glow, 1, 0.15)
+        glow(bauble, theme.glow, 2, 0.55)
+        local cap = Instance.new("Frame")
+        cap.Name = "Cap"
+        cap.Size = UDim2.fromOffset(math.max(4, math.floor(size * 0.36)), 3)
+        cap.AnchorPoint = Vector2.new(0.5, 1)
+        cap.Position = UDim2.new(0.5, 0, 0, 1)
+        cap.BackgroundColor3 = theme.glow
+        cap.BorderSizePixel = 0
+        cap.Parent = bauble
+        corner(cap, UDim.new(1, 0))
+        local shine = Instance.new("Frame")
+        shine.Name = "Shine"
+        shine.Size = UDim2.fromOffset(3, 3)
+        shine.Position = UDim2.fromOffset(3, 3)
+        shine.BackgroundColor3 = theme.text
+        shine.BackgroundTransparency = 0.3
+        shine.BorderSizePixel = 0
+        shine.Parent = bauble
+        corner(shine, UDim.new(1, 0))
+        return bauble
+    end
+
+    -- Thin cranberry -> gold -> holly ribbon for the top bar edge.
+    local function festiveBand(parent, opts)
+        opts = opts or {}
+        local band = Instance.new("Frame")
+        band.Name = "FestiveRibbon"
+        band.Size = UDim2.new(1, -28, 0, 2)
+        band.AnchorPoint = Vector2.new(0.5, 1)
+        band.Position = UDim2.new(0.5, 0, 1, 0)
+        band.BackgroundColor3 = theme.accent
+        band.BackgroundTransparency = 0.15
+        band.BorderSizePixel = 0
+        band.ZIndex = opts.ZIndex or 3
+        band.Parent = parent
+        local gradient = Instance.new("UIGradient")
+        gradient.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, theme.accent),
+            ColorSequenceKeypoint.new(0.42, theme.glow),
+            ColorSequenceKeypoint.new(0.72, theme.accent),
+            ColorSequenceKeypoint.new(1, theme.success),
+        })
+        gradient.Parent = band
+        return band
+    end
+
     local function label(opts)
         local l = Instance.new("TextLabel")
         l.Size = opts.Size or UDim2.new(0, 200, 0, 18)
@@ -111,7 +172,7 @@ return function(config)
     main.BorderSizePixel = 0
     main.ClipsDescendants = true
     main.Parent = canvas
-    corner(main, UDim.new(0, 12))
+    corner(main, UDim.new(0, 14))
     stroke(main, theme.divider, 1, 0.45)
     glow(main, theme.glow, 4, 0.93)
     local gradient = Instance.new("UIGradient")
@@ -120,80 +181,78 @@ return function(config)
     gradient.Parent = main
     gui.Main = main
 
-    -- Top bar
-    local logo = Instance.new("Frame")
-    logo.Size = UDim2.fromOffset(10, 10)
-    logo.Position = UDim2.fromOffset(18, 19)
-    logo.BackgroundColor3 = theme.accent
-    logo.BorderSizePixel = 0
-    logo.Parent = main
-    corner(logo, UDim.new(1, 0))
-    glow(logo, theme.glow, 2, 0.6)
+    -- Top bar (52px colored strip, same chrome as gate/loading/unload cards)
+    local topbar = Instance.new("Frame")
+    topbar.Name = "TopBar"
+    topbar.Size = UDim2.new(1, 0, 0, 52)
+    topbar.BackgroundColor3 = theme.topbar or theme.bg2
+    topbar.BorderSizePixel = 0
+    topbar.ZIndex = 2
+    topbar.Parent = main
+    corner(topbar, UDim.new(0, 14))
+
+    ornament(topbar, { Size = 12, Position = UDim2.fromOffset(23, 26), ZIndex = 4 })
 
     label({
-        Parent = main, Text = win.Title, Position = UDim2.fromOffset(36, 11),
-        Size = UDim2.fromOffset(200, 18), TextSize = 14, Font = Enum.Font.GothamBold,
+        Parent = topbar, Text = win.Title, Position = UDim2.fromOffset(36, 10),
+        Size = UDim2.new(0, 300, 0, 18), TextSize = 14, Font = Enum.Font.GothamBold,
+        ZIndex = 4,
     })
     label({
-        Parent = main, Text = string.upper(win.Subtitle), Position = UDim2.fromOffset(36, 29),
-        Size = UDim2.fromOffset(200, 10), TextSize = 8, Color = theme.faint,
-        Font = Enum.Font.GothamBold,
+        Parent = topbar, Text = string.upper(win.Subtitle), Position = UDim2.fromOffset(36, 28),
+        Size = UDim2.new(0, 300, 0, 12), TextSize = 8, Color = theme.faint,
+        Font = Enum.Font.GothamBold, ZIndex = 4,
     })
 
-    -- Window buttons
+    -- Window buttons (inside top bar, above DragHit so they stay clickable)
     local minButton = Instance.new("TextButton")
-    minButton.Size = UDim2.fromOffset(28, 28)
-    minButton.Position = UDim2.fromOffset(W - 76, 10)
+    minButton.Size = UDim2.fromOffset(28, 26)
+    minButton.Position = UDim2.new(1, -72, 0, 13)
     minButton.BackgroundColor3 = theme.panel2
-    minButton.Text = "-"
+    minButton.Text = "—"
     minButton.TextColor3 = theme.text
     minButton.Font = Enum.Font.GothamBold
-    minButton.TextSize = 16
+    minButton.TextSize = 14
     minButton.AutoButtonColor = false
     minButton.BorderSizePixel = 0
-    minButton.ZIndex = 4
-    minButton.Parent = main
+    minButton.ZIndex = 6
+    minButton.Parent = topbar
     corner(minButton, UDim.new(0, 8))
     stroke(minButton, theme.divider, 1, 0.6)
     gui.MinBtn = minButton
 
     local closeButton = Instance.new("TextButton")
-    closeButton.Size = UDim2.fromOffset(28, 28)
-    closeButton.Position = UDim2.fromOffset(W - 40, 10)
-    closeButton.BackgroundColor3 = Color3.fromRGB(52, 26, 28)
-    closeButton.Text = "X"
-    closeButton.TextColor3 = theme.danger
+    closeButton.Size = UDim2.fromOffset(28, 26)
+    closeButton.Position = UDim2.new(1, -40, 0, 13)
+    closeButton.BackgroundColor3 = theme.danger:Lerp(theme.panel, 0.8)
+    closeButton.Text = "✕"
+    closeButton.TextColor3 = theme.danger:Lerp(theme.text, 0.55)
     closeButton.Font = Enum.Font.GothamBold
     closeButton.TextSize = 12
     closeButton.AutoButtonColor = false
     closeButton.BorderSizePixel = 0
-    closeButton.ZIndex = 4
-    closeButton.Parent = main
+    closeButton.ZIndex = 6
+    closeButton.Parent = topbar
     corner(closeButton, UDim.new(0, 8))
     stroke(closeButton, theme.danger, 1, 0.75)
     gui.CloseBtn = closeButton
 
     local dragHit = Instance.new("TextButton")
-    dragHit.Size = UDim2.new(1, 0, 0, 48)
+    dragHit.Size = UDim2.new(1, -96, 1, 0)
     dragHit.BackgroundTransparency = 1
     dragHit.Text = ""
     dragHit.AutoButtonColor = false
     dragHit.BorderSizePixel = 0
-    dragHit.ZIndex = 3
-    dragHit.Parent = main
+    dragHit.ZIndex = 5
+    dragHit.Parent = topbar
     gui.DragHit = dragHit
 
-    local divider = Instance.new("Frame")
-    divider.Size = UDim2.new(1, 0, 0, 1)
-    divider.Position = UDim2.fromOffset(0, 48)
-    divider.BackgroundColor3 = theme.divider
-    divider.BorderSizePixel = 0
-    divider.Parent = main
+    festiveBand(topbar, { ZIndex = 3 })
 
     -- Sidebar
     local sidebar = Instance.new("Frame")
-    sidebar.Size = UDim2.fromOffset(150, H - 49)
-    sidebar.Position = UDim2.fromOffset(0, 49)
+    sidebar.Size = UDim2.fromOffset(150, H - 52)
+    sidebar.Position = UDim2.fromOffset(0, 52)
     sidebar.BackgroundColor3 = theme.sidebar
     sidebar.BorderSizePixel = 0
     sidebar.Parent = main
@@ -209,7 +268,7 @@ return function(config)
     chip.Parent = sidebar
     corner(chip, UDim.new(1, 0))
     label({
-        Parent = chip, Text = config.Build .. " · Tween", Size = UDim2.new(1, 0, 1, 0),
+        Parent = chip, Text = config.Build .. " · Christmas", Size = UDim2.new(1, 0, 1, 0),
         Position = UDim2.fromOffset(0, 0), TextSize = 8, Color = theme.faint,
         TextXAlignment = Enum.TextXAlignment.Center,
     })
@@ -217,8 +276,8 @@ return function(config)
     local function makePage()
         local page = Instance.new("Frame")
         page.Name = "Page"
-        page.Size = UDim2.fromOffset(W - 174, H - 73)
-        page.Position = UDim2.fromOffset(162, 61)
+        page.Size = UDim2.fromOffset(W - 174, H - 76)
+        page.Position = UDim2.fromOffset(162, 64)
         page.BackgroundColor3 = theme.panel
         page.BackgroundTransparency = 0.4
         page.BorderSizePixel = 0
@@ -274,7 +333,7 @@ return function(config)
 
         local function apply(animate)
             local goalKnob = enabled and UDim2.new(1, -19, 0.5, 0) or UDim2.new(0, 3, 0.5, 0)
-            local goalTrack = enabled and theme.accent or theme.panel
+            local goalTrack = enabled and theme.success or theme.panel
             local goalKnobColor = enabled and Color3.new(1, 1, 1) or theme.dim
             if animate then
                 tween(knob, { Position = goalKnob, BackgroundColor3 = goalKnobColor }, 0.18)
@@ -578,8 +637,8 @@ return function(config)
     farmControls.SellNow = makeButton(farmPage, {
         Text = "Sell Now", Position = UDim2.new(1, -106, 0, 310),
         Size = UDim2.fromOffset(90, 24), TextSize = 10,
-        Color = Color3.fromRGB(24, 48, 26), TextColor = theme.success,
-        HoverColor = Color3.fromRGB(34, 66, 36), Glow = false,
+        Color = theme.success:Lerp(theme.panel, 0.82), TextColor = theme.success:Lerp(theme.text, 0.35),
+        HoverColor = theme.success:Lerp(theme.panel, 0.68), Glow = false,
     })
 
     gui.Tiles.Speed.Text = tostring(config.Farm.TweenSpeed)
@@ -634,7 +693,7 @@ return function(config)
         search.BorderSizePixel = 0
         search.Text = ""
         search.PlaceholderText = "Search seeds"
-        search.PlaceholderColor3 = theme.faint
+        search.PlaceholderColor3 = theme.dim
         search.TextColor3 = theme.text
         search.Font = Enum.Font.Gotham
         search.TextSize = 10
@@ -784,9 +843,9 @@ return function(config)
                     entry.Selected = selected and true or false
                     if selected then
                         entry.Row.BackgroundColor3 = theme.accent
-                        entry.Label.TextColor3 = theme.bg
+                        entry.Label.TextColor3 = theme.text
                         entry.State.Text = "on"
-                        entry.State.TextColor3 = theme.bg
+                        entry.State.TextColor3 = theme.text
                     else
                         entry.Row.BackgroundColor3 = theme.panel
                         entry.Label.TextColor3 = theme.dim
@@ -875,8 +934,8 @@ return function(config)
     settingsControls.Unload = makeButton(settingsPage, {
         Text = "Unload MakeANewFruit", Position = UDim2.fromOffset(16, 200),
         Size = UDim2.fromOffset(200, 32),
-        Color = Color3.fromRGB(52, 26, 28), TextColor = theme.danger,
-        HoverColor = Color3.fromRGB(82, 38, 42), Glow = false,
+        Color = theme.danger:Lerp(theme.panel, 0.82), TextColor = theme.danger:Lerp(theme.text, 0.55),
+        HoverColor = theme.danger:Lerp(theme.panel, 0.68), Glow = false,
     })
     label({
         Parent = settingsPage, Text = "Stops every loop and removes the UI.",
@@ -888,7 +947,7 @@ return function(config)
         Text = "Debug Print", Position = UDim2.fromOffset(16, 240),
         Size = UDim2.fromOffset(200, 32),
         Color = theme.panel2, TextColor = theme.accent2,
-        HoverColor = theme.border, Glow = false,
+        HoverColor = theme.panel, Glow = false,
     })
     label({
         Parent = settingsPage, Text = "Prints the remotes and the PlayerGui names.",
@@ -993,6 +1052,11 @@ return function(config)
         end
         table.clear(gui.Connections)
         pcall(function() screenGui:Destroy() end)
+    end
+
+    -- Shared unload card from the LyraHub UI kit.
+    gui.PlayUnload = function()
+        if unload then unload(config, theme) end
     end
 
     return gui

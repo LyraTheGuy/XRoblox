@@ -3,6 +3,7 @@
 -- Loaded by bootstrap.lua with BASE_URL passed as vararg.
 
 local BASE_URL = ...
+local LYRAHUB_URL = BASE_URL:gsub("/MakeANewFruit/", "/LyraHub/")
 
 -- ----------------------------------------------------------------------------
 -- DUPLICATE-RUN GUARD
@@ -65,7 +66,7 @@ local function showErrorGui(msg)
     frame.Size = UDim2.fromOffset(400, 120)
     frame.AnchorPoint = Vector2.new(0.5, 0.5)
     frame.Position = UDim2.new(0.5, 0, 0.5, 0)
-    frame.BackgroundColor3 = theme.panel or Color3.fromRGB(18, 23, 18)
+    frame.BackgroundColor3 = theme.panel or Color3.fromRGB(14, 38, 27)
     frame.BorderSizePixel = 0
     frame.Parent = errGui
     local corner = Instance.new("UICorner")
@@ -81,7 +82,7 @@ local function showErrorGui(msg)
     lbl.Position = UDim2.fromOffset(10, 10)
     lbl.BackgroundTransparency = 1
     lbl.Text = "MakeANewFruit Error:\n" .. tostring(msg)
-    lbl.TextColor3 = theme.danger or Color3.fromRGB(232, 96, 96)
+    lbl.TextColor3 = theme.danger or Color3.fromRGB(247, 142, 142)
     lbl.Font = Enum.Font.GothamBold
     lbl.TextSize = 12
     lbl.TextWrapped = true
@@ -112,8 +113,18 @@ end
 -- ----------------------------------------------------------------------------
 -- GUI
 -- ----------------------------------------------------------------------------
+local unloadOk, unload = pcall(function()
+    return compile(fetch(LYRAHUB_URL .. "views/components/unload.lua", "unload.lua"), "unload.lua")()
+end)
+if not unloadOk then
+    _G.MAKEANEWFRUIT_RUNNING = nil
+    showErrorGui("unload.lua failed: " .. tostring(unload))
+    return
+end
+
 local guiOk, gui = pcall(function()
-    return compile(fetch(BASE_URL .. "gui.lua", "gui.lua"), "gui.lua")()(config)
+    local guiFactory = compile(fetch(BASE_URL .. "gui.lua", "gui.lua"), "gui.lua")()
+    return guiFactory(config, unload)
 end)
 if not guiOk then
     _G.MAKEANEWFRUIT_RUNNING = nil

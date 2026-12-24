@@ -55,7 +55,7 @@ return function(ctx)
         UseInGameName = true,          -- show the name the GAME displays overhead
         ShowName = true,
         ColorMode = "health",          -- "health" | "accent" | "static"
-        StaticColor = THEME.accentGlow, -- snow-white ESP outline
+        StaticColor = THEME.accentGlow, -- warm gold ESP outline
         RequireLineOfSight = false,    -- raycast wall check (off = cheaper)
     }
 
@@ -71,7 +71,7 @@ return function(ctx)
     -- Beam options ------------------------------------------------------
     local BEAM_CFG = {
         Interval = 0.05,               -- seconds between beam updates (throttle)
-        Color = THEME.beam or Color3.fromRGB(140, 196, 255),
+        Color = THEME.beam or Color3.fromRGB(246, 201, 107),
         Thickness = 0.15,              -- Width0 / Width1 in studs
         Transparency = 0.15,           -- 0 = opaque, 1 = invisible
         Style = "solid",               -- "solid" | "pulse" | "rainbow"
@@ -102,12 +102,12 @@ return function(ctx)
 
     -- Colour palette used by the beam / ESP colour swatches.
     local PALETTE = (config and config.ThemePresets) or {
-        Color3.fromRGB(255, 255, 255),
-        Color3.fromRGB(226, 240, 255),
-        Color3.fromRGB(128, 180, 255),
-        Color3.fromRGB(56, 132, 255),
-        Color3.fromRGB(64, 176, 232),
-        Color3.fromRGB(20, 48, 96),
+        Color3.fromRGB(247, 251, 248), -- snow white
+        Color3.fromRGB(246, 201, 107), -- warm gold
+        Color3.fromRGB(190, 40, 53),   -- cranberry red
+        Color3.fromRGB(93, 201, 138),  -- holly green
+        Color3.fromRGB(243, 139, 137), -- holly-berry pink
+        Color3.fromRGB(47, 83, 64),    -- pine edge
     }
 
     -- ==================================================================
@@ -408,7 +408,7 @@ return function(ctx)
             for value, b in pairs(btns) do
                 if value == current then
                     b.BackgroundColor3 = THEME.accent
-                    b.TextColor3 = THEME.bg or Color3.new(0, 0, 0)
+                    b.TextColor3 = THEME.text or Color3.new(1, 1, 1)
                 else
                     b.BackgroundColor3 = THEME.panel
                     b.TextColor3 = THEME.dim
@@ -646,7 +646,7 @@ return function(ctx)
             TextSize = 10,
             Font = Enum.Font.GothamBold,
             TextTruncate = Enum.TextTruncate.AtEnd,
-            TextColor3 = selected and (THEME.bg or Color3.new(0, 0, 0)) or THEME.text,
+            TextColor3 = selected and (THEME.text or Color3.new(1, 1, 1)) or THEME.text,
         })
                 -- (Health indicator removed from the player list — request: no HP text.)
         -- The name row IS the switch: click = ESP + Beam on for this player,
@@ -1466,7 +1466,7 @@ return function(ctx)
             Size = UDim2.new(1, -8, 0, 32),
             Position = UDim2.new(0, 4, 0, y),
             BackgroundColor3 = THEME.tp or THEME.accent,
-            TextColor3 = THEME.bg or Color3.new(0, 0, 0),
+            TextColor3 = THEME.text or Color3.new(1, 1, 1),
             TextSize = 11,
         })
         bind(tpNow.MouseButton1Click, function()
@@ -1590,10 +1590,16 @@ return function(ctx)
             local on = (name == "ESP" and S.espOn) or (name == "BEAM" and S.beamOn) or (name == "VIEW" and S.viewOn)
             local selected = (S.selectedFeature == name)
             btn.BackgroundColor3 = on and THEME.success or (selected and THEME.accent or THEME.panel)
-            btn.TextColor3 = (on or selected) and (THEME.bg or Color3.new(0, 0, 0)) or THEME.dim
+            if on then
+                btn.TextColor3 = THEME.bg or Color3.new(0, 0, 0)
+            elseif selected then
+                btn.TextColor3 = THEME.text or Color3.new(1, 1, 1)
+            else
+                btn.TextColor3 = THEME.dim
+            end
             if name == "TP" and selected then
                 btn.BackgroundColor3 = THEME.tp or THEME.accent
-                btn.TextColor3 = THEME.bg or Color3.new(0, 0, 0)
+                btn.TextColor3 = THEME.text or Color3.new(1, 1, 1)
             end
         end
         for name, panel in pairs(U.panels) do

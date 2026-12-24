@@ -103,6 +103,7 @@ return function(view, model, config)
     -- Teardown ---------------------------------------------------------------------
     local function destroyAll()
         if hideConn then hideConn:Disconnect() end
+        if view.PlayUnload then pcall(view.PlayUnload) end
         if view.Gui then view.Gui:Destroy() end
         model.destroy()
     end

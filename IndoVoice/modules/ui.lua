@@ -45,7 +45,7 @@ return function(ctx)
         if ctx.zoneESPOn == on then return end
         ctx.zoneESPOn = on
         gui.FishZone.ZoneESPBtn.Text = on and "FishZone ESP: ON" or "FishZone ESP: OFF"
-        gui.FishZone.ZoneESPBtn.BackgroundColor3 = on and THEME.success or THEME.accent
+        ctx.setBtnTone(gui.FishZone.ZoneESPBtn, on and "success" or "accent")
         refreshZoneESP()
         log("FishZone ESP: " .. (on and "ON" or "OFF"), on and THEME.success or THEME.dim)
     end
@@ -93,12 +93,13 @@ return function(ctx)
                 row.Font = Enum.Font.GothamBold
                 row.TextSize = 10
                 row.BorderSizePixel = 0
+                row.AutoButtonColor = false
                 row.Parent = list
                 addCorner(row, UDim.new(0, 5))
                 -- Ensure the button can receive input (not blocked by siblings)
                 row.ZIndex = 2
                 if ctx.followTarget == player then
-                    row.BackgroundColor3 = THEME.success
+                    ctx.setBtnTone(row, "success")
                     row.Text = player.Name .. " ✓"
                 end
                 -- Use MouseButton1Click directly (bind() also works but let's be explicit)
@@ -140,14 +141,14 @@ return function(ctx)
                     ctx.mineFollowTarget = nil
                     ctx.mineFollowTargetName = "None"
                     gui.Mining.FollowBtn.Text = "Follow: OFF"
-                    gui.Mining.FollowBtn.BackgroundColor3 = THEME.danger
+                    ctx.setBtnTone(gui.Mining.FollowBtn, "danger")
                     gui.Mining.FollowSelectedLbl.Text = "Following: None"
                     unfreezeCharacter()
                 end
                 log("Mine Follow disabled — enabling Fish Follow", THEME.dim)
             end
             gui.FishZone.FollowBtn.Text = "Follow: ON"
-            gui.FishZone.FollowBtn.BackgroundColor3 = THEME.success
+            ctx.setBtnTone(gui.FishZone.FollowBtn, "success")
             if ctx.followTarget then
                 log("Follow started → " .. ctx.followTargetName, THEME.success)
             else
@@ -155,7 +156,7 @@ return function(ctx)
             end
         else
             gui.FishZone.FollowBtn.Text = "Follow: OFF"
-            gui.FishZone.FollowBtn.BackgroundColor3 = THEME.danger
+            ctx.setBtnTone(gui.FishZone.FollowBtn, "danger")
             ctx.followTarget = nil
             ctx.followTargetName = "None"
             gui.FishZone.FollowSelectedLbl.Text = "Following: None"
@@ -218,7 +219,7 @@ for _, part in ipairs(getZoneParts()) do
         isListeningKeybind = true
         gui.Clicker.KeybindBtn.Text = "Press any key..."
         gui.Clicker.KeybindBtn.BackgroundColor3 = THEME.warn
-        gui.Clicker.KeybindBtn.TextColor3 = Color3.new(1, 1, 1)
+        gui.Clicker.KeybindBtn.TextColor3 = THEME.bg
 
         local conn
         conn = UserInputService.InputBegan:Connect(function(input, gpe)
@@ -321,24 +322,24 @@ for _, part in ipairs(getZoneParts()) do
         end
     end)
 
-    -- Winter theme variants (centralized in config.ThemeVariants — no
+    -- Christmas theme variants (centralized in config.ThemeVariants — no
     -- hardcoded colors here).
     bind(gui.Settings.DarkThemeBtn.MouseButton1Click, function()
-        if ctx.applyThemeVariant then ctx.applyThemeVariant("Frost") end
+        if ctx.applyThemeVariant then ctx.applyThemeVariant("Santa") end
         gui.Settings.DarkThemeBtn.BackgroundColor3 = THEME.accent
-        gui.Settings.DarkThemeBtn.TextColor3 = Color3.new(1, 1, 1)
+        gui.Settings.DarkThemeBtn.TextColor3 = THEME.text
         gui.Settings.LightThemeBtn.BackgroundColor3 = THEME.panel2
         gui.Settings.LightThemeBtn.TextColor3 = THEME.dim
-        log("Theme: Winter (Frost)", THEME.dim)
+        log("Theme: Santa (Red & Gold)", THEME.dim)
     end)
 
     bind(gui.Settings.LightThemeBtn.MouseButton1Click, function()
-        if ctx.applyThemeVariant then ctx.applyThemeVariant("Snow") end
+        if ctx.applyThemeVariant then ctx.applyThemeVariant("Holly") end
         gui.Settings.LightThemeBtn.BackgroundColor3 = THEME.accent
-        gui.Settings.LightThemeBtn.TextColor3 = Color3.new(1, 1, 1)
+        gui.Settings.LightThemeBtn.TextColor3 = THEME.text
         gui.Settings.DarkThemeBtn.BackgroundColor3 = THEME.panel2
         gui.Settings.DarkThemeBtn.TextColor3 = THEME.dim
-        log("Theme: Winter (Snow)", THEME.dim)
+        log("Theme: Holly (Green & Gold)", THEME.dim)
     end)
 
     for name, btn in pairs(gui.TabButtons) do
@@ -436,7 +437,7 @@ for _, part in ipairs(getZoneParts()) do
         elseif ctx.followEnabled and ctx.followTarget and not ctx.followTarget.Parent then
             ctx.followEnabled = false
             gui.FishZone.FollowBtn.Text = "Follow: OFF"
-            gui.FishZone.FollowBtn.BackgroundColor3 = THEME.danger
+            ctx.setBtnTone(gui.FishZone.FollowBtn, "danger")
             gui.FishZone.FollowSelectedLbl.Text = "Following: None (left)"
             gui.FishZone.FollowSelectedLbl.TextColor3 = THEME.warn
             ctx.followTarget = nil

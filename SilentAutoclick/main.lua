@@ -44,12 +44,12 @@ local function showErrorGui(msg)
     frame.Size = UDim2.new(0, 380, 0, 110)
     frame.AnchorPoint = Vector2.new(0.5, 0.5)
     frame.Position = UDim2.new(0.5, 0, 0.5, 0)
-    frame.BackgroundColor3 = Color3.fromRGB(30, 10, 10)
+    frame.BackgroundColor3 = Color3.fromRGB(40, 16, 20)
     frame.BorderSizePixel = 0
     frame.Parent = errGui
     Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 10)
     local stroke = Instance.new("UIStroke", frame)
-    stroke.Color = Color3.fromRGB(255, 80, 80)
+    stroke.Color = Color3.fromRGB(232, 96, 96)
     stroke.Thickness = 1.5
 
     local lbl = Instance.new("TextLabel")
@@ -57,7 +57,7 @@ local function showErrorGui(msg)
     lbl.Position = UDim2.new(0, 10, 0, 10)
     lbl.BackgroundTransparency = 1
     lbl.Text = "SilentAutoclick Error:\n" .. tostring(msg)
-    lbl.TextColor3 = Color3.fromRGB(255, 100, 100)
+    lbl.TextColor3 = Color3.fromRGB(247, 142, 142)
     lbl.Font = Enum.Font.GothamBold
     lbl.TextSize = 12
     lbl.TextWrapped = true
@@ -85,13 +85,13 @@ local function showKitToast(msg)
     toast.Size = UDim2.new(0, 420, 0, 54)
     toast.AnchorPoint = Vector2.new(0.5, 0)
     toast.Position = UDim2.new(0.5, 0, 1, -64)
-    toast.BackgroundColor3 = Color3.fromRGB(26, 22, 14)
+    toast.BackgroundColor3 = Color3.fromRGB(20, 50, 36)
     toast.AutoButtonColor = false
     toast.BorderSizePixel = 0
     toast.Parent = toastGui
     Instance.new("UICorner", toast).CornerRadius = UDim.new(0, 10)
     local toastStroke = Instance.new("UIStroke", toast)
-    toastStroke.Color = Color3.fromRGB(240, 190, 90)
+    toastStroke.Color = Color3.fromRGB(246, 201, 107)
     toastStroke.Thickness = 1
 
     local toastIcon = Instance.new("TextLabel")
@@ -99,7 +99,7 @@ local function showKitToast(msg)
     toastIcon.Size = UDim2.new(0, 24, 1, 0)
     toastIcon.Position = UDim2.new(0, 8, 0, 0)
     toastIcon.BackgroundTransparency = 1
-    toastIcon.TextColor3 = Color3.fromRGB(240, 190, 90)
+    toastIcon.TextColor3 = Color3.fromRGB(246, 201, 107)
     toastIcon.Font = Enum.Font.GothamBold
     toastIcon.TextSize = 16
     toastIcon.Parent = toast
@@ -109,7 +109,7 @@ local function showKitToast(msg)
     toastText.Position = UDim2.new(0, 34, 0, 4)
     toastText.BackgroundTransparency = 1
     toastText.Text = msg
-    toastText.TextColor3 = Color3.fromRGB(250, 240, 215)
+    toastText.TextColor3 = Color3.fromRGB(247, 251, 248)
     toastText.Font = Enum.Font.Gotham
     toastText.TextSize = 11
     toastText.TextWrapped = true
@@ -132,6 +132,7 @@ local components = {}
 local kitOk, kitErr = pcall(function()
     local shared = compile(fetch(LYRAHUB_URL .. "views/components/shared.lua", "shared.lua"), "shared.lua")()(config)
     components.shared = shared
+    components.unload = compile(fetch(LYRAHUB_URL .. "views/components/unload.lua", "unload.lua"), "unload.lua")()
     for _, name in ipairs({ "button", "dropdown", "slider", "keybind", "toast", "updatecheck", "textinput" }) do
         local factory = compile(fetch(LYRAHUB_URL .. "views/components/" .. name .. ".lua", name), name)()
         components[name] = factory(config, shared)

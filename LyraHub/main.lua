@@ -41,13 +41,13 @@ local function showErrorGui(msg)
     frame.Size = UDim2.new(0, 400, 0, 120)
     frame.AnchorPoint = Vector2.new(0.5, 0.5)
     frame.Position = UDim2.new(0.5, 0, 0.5, 0)
-    frame.BackgroundColor3 = Color3.fromRGB(30, 10, 10)
+    frame.BackgroundColor3 = Color3.fromRGB(40, 16, 20)
     frame.BorderSizePixel = 0
     frame.Parent = errGui
     Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 10)
 
     local stroke = Instance.new("UIStroke", frame)
-    stroke.Color = Color3.fromRGB(255, 80, 80)
+    stroke.Color = Color3.fromRGB(232, 96, 96)
     stroke.Thickness = 1.5
 
     local lbl = Instance.new("TextLabel")
@@ -55,7 +55,7 @@ local function showErrorGui(msg)
     lbl.Position = UDim2.new(0, 10, 0, 10)
     lbl.BackgroundTransparency = 1
     lbl.Text = "LyraHub Error:\n" .. tostring(msg)
-    lbl.TextColor3 = Color3.fromRGB(255, 100, 100)
+    lbl.TextColor3 = Color3.fromRGB(247, 142, 142)
     lbl.Font = Enum.Font.GothamBold
     lbl.TextSize = 12
     lbl.TextWrapped = true
@@ -83,6 +83,7 @@ local model = compile(fetch(BASE_URL .. "models/state.lua", "state.lua"), "state
 local shared = compile(fetch(BASE_URL .. "views/components/shared.lua", "shared.lua"), "shared.lua")()(config)
 
 local components = { shared = shared }
+components.unload = compile(fetch(BASE_URL .. "views/components/unload.lua", "unload.lua"), "unload.lua")()
 for _, name in ipairs({ "button", "toggle", "dropdown", "slider", "keybind", "textinput", "colorpicker", "toast", "updatecheck" }) do
     local factory = compile(fetch(BASE_URL .. "views/components/" .. name .. ".lua", name), name)()
     components[name] = factory(config, shared)

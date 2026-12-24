@@ -25,13 +25,13 @@ return function(ctx)
         local failMsg = opts.failMsg or "Purchase failed"
 
         btn.Text = "..."
-        btn.BackgroundColor3 = THEME.warn
+        ctx.setBtnTone(btn, "warn")
 
         local ok, success, errMsg = pcall(invoke)
 
         if ok and success == true then
             btn.Text = "OK!"
-            btn.BackgroundColor3 = THEME.success
+            ctx.setBtnTone(btn, "success")
             statusLabel.Text = "Bought: " .. display
             statusLabel.TextColor3 = THEME.success
             log(tag .. ": Purchased " .. display, THEME.success)
@@ -45,7 +45,7 @@ return function(ctx)
                 reason = "Unknown error"
             end
             btn.Text = "Fail"
-            btn.BackgroundColor3 = THEME.danger
+            ctx.setBtnTone(btn, "danger")
             statusLabel.Text = reason
             statusLabel.TextColor3 = THEME.danger
             log(tag .. ": " .. display .. " -> " .. reason, THEME.danger)
@@ -54,7 +54,7 @@ return function(ctx)
         task.delay(3, function()
             if btn and btn.Parent then
                 btn.Text = "Buy"
-                btn.BackgroundColor3 = THEME.accent
+                ctx.setBtnTone(btn, "accent")
             end
         end)
     end

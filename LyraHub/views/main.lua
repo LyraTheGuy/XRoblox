@@ -45,7 +45,7 @@ return function(config, components)
     main.ZIndex = 2 -- keeps the drop shadow (ZIndex 1) behind the window
     main.ClipsDescendants = true -- keeps the dropdown list inside the window
     main.Parent = canvas
-    shared.corner(main, UDim.new(0, 12))
+    shared.corner(main, UDim.new(0, 14))
     shared.stroke(main, theme.divider, 1, 0.45)
     shared.glow(main, theme.glow, 4, 0.92)
     shared.gradient(main, theme.bg, theme.bg2, 90)
@@ -54,90 +54,79 @@ return function(config, components)
     -- which is exactly what the drag handler in controllers/main.lua replays.
     view.Shadow = shared.shadow(main)
 
-    -- Top bar (transparent — title only; window buttons live on main so the
-    -- full-width DragHit below can sit under them without stealing clicks) -----
+    -- Top bar (52px colored strip, same chrome as gate/loading/unload cards) ----
     local topbar = Instance.new("Frame")
     topbar.Name = "TopBar"
-    topbar.Size = UDim2.new(1, 0, 0, 48)
-    topbar.BackgroundTransparency = 1
+    topbar.Size = UDim2.new(1, 0, 0, 52)
+    topbar.BackgroundColor3 = theme.topbar or theme.bg2
+    topbar.BorderSizePixel = 0
     topbar.ZIndex = 2
     topbar.Parent = main
+    shared.corner(topbar, UDim.new(0, 14))
 
-    local logo = Instance.new("Frame")
-    logo.Size = UDim2.fromOffset(12, 12)
-    logo.Position = UDim2.fromOffset(18, 18)
-    logo.BackgroundColor3 = theme.accent
-    logo.BorderSizePixel = 0
-    logo.ZIndex = 2
-    logo.Parent = topbar
-    shared.corner(logo, UDim.new(1, 0))
-    shared.glow(logo, theme.glow, 2, 0.55)
+    local logo = shared.ornament(topbar, {
+        Size = 12, Position = UDim2.fromOffset(23, 26), ZIndex = 4,
+    })
     view.LogoDot = logo
 
     local title = Instance.new("TextLabel")
-    title.Size = UDim2.fromOffset(160, 20)
-    title.Position = UDim2.fromOffset(38, 12)
+    title.Size = UDim2.new(0, 300, 0, 18)
+    title.Position = UDim2.fromOffset(36, 10)
     title.BackgroundTransparency = 1
     title.Text = win.Title
     title.TextColor3 = theme.text
     title.Font = Enum.Font.GothamBold
-    title.TextSize = 15
+    title.TextSize = 14
     title.TextXAlignment = Enum.TextXAlignment.Left
-    title.ZIndex = 2
+    title.ZIndex = 4
     title.Parent = topbar
 
     local subtitle = Instance.new("TextLabel")
-    subtitle.Size = UDim2.fromOffset(160, 12)
-    subtitle.Position = UDim2.fromOffset(38, 32)
+    subtitle.Size = UDim2.new(0, 300, 0, 12)
+    subtitle.Position = UDim2.fromOffset(36, 28)
     subtitle.BackgroundTransparency = 1
     subtitle.Text = string.upper(win.Subtitle)
     subtitle.TextColor3 = theme.faint
     subtitle.Font = Enum.Font.GothamBold
     subtitle.TextSize = 8
     subtitle.TextXAlignment = Enum.TextXAlignment.Left
-    subtitle.ZIndex = 2
+    subtitle.ZIndex = 4
     subtitle.Parent = topbar
 
-    -- Window buttons (siblings of DragHit, ZIndex 3 -> always clickable) --------
+    -- Window buttons (inside top bar, above DragHit so they stay clickable) -----
     local minBtn = components.button({
-        Parent = main, Size = UDim2.fromOffset(28, 28), Position = UDim2.fromOffset(W - 76, 10),
+        Parent = topbar, Size = UDim2.fromOffset(28, 26), Position = UDim2.new(1, -72, 0, 13),
         Text = "—", TextSize = 13, Color = theme.panel2, TextColor = theme.text,
-        HoverColor = theme.accent2, CornerRadius = UDim.new(0, 8), ZIndex = 3, Glow = false,
+        HoverColor = theme.accent:Lerp(Color3.new(1, 1, 1), 0.12), CornerRadius = UDim.new(0, 8), ZIndex = 6, Glow = false,
     })
     local closeBtn = components.button({
-        Parent = main, Size = UDim2.fromOffset(28, 28), Position = UDim2.fromOffset(W - 40, 10),
-        Text = "✕", TextSize = 12, Color = Color3.fromRGB(64, 28, 34), TextColor = theme.danger,
-        HoverColor = Color3.fromRGB(96, 38, 46), CornerRadius = UDim.new(0, 8), ZIndex = 3, Glow = false,
+        Parent = topbar, Size = UDim2.fromOffset(28, 26), Position = UDim2.new(1, -40, 0, 13),
+        Text = "✕", TextSize = 12, Color = theme.danger:Lerp(theme.panel, 0.78), TextColor = theme.danger:Lerp(theme.text, 0.55),
+        HoverColor = theme.danger:Lerp(theme.panel, 0.58), CornerRadius = UDim.new(0, 8), ZIndex = 6, Glow = false,
     })
     view.MinBtn = minBtn.Instance
     view.CloseBtn = closeBtn.Instance
 
-    -- Full-width drag hitbox over the top bar ------------------------------------
+    -- Drag hitbox inside the top bar (leaves the right 96px for buttons) ---------
     local dragHit = Instance.new("TextButton")
     dragHit.Name = "DragHit"
-    dragHit.Size = UDim2.new(1, 0, 0, 48)
+    dragHit.Size = UDim2.new(1, -96, 1, 0)
     dragHit.BackgroundTransparency = 1
     dragHit.Text = ""
     dragHit.AutoButtonColor = false
     dragHit.BorderSizePixel = 0
-    dragHit.ZIndex = 2
-    dragHit.Parent = main
+    dragHit.ZIndex = 5
+    dragHit.Parent = topbar
     view.DragHit = dragHit
 
-    -- Divider under the top bar --------------------------------------------------
-    local divider = Instance.new("Frame")
-    divider.Size = UDim2.new(1, 0, 0, 1)
-    divider.Position = UDim2.fromOffset(0, 48)
-    divider.BackgroundColor3 = theme.divider
-    divider.BorderSizePixel = 0
-    divider.ZIndex = 1
-    divider.Parent = main
+    -- Festive ribbon at the bottom edge of the top bar ---------------------------
+    shared.festiveBand(topbar, { ZIndex = 3 })
 
     -- Sidebar --------------------------------------------------------------------
     local sidebar = Instance.new("Frame")
     sidebar.Name = "Sidebar"
-    sidebar.Size = UDim2.fromOffset(150, H - 49)
-    sidebar.Position = UDim2.fromOffset(0, 49)
+    sidebar.Size = UDim2.fromOffset(150, H - 52)
+    sidebar.Position = UDim2.fromOffset(0, 52)
     sidebar.BackgroundColor3 = theme.sidebar
     sidebar.BorderSizePixel = 0
     sidebar.ZIndex = 1
@@ -173,7 +162,7 @@ return function(config, components)
     chip.Parent = sidebar
     shared.corner(chip, UDim.new(1, 0))
     label({
-        Parent = chip, Text = "v1.2 · MVC", Position = UDim2.fromOffset(0, 0),
+        Parent = chip, Text = "v1.2 · Christmas", Position = UDim2.fromOffset(0, 0),
         Size = UDim2.new(1, 0, 1, 0), TextSize = 8, Color = theme.faint,
         TextXAlignment = Enum.TextXAlignment.Center,
     })
@@ -182,8 +171,8 @@ return function(config, components)
     local function makePage()
         local page = Instance.new("Frame")
         page.Name = "Page"
-        page.Size = UDim2.fromOffset(W - 174, H - 73)
-        page.Position = UDim2.fromOffset(162, 61)
+        page.Size = UDim2.fromOffset(W - 174, H - 76)
+        page.Position = UDim2.fromOffset(162, 64)
         page.BackgroundColor3 = theme.panel
         page.BackgroundTransparency = 0.4
         page.BorderSizePixel = 0
@@ -334,12 +323,12 @@ return function(config, components)
 
     local enableBtn = components.button({
         Parent = actions, Size = UDim2.fromOffset(126, 30), Position = UDim2.fromOffset(8, 8),
-        Text = "Enable All", TextSize = 12, Color = theme.accent, HoverColor = theme.accent2, Glow = false,
+        Text = "Enable All", TextSize = 12, Color = theme.accent, HoverColor = theme.accent:Lerp(Color3.new(1, 1, 1), 0.12), Glow = false,
     })
     local disableBtn = components.button({
         Parent = actions, Size = UDim2.fromOffset(126, 30), Position = UDim2.fromOffset(144, 8),
-        Text = "Disable All", TextSize = 12, Color = theme.panel2, TextColor = theme.danger,
-        HoverColor = Color3.fromRGB(90, 40, 48), Glow = false,
+        Text = "Disable All", TextSize = 12, Color = theme.panel2, TextColor = theme.danger:Lerp(theme.text, 0.55),
+        HoverColor = theme.danger:Lerp(theme.panel, 0.55), Glow = false,
     })
     local resetBtn = components.button({
         Parent = actions, Size = UDim2.fromOffset(126, 30), Position = UDim2.fromOffset(280, 8),
@@ -397,7 +386,7 @@ return function(config, components)
 
     local primaryBtn = components.button({
         Parent = ctrl, Size = UDim2.fromOffset(110, 32), Position = UDim2.fromOffset(16, 80),
-        Text = "Launch", TextSize = 12, Color = theme.accent, HoverColor = theme.accent2, Glow = false,
+        Text = "Launch", TextSize = 12, Color = theme.accent, HoverColor = theme.accent:Lerp(Color3.new(1, 1, 1), 0.12), Glow = false,
     })
     local secondaryBtn = components.button({
         Parent = ctrl, Size = UDim2.fromOffset(110, 32), Position = UDim2.fromOffset(134, 80),
@@ -547,8 +536,8 @@ return function(config, components)
 
     local unloadBtn = components.button({
         Parent = adv, Size = UDim2.fromOffset(160, 32), Position = UDim2.fromOffset(16, 300),
-        Text = "Unload LyraHub", TextSize = 12, Color = Color3.fromRGB(70, 30, 36),
-        TextColor = theme.danger, HoverColor = Color3.fromRGB(100, 42, 50), Glow = false,
+        Text = "Unload LyraHub", TextSize = 12, Color = theme.danger:Lerp(theme.panel, 0.82),
+        TextColor = theme.danger:Lerp(theme.text, 0.55), HoverColor = theme.danger:Lerp(theme.panel, 0.6), Glow = false,
     })
     label({
         Parent = adv, Text = "Closes the demo UI and cleans up every connection.",
@@ -685,7 +674,7 @@ return function(config, components)
 
     local expandBtn = components.button({
         Parent = minimized, Size = UDim2.fromOffset(28, 28), Position = UDim2.fromOffset(162, 7),
-        Text = "▲", TextSize = 11, Color = theme.panel2, HoverColor = theme.accent2,
+        Text = "▲", TextSize = 11, Color = theme.panel2, HoverColor = theme.accent:Lerp(Color3.new(1, 1, 1), 0.12),
         CornerRadius = UDim.new(1, 0), ZIndex = 6, Glow = false,
     })
     view.ExpandBtn = expandBtn
@@ -711,6 +700,11 @@ return function(config, components)
         view.Tabs[name] = { Button = btn, Indicator = indicator, Page = pages[name], Active = false }
     end
     view.SetActiveTab(TabOrder[1])
+
+    -- Shared unload card from the LyraHub UI kit.
+    view.PlayUnload = function()
+        if components.unload then components.unload(config, theme) end
+    end
 
     return view
 end

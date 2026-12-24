@@ -17,11 +17,11 @@ return function(ctx)
     for itemName, btn in pairs(gui.TokenShop.BuyButtons) do
         bind(btn.MouseButton1Click, function()
             btn.Text = "..."
-            btn.BackgroundColor3 = THEME.warn
+            ctx.setBtnTone(btn, "warn")
             local ok, success, errMsg = pcall(purchaseTicket, itemName)
             if ok and success == true then
                 btn.Text = "OK!"
-                btn.BackgroundColor3 = THEME.success
+                ctx.setBtnTone(btn, "success")
                 gui.TokenShop.Status.Text = "Bought: " .. itemName:gsub("UseableItem_Server", "")
                 gui.TokenShop.Status.TextColor3 = THEME.success
                 log("TokenShop: Purchased " .. itemName, THEME.success)
@@ -35,7 +35,7 @@ return function(ctx)
                     reason = "Unknown error"
                 end
                 btn.Text = "Fail"
-                btn.BackgroundColor3 = THEME.danger
+                ctx.setBtnTone(btn, "danger")
                 gui.TokenShop.Status.Text = reason
                 gui.TokenShop.Status.TextColor3 = THEME.danger
                 log("TokenShop: " .. itemName .. " → " .. reason, THEME.danger)
@@ -43,7 +43,7 @@ return function(ctx)
             task.delay(3, function()
                 if btn and btn.Parent then
                     btn.Text = "Buy"
-                    btn.BackgroundColor3 = THEME.accent
+                    ctx.setBtnTone(btn, "accent")
                 end
             end)
         end)

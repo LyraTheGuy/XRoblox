@@ -25,10 +25,19 @@ Automation suite for Build A Beehive game.
 ### 🎣 IndoVoice
 Comprehensive automation toolkit for IndoVoice.
 
-**Features:** Auto fishing, auto mining with hotspot ESP, gacha automation, rod shop, token shop, player ESP, admin menu (ESP / beam / scriptable view / guarded teleport), anti-idle, Discord webhook integration, per-rarity filtering, settings profiles, Winter (Frost / Snow) theme.
+**Features:** Auto fishing, auto mining with hotspot ESP, gacha automation, rod shop, token shop, player ESP, admin menu (ESP / beam / scriptable view / guarded teleport), anti-idle, Discord webhook integration, per-rarity filtering, settings profiles, Santa / Holly Christmas themes.
 
 **Quick Start:** Run `bootstrap.lua` → Authenticate → Select features → Configure settings
 
+
+---
+
+### 🍎 MakeANewFruit
+Automation suite for Make a New Fruit.
+
+**Features:** Auto farm, auto sell all, ripe-only filter, seed shop automation, anti-AFK, lounge clicker, walk speed. Auto farm moves with TweenService at a configurable studs/sec speed (no fly, no teleport).
+
+**Quick Start:** Run `bootstrap.lua` → Toggle Auto Farm on the Farm tab → Adjust Tween Speed → Press K to hide/show
 
 ---
 

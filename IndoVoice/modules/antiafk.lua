@@ -323,10 +323,10 @@ return function(ctx)
         if not gui.Settings.AntiAfkBtn then return end
         if ctx.antiAfkEnabled then
             gui.Settings.AntiAfkBtn.Text = "Anti AFK: ON"
-            gui.Settings.AntiAfkBtn.BackgroundColor3 = THEME.success
+            ctx.setBtnTone(gui.Settings.AntiAfkBtn, "success")
         else
             gui.Settings.AntiAfkBtn.Text = "Anti AFK: OFF"
-            gui.Settings.AntiAfkBtn.BackgroundColor3 = THEME.warn
+            ctx.setBtnTone(gui.Settings.AntiAfkBtn, "warn")
         end
     end
     ctx.updateAntiAfkBtnUI = updateAntiAfkBtnUI

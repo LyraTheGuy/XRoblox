@@ -1,5 +1,5 @@
 -- LyraHub/gui.lua
--- Wide sleek GUI with the Winter (Sangaskara) theme, draggable from top bar + bottom line.
+-- Wide sleek GUI with the Christmas theme, draggable from top bar + bottom line.
 -- Consumes the LyraHub UI kit (raw GitHub link) for primitives; the palette
 -- comes from config.Theme. Modules still drive raw widgets, so the return
 -- contract is unchanged.
@@ -11,7 +11,7 @@ return function(config, components)
 
     -- LyraHub kit primitives (corner/stroke/glow/gradient/shadow/tween)
     local shared = components and components.shared
-    -- Winter theme palette — from config, not hardcoded
+    -- Christmas theme palette — from config, not hardcoded
     local LYRA = config.Theme
 
     if _G.__LyraHub_Destroy then
@@ -35,10 +35,13 @@ return function(config, components)
     -- ═══════════════════════════════════════════
     -- LOADING SCREEN
     -- ═══════════════════════════════════════════
+    -- Scoped so loader locals do not stay active for the whole file.
+    do
     local LoadGui = Instance.new("ScreenGui")
     LoadGui.Name = "LyraLoader"
     LoadGui.ResetOnSpawn = false
     LoadGui.DisplayOrder = 9999
+    LoadGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
     pcall(function() LoadGui.Parent = game:GetService("CoreGui") end)
     if not LoadGui.Parent then LoadGui.Parent = lp:WaitForChild("PlayerGui") end
 
@@ -47,44 +50,139 @@ return function(config, components)
     LoadScale.Scale = (config.UI and tonumber(config.UI.Scale)) or 1.2
     LoadScale.Parent = LoadGui
 
+    local loadW = (config.Window and config.Window.Size and config.Window.Size.X) or 680
+    local loadH = (config.Window and config.Window.Size and config.Window.Size.Y) or 520
     local LoadBG = Instance.new("Frame")
-    LoadBG.Size = UDim2.new(0, 460, 0, 260)
+    LoadBG.Size = UDim2.fromOffset(loadW, loadH)
     LoadBG.AnchorPoint = Vector2.new(0.5, 0.5)
     LoadBG.Position = UDim2.new(0.5, 0, 0.5, 0)
     LoadBG.BackgroundColor3 = LYRA.bg
+    LoadBG.BackgroundTransparency = 1
     LoadBG.BorderSizePixel = 0
+    LoadBG.ClipsDescendants = true
     LoadBG.Parent = LoadGui
     shared.corner(LoadBG, UDim.new(0, 14))
     shared.gradient(LoadBG, LYRA.bg, LYRA.bg2, 90)
-    local LoadStroke = shared.stroke(LoadBG, LYRA.accent, 1.5, 0)
+    local LoadStroke = shared.stroke(LoadBG, LYRA.accent, 1.4, 1)
+    local LoadGlow = shared.glow(LoadBG, LYRA.glow, 5, 1)
+
+    -- Top strip: same bauble, title/subtitle, and festive ribbon as gate,
+    -- main window, and unload card.
+    local LoadTop = Instance.new("Frame")
+    LoadTop.Size = UDim2.new(1, 0, 0, 52)
+    LoadTop.BackgroundColor3 = LYRA.topbar
+    LoadTop.BackgroundTransparency = 1
+    LoadTop.BorderSizePixel = 0
+    LoadTop.Parent = LoadBG
+    shared.corner(LoadTop, UDim.new(0, 14))
+
+    local LoadDot = Instance.new("Frame")
+    LoadDot.Size = UDim2.fromOffset(12, 12)
+    LoadDot.AnchorPoint = Vector2.new(0.5, 0.5)
+    LoadDot.Position = UDim2.fromOffset(23, 26)
+    LoadDot.BackgroundColor3 = LYRA.accent
+    LoadDot.BackgroundTransparency = 1
+    LoadDot.BorderSizePixel = 0
+    LoadDot.Parent = LoadTop
+    shared.corner(LoadDot, UDim.new(1, 0))
+    local LoadDotStroke = shared.stroke(LoadDot, LYRA.glow, 1, 1)
+    local LoadDotGlow = shared.glow(LoadDot, LYRA.glow, 2, 1)
+    local LoadCap = Instance.new("Frame")
+    LoadCap.Name = "Cap"
+    LoadCap.Size = UDim2.fromOffset(4, 3)
+    LoadCap.AnchorPoint = Vector2.new(0.5, 1)
+    LoadCap.Position = UDim2.new(0.5, 0, 0, 1)
+    LoadCap.BackgroundColor3 = LYRA.glow
+    LoadCap.BackgroundTransparency = 1
+    LoadCap.BorderSizePixel = 0
+    LoadCap.ZIndex = 2
+    LoadCap.Parent = LoadDot
+    shared.corner(LoadCap, UDim.new(1, 0))
+    local LoadShine = Instance.new("Frame")
+    LoadShine.Name = "Shine"
+    LoadShine.Size = UDim2.fromOffset(2, 2)
+    LoadShine.Position = UDim2.fromOffset(2, 3)
+    LoadShine.BackgroundColor3 = LYRA.text
+    LoadShine.BackgroundTransparency = 1
+    LoadShine.BorderSizePixel = 0
+    LoadShine.ZIndex = 2
+    LoadShine.Parent = LoadDot
+    shared.corner(LoadShine, UDim.new(1, 0))
 
     local LoadTitle = Instance.new("TextLabel")
     LoadTitle.Text = config.Window.Title or "LyraHub"
-    LoadTitle.Size = UDim2.new(1, -24, 0, 32)
-    LoadTitle.Position = UDim2.new(0, 0, 0, 58)
+    LoadTitle.Size = UDim2.new(1, -70, 0, 18)
+    LoadTitle.Position = UDim2.fromOffset(36, 10)
     LoadTitle.BackgroundTransparency = 1
-    LoadTitle.TextColor3 = LYRA.accentGlow
+    LoadTitle.TextColor3 = LYRA.text
     LoadTitle.Font = Enum.Font.GothamBold
-    LoadTitle.TextSize = 24
+    LoadTitle.TextSize = 14
+    LoadTitle.TextXAlignment = Enum.TextXAlignment.Left
     LoadTitle.TextTransparency = 1
-    LoadTitle.Parent = LoadBG
+    LoadTitle.Parent = LoadTop
+
+    local LoadSubtitle = Instance.new("TextLabel")
+    LoadSubtitle.Text = "LOADING"
+    LoadSubtitle.Size = UDim2.new(1, -70, 0, 12)
+    LoadSubtitle.Position = UDim2.fromOffset(36, 28)
+    LoadSubtitle.BackgroundTransparency = 1
+    LoadSubtitle.TextColor3 = LYRA.faint
+    LoadSubtitle.Font = Enum.Font.GothamBold
+    LoadSubtitle.TextSize = 8
+    LoadSubtitle.TextXAlignment = Enum.TextXAlignment.Left
+    LoadSubtitle.TextTransparency = 1
+    LoadSubtitle.Parent = LoadTop
+
+    local LoadRibbon = Instance.new("Frame")
+    LoadRibbon.Size = UDim2.new(1, -28, 0, 2)
+    LoadRibbon.AnchorPoint = Vector2.new(0.5, 1)
+    LoadRibbon.Position = UDim2.new(0.5, 0, 1, 0)
+    LoadRibbon.BackgroundColor3 = LYRA.accent
+    LoadRibbon.BackgroundTransparency = 1
+    LoadRibbon.BorderSizePixel = 0
+    LoadRibbon.Parent = LoadTop
+    local LoadRibbonGradient = Instance.new("UIGradient")
+    LoadRibbonGradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, LYRA.accent),
+        ColorSequenceKeypoint.new(0.42, LYRA.glow),
+        ColorSequenceKeypoint.new(0.72, LYRA.accent),
+        ColorSequenceKeypoint.new(1, LYRA.success),
+    })
+    LoadRibbonGradient.Parent = LoadRibbon
+
+    -- Centered hero and progress block, mirroring the unload card layout.
+    local LoadHero = Instance.new("TextLabel")
+    LoadHero.Text = config.Window.Subtitle or "IndoVoice Automation"
+    LoadHero.Size = UDim2.new(1, -48, 0, 34)
+    LoadHero.AnchorPoint = Vector2.new(0.5, 0.5)
+    LoadHero.Position = UDim2.new(0.5, 0, 0.5, -14)
+    LoadHero.BackgroundTransparency = 1
+    LoadHero.TextColor3 = LYRA.accentGlow
+    LoadHero.Font = Enum.Font.GothamBold
+    LoadHero.TextSize = 24
+    LoadHero.TextXAlignment = Enum.TextXAlignment.Center
+    LoadHero.TextTransparency = 1
+    LoadHero.Parent = LoadBG
 
     local LoadQuote = Instance.new("TextLabel")
-    LoadQuote.Text = "IndoVoice Automation · Halloween Edition"
-    LoadQuote.Size = UDim2.new(1, -24, 0, 20)
-    LoadQuote.Position = UDim2.new(0, 0, 0, 96)
+    LoadQuote.Text = config.Build or "Christmas Edition"
+    LoadQuote.Size = UDim2.new(1, -48, 0, 20)
+    LoadQuote.AnchorPoint = Vector2.new(0.5, 0.5)
+    LoadQuote.Position = UDim2.new(0.5, 0, 0.5, 16)
     LoadQuote.BackgroundTransparency = 1
     LoadQuote.TextColor3 = LYRA.dim
     LoadQuote.Font = Enum.Font.Gotham
     LoadQuote.TextSize = 10
+    LoadQuote.TextXAlignment = Enum.TextXAlignment.Center
     LoadQuote.TextTransparency = 1
     LoadQuote.Parent = LoadBG
 
     local BarTrack = Instance.new("Frame")
     BarTrack.Size = UDim2.new(0, 320, 0, 4)
     BarTrack.AnchorPoint = Vector2.new(0.5, 0)
-    BarTrack.Position = UDim2.new(0.5, 0, 0, 144)
+    BarTrack.Position = UDim2.new(0.5, 0, 0.5, 52)
     BarTrack.BackgroundColor3 = LYRA.panel2
+    BarTrack.BackgroundTransparency = 1
     BarTrack.BorderSizePixel = 0
     BarTrack.Parent = LoadBG
     shared.corner(BarTrack, UDim.new(1, 0))
@@ -92,18 +190,22 @@ return function(config, components)
     local BarFill = Instance.new("Frame")
     BarFill.Size = UDim2.new(0, 0, 1, 0)
     BarFill.BackgroundColor3 = LYRA.accent
+    BarFill.BackgroundTransparency = 1
     BarFill.BorderSizePixel = 0
     BarFill.Parent = BarTrack
     shared.corner(BarFill, UDim.new(1, 0))
 
     local LoadStatus = Instance.new("TextLabel")
     LoadStatus.Text = "Initializing..."
-    LoadStatus.Size = UDim2.new(1, 0, 0, 20)
-    LoadStatus.Position = UDim2.new(0, 0, 0, 160)
+    LoadStatus.Size = UDim2.new(1, -48, 0, 20)
+    LoadStatus.AnchorPoint = Vector2.new(0.5, 0.5)
+    LoadStatus.Position = UDim2.new(0.5, 0, 0.5, 72)
     LoadStatus.BackgroundTransparency = 1
     LoadStatus.TextColor3 = LYRA.dim
     LoadStatus.Font = Enum.Font.Gotham
     LoadStatus.TextSize = 9
+    LoadStatus.TextXAlignment = Enum.TextXAlignment.Center
+    LoadStatus.TextTransparency = 1
     LoadStatus.Parent = LoadBG
 
     task.spawn(function()
@@ -114,8 +216,25 @@ return function(config, components)
             {text = "Building GUI...", pct = 0.85},
             {text = "Welcome.", pct = 1.00},
         }
-        tweenProp(LoadTitle, {TextTransparency = 0}, 0.3)
+        -- Fade in the card chrome (same entrance as the gate and unload card).
+        tweenProp(LoadBG, {BackgroundTransparency = 0}, 0.25)
+        tweenProp(LoadStroke, {Transparency = 0.25}, 0.25)
+        tweenProp(LoadGlow, {Transparency = 0.9}, 0.25)
+        tweenProp(LoadTop, {BackgroundTransparency = 0}, 0.25)
+        tweenProp(LoadDot, {BackgroundTransparency = 0}, 0.25)
+        tweenProp(LoadDotStroke, {Transparency = 0.15}, 0.25)
+        tweenProp(LoadDotGlow, {Transparency = 0.55}, 0.25)
+        tweenProp(LoadCap, {BackgroundTransparency = 0}, 0.25)
+        tweenProp(LoadShine, {BackgroundTransparency = 0.3}, 0.25)
+        tweenProp(LoadTitle, {TextTransparency = 0}, 0.25)
+        tweenProp(LoadSubtitle, {TextTransparency = 0}, 0.25)
+        tweenProp(LoadRibbon, {BackgroundTransparency = 0.15}, 0.25)
+        task.wait(0.15)
+        tweenProp(LoadHero, {TextTransparency = 0}, 0.3)
         tweenProp(LoadQuote, {TextTransparency = 0}, 0.3)
+        tweenProp(LoadStatus, {TextTransparency = 0}, 0.3)
+        tweenProp(BarTrack, {BackgroundTransparency = 0}, 0.3)
+        tweenProp(BarFill, {BackgroundTransparency = 0}, 0.3)
         task.wait(0.1)
         for _, stage in ipairs(stages) do
             LoadStatus.Text = stage.text
@@ -124,14 +243,25 @@ return function(config, components)
         end
         tweenProp(LoadBG, {BackgroundTransparency = 1}, 0.25)
         tweenProp(LoadStroke, {Transparency = 1}, 0.25)
+        tweenProp(LoadGlow, {Transparency = 1}, 0.25)
+        tweenProp(LoadTop, {BackgroundTransparency = 1}, 0.25)
+        tweenProp(LoadDot, {BackgroundTransparency = 1}, 0.25)
+        tweenProp(LoadDotStroke, {Transparency = 1}, 0.25)
+        tweenProp(LoadDotGlow, {Transparency = 1}, 0.25)
+        tweenProp(LoadCap, {BackgroundTransparency = 1}, 0.25)
+        tweenProp(LoadShine, {BackgroundTransparency = 1}, 0.25)
         tweenProp(LoadTitle, {TextTransparency = 1}, 0.2)
+        tweenProp(LoadSubtitle, {TextTransparency = 1}, 0.2)
+        tweenProp(LoadRibbon, {BackgroundTransparency = 1}, 0.2)
+        tweenProp(LoadHero, {TextTransparency = 1}, 0.2)
         tweenProp(LoadQuote, {TextTransparency = 1}, 0.2)
         tweenProp(LoadStatus, {TextTransparency = 1}, 0.2)
         tweenProp(BarTrack, {BackgroundTransparency = 1}, 0.2)
         tweenProp(BarFill, {BackgroundTransparency = 1}, 0.2)
-        task.wait(0.15)
+        task.wait(0.25)
         pcall(function() LoadGui:Destroy() end)
     end)
+    end
 
     -- ═══════════════════════════════════════════
     -- MAIN GUI
@@ -146,7 +276,7 @@ return function(config, components)
 
     -- Uniform zoom for the whole hub. A UIScale on the ScreenGui multiplies the
     -- size and offsets of every descendant (window, tabs, admin menu, drop
-    -- shadow), so the 620x420 layout below renders config.UI.Scale times larger
+    -- shadow), so the 680x520 layout below renders config.UI.Scale times larger
     -- without rescaling each offset by hand.
     local HUB_SCALE = (config.UI and tonumber(config.UI.Scale)) or 1.2
     local HubScale = Instance.new("UIScale")
@@ -167,7 +297,7 @@ return function(config, components)
     -- Kept on the gui table so core.applyTheme can repaint it when the user
     -- switches theme variants (the gradient is a ColorSequence, not a color).
     local MainGradient = shared.gradient(Main, LYRA.bg, LYRA.bg2, 90)
-    local MainGlow = shared.glow(Main, LYRA.accent, 3, 0.9)
+    local MainGlow = shared.glow(Main, LYRA.glow, 3, 0.9)
     local MainStroke = shared.stroke(Main, LYRA.divider, 1, 0.15)
     -- Soft drop shadow behind the window (follows on drag, hides on minimize)
     local MainShadow = shared.shadow(Main, { ExtendX = 10, ExtendY = 10, Transparency = 0.72, OffsetY = 0 })
@@ -183,15 +313,9 @@ return function(config, components)
     TopBar.Parent = Main
     shared.corner(TopBar, UDim.new(0, 14))
 
-    local TopAccentDot = Instance.new("Frame")
-    TopAccentDot.Name = "AccentDot"
-    TopAccentDot.Size = UDim2.fromOffset(9, 9)
-    TopAccentDot.Position = UDim2.fromOffset(18, 22)
-    TopAccentDot.BackgroundColor3 = LYRA.accent
-    TopAccentDot.BorderSizePixel = 0
-    TopAccentDot.Parent = TopBar
-    shared.corner(TopAccentDot, UDim.new(1, 0))
-    shared.glow(TopAccentDot, LYRA.glow, 2, 0.45)
+    shared.ornament(TopBar, {
+        Name = "AccentDot", Size = 12, Position = UDim2.fromOffset(23, 26), ZIndex = 3,
+    })
 
     local TopBarSub = Instance.new("TextLabel")
     TopBarSub.Name = "TopBarSubtitle"
@@ -205,20 +329,14 @@ return function(config, components)
     TopBarSub.TextXAlignment = Enum.TextXAlignment.Left
     TopBarSub.Parent = TopBar
 
-    local TopLine = Instance.new("Frame")
-    TopLine.Size = UDim2.new(1, 0, 0, 1)
-    TopLine.Position = UDim2.new(0, 0, 1, -1)
-    TopLine.BackgroundColor3 = LYRA.divider
-    TopLine.BackgroundTransparency = 0.4
-    TopLine.BorderSizePixel = 0
-    TopLine.Parent = TopBar
+    shared.festiveBand(TopBar, { ZIndex = 2 })
 
     local TopBarTitle = Instance.new("TextLabel")
     TopBarTitle.Text = config.Window.Title or "LyraHub"
     TopBarTitle.Size = UDim2.new(0, 320, 0, 18)
     TopBarTitle.Position = UDim2.new(0, 36, 0, 10)
     TopBarTitle.BackgroundTransparency = 1
-    TopBarTitle.TextColor3 = LYRA.accentGlow
+    TopBarTitle.TextColor3 = LYRA.text
     TopBarTitle.Font = Enum.Font.GothamBold
     TopBarTitle.TextSize = 14
     TopBarTitle.TextXAlignment = Enum.TextXAlignment.Left
@@ -230,27 +348,31 @@ return function(config, components)
     MinBtn.Size = UDim2.new(0, 28, 0, 26)
     MinBtn.Position = UDim2.new(1, -72, 0, 13)
     MinBtn.BackgroundColor3 = LYRA.panel2
-    MinBtn.TextColor3 = LYRA.dim
+    MinBtn.TextColor3 = LYRA.text
     MinBtn.Font = Enum.Font.GothamBold
     MinBtn.TextSize = 14
     MinBtn.BorderSizePixel = 0
+    MinBtn.AutoButtonColor = false
     MinBtn.Parent = TopBar
     shared.corner(MinBtn, UDim.new(0, 8))
-    hoverButton(MinBtn, LYRA.panel2, LYRA.accent2)
+    -- Read LYRA.accent on each hover so the color follows Santa / Holly.
+    MinBtn.MouseEnter:Connect(function() shared.tween(MinBtn, { BackgroundColor3 = LYRA.accent }, 0.12) end)
+    MinBtn.MouseLeave:Connect(function() shared.tween(MinBtn, { BackgroundColor3 = LYRA.panel2 }, 0.2) end)
 
     -- Close button
     local CloseBtn = Instance.new("TextButton")
-    CloseBtn.Text = "x"
+    CloseBtn.Text = "✕"
     CloseBtn.Size = UDim2.new(0, 28, 0, 26)
     CloseBtn.Position = UDim2.new(1, -40, 0, 13)
     CloseBtn.BackgroundColor3 = LYRA.danger:Lerp(LYRA.panel, 0.74)
-    CloseBtn.TextColor3 = LYRA.danger
+    CloseBtn.TextColor3 = LYRA.danger:Lerp(LYRA.text, 0.55)
     CloseBtn.Font = Enum.Font.GothamBold
     CloseBtn.TextSize = 13
     CloseBtn.BorderSizePixel = 0
+    CloseBtn.AutoButtonColor = false
     CloseBtn.Parent = TopBar
     shared.corner(CloseBtn, UDim.new(0, 8))
-    hoverButton(CloseBtn, LYRA.danger:Lerp(LYRA.panel, 0.74), LYRA.danger:Lerp(LYRA.panel, 0.45))
+    hoverButton(CloseBtn, LYRA.danger:Lerp(LYRA.panel, 0.74), LYRA.danger:Lerp(LYRA.panel, 0.58))
 
     -- ═══════════════════════════════════════════
     -- DRAG LOGIC (top bar + bottom line)
@@ -315,6 +437,7 @@ return function(config, components)
     MinimizedOrb.Font = Enum.Font.GothamBold
     MinimizedOrb.TextSize = 12
     MinimizedOrb.BorderSizePixel = 0
+    MinimizedOrb.AutoButtonColor = false
     MinimizedOrb.Visible = false
     MinimizedOrb.Parent = ScreenGui
     shared.corner(MinimizedOrb, UDim.new(1, 0))
@@ -343,7 +466,7 @@ return function(config, components)
     Title.Parent = Sidebar
 
     local Subtitle = Instance.new("TextLabel")
-    Subtitle.Text = string.upper(config.Build or "Halloween Edition")
+    Subtitle.Text = string.upper(config.Build or "Christmas Edition")
     Subtitle.Size = UDim2.new(1, -28, 0, 12)
     Subtitle.TextTruncate = Enum.TextTruncate.AtEnd
     Subtitle.Position = UDim2.new(0, 14, 0, 32)
@@ -406,6 +529,7 @@ return function(config, components)
         btn.BorderSizePixel = 0
         btn.TextXAlignment = Enum.TextXAlignment.Left
         btn.BackgroundColor3 = LYRA.panel2
+        btn.AutoButtonColor = false
         btn.Parent = TabsBar
         local tabPad = Instance.new("UIPadding")
         tabPad.PaddingLeft = UDim.new(0, 14)
@@ -515,10 +639,11 @@ return function(config, components)
     CopySaweriaBtn.Position = UDim2.new(1, -92, 0, 102)
     CopySaweriaBtn.BackgroundColor3 = LYRA.accent
     CopySaweriaBtn.Text = "Copy"
-    CopySaweriaBtn.TextColor3 = LYRA.bg
+    CopySaweriaBtn.TextColor3 = LYRA.text
     CopySaweriaBtn.Font = Enum.Font.GothamBold
     CopySaweriaBtn.TextSize = 11
     CopySaweriaBtn.BorderSizePixel = 0
+    CopySaweriaBtn.AutoButtonColor = false
     CopySaweriaBtn.Parent = Tabs.About
     shared.corner(CopySaweriaBtn, UDim.new(0, 8))
 
@@ -612,7 +737,7 @@ return function(config, components)
     AboutVersion.Size = UDim2.new(1, -20, 0, 20)
     AboutVersion.Position = UDim2.new(0, 10, 1, -24)
     AboutVersion.BackgroundTransparency = 1
-    AboutVersion.Text = "Halloween Edition | LyraHub UI"
+    AboutVersion.Text = "Christmas Edition | LyraHub UI"
     AboutVersion.TextColor3 = LYRA.dim
     AboutVersion.Font = Enum.Font.Code
     AboutVersion.TextSize = 10
@@ -642,7 +767,8 @@ return function(config, components)
         b.Size = UDim2.new(1, -20, 0, 32)
         b.Position = UDim2.new(0, 10, 0, y)
         b.BackgroundColor3 = color
-        b.TextColor3 = LYRA.text
+        local brightness = 0.299 * color.R + 0.587 * color.G + 0.114 * color.B
+        b.TextColor3 = brightness > 0.5 and LYRA.bg or LYRA.text
         b.Font = Enum.Font.GothamBold
         b.TextSize = 11
         b.BorderSizePixel = 0
@@ -720,7 +846,7 @@ return function(config, components)
     -- Buttons
     local ZoneESPBtn = makeActionButton(FishScroll, "FishZone ESP: OFF", 34, LYRA.accent)
     local AutoTPBtn = makeActionButton(FishScroll, "Auto TP Active FishZone: OFF", 68, LYRA.tp)
-    local AutoFishToggleBtn = makeActionButton(FishScroll, "Auto Fish: OFF", 102, LYRA.success)
+    local AutoFishToggleBtn = makeActionButton(FishScroll, "Auto Fish: OFF", 102, LYRA.accent)
     local AutoSellBtn = makeActionButton(FishScroll, "Auto Sell Fish: OFF", 136, LYRA.warn)
     local SellNowBtn = makeActionButton(FishScroll, "Sell All Now", 170, LYRA.accent)
     local FollowBtn = makeActionButton(FishScroll, "Follow: OFF", 204, LYRA.danger)
@@ -877,10 +1003,11 @@ return function(config, components)
         btn.Position = UDim2.new(0, 10 + ((i - 1) % 5) * 62, 0, 496 + math.floor((i - 1) / 5) * 24)
         btn.BackgroundColor3 = LYRA.success
         btn.BackgroundTransparency = 0.2
-        btn.TextColor3 = Color3.new(1, 1, 1)
+        btn.TextColor3 = LYRA.bg
         btn.Font = Enum.Font.GothamBold
         btn.TextSize = 9
         btn.BorderSizePixel = 0
+        btn.AutoButtonColor = false
         btn.Parent = FishScroll
         shared.corner(btn, UDim.new(0, 5))
         SellRarityButtons[rarity] = btn
@@ -985,7 +1112,7 @@ return function(config, components)
     -- Buttons (same style as fishing)
     local AutoMineESPBtn = makeActionButton(MiningScroll, "Hotspot ESP: OFF", 34, LYRA.warn)
     local AutoMineTPBtn = makeActionButton(MiningScroll, "Auto TP Stone Hotspot: OFF", 68, LYRA.tp)
-    local AutoMineToggleBtn = makeActionButton(MiningScroll, "Auto Mine: OFF", 102, LYRA.success)
+    local AutoMineToggleBtn = makeActionButton(MiningScroll, "Auto Mine: OFF", 102, LYRA.accent)
     local AutoSellOreBtn = makeActionButton(MiningScroll, "Auto Sell Ore: OFF", 136, LYRA.warn)
     local SellOreNowBtn = makeActionButton(MiningScroll, "Sell Ore Now", 170, LYRA.accent)
     local MineFollowBtn = makeActionButton(MiningScroll, "Follow: OFF", 204, LYRA.danger)
@@ -1083,10 +1210,11 @@ return function(config, components)
         btn.Position = UDim2.new(0, 10 + ((i - 1) % 5) * 62, 0, 506 + math.floor((i - 1) / 5) * 24)
         btn.BackgroundColor3 = LYRA.success
         btn.BackgroundTransparency = 0.2
-        btn.TextColor3 = Color3.new(1, 1, 1)
+        btn.TextColor3 = LYRA.bg
         btn.Font = Enum.Font.GothamBold
         btn.TextSize = 9
         btn.BorderSizePixel = 0
+        btn.AutoButtonColor = false
         btn.Parent = MiningScroll
         shared.corner(btn, UDim.new(0, 5))
         OreSellRarityButtons[rarity] = btn
@@ -1253,6 +1381,7 @@ return function(config, components)
     ToggleBtn.Font = Enum.Font.GothamBold
     ToggleBtn.TextSize = 11
     ToggleBtn.BorderSizePixel = 0
+    ToggleBtn.AutoButtonColor = false
     ToggleBtn.Parent = FunScroll
     shared.corner(ToggleBtn, UDim.new(0, 6))
 
@@ -1265,6 +1394,7 @@ return function(config, components)
     KeybindBtn.Font = Enum.Font.Gotham
     KeybindBtn.TextSize = 10
     KeybindBtn.BorderSizePixel = 0
+    KeybindBtn.AutoButtonColor = false
     KeybindBtn.Parent = FunScroll
     shared.corner(KeybindBtn, UDim.new(0, 6))
 
@@ -1344,6 +1474,7 @@ return function(config, components)
         btn.Text = boxName
         btn.Size = UDim2.new(0, 90, 0, 22)
         btn.Position = UDim2.new(0, 10 + ((i - 1) % 3) * 96, 0, 254 + math.floor((i - 1) / 3) * 28)
+        btn.AutoButtonColor = false
         btn.BackgroundColor3 = (i == 1) and LYRA.accent or LYRA.panel2
         btn.BackgroundTransparency = (i == 1) and 0.2 or 0.6
         btn.TextColor3 = (i == 1) and Color3.new(1, 1, 1) or LYRA.dim
@@ -1378,6 +1509,7 @@ return function(config, components)
         btn.Text = rarity
         btn.Size = UDim2.new(0, 62, 0, 22)
         btn.Position = UDim2.new(0, 10 + ((i - 1) % 4) * 68, 0, stopY + 20 + math.floor((i - 1) / 4) * 28)
+        btn.AutoButtonColor = false
         btn.BackgroundColor3 = LYRA.panel2
         btn.BackgroundTransparency = 0.6
         btn.TextColor3 = LYRA.dim
@@ -1454,6 +1586,7 @@ return function(config, components)
         btn.Text = typeName
         btn.Size = UDim2.new(0, 80, 0, 26)
         btn.Position = UDim2.new(0, 10 + (i - 1) * 88, 0, shopGachaY + 128)
+        btn.AutoButtonColor = false
         btn.BackgroundColor3 = (i == 1) and LYRA.accent or LYRA.panel2
         btn.BackgroundTransparency = (i == 1) and 0.2 or 0.6
         btn.TextColor3 = (i == 1) and Color3.new(1, 1, 1) or LYRA.dim
@@ -1484,6 +1617,7 @@ return function(config, components)
         btn.Text = rarity
         btn.Size = UDim2.new(0, 62, 0, 22)
         btn.Position = UDim2.new(0, 10 + ((i - 1) % 4) * 68, 0, shopGachaY + 182 + math.floor((i - 1) / 4) * 28)
+        btn.AutoButtonColor = false
         btn.BackgroundColor3 = LYRA.panel2
         btn.BackgroundTransparency = 0.6
         btn.TextColor3 = LYRA.dim
@@ -1527,6 +1661,7 @@ return function(config, components)
         openBtn.Font = Enum.Font.GothamBold
         openBtn.TextSize = 9
         openBtn.BorderSizePixel = 0
+        openBtn.AutoButtonColor = false
         openBtn.Parent = scroll
         shared.corner(openBtn, UDim.new(0, 4))
 
@@ -1609,6 +1744,7 @@ return function(config, components)
             buyBtn.Font = Enum.Font.GothamBold
             buyBtn.TextSize = 9
             buyBtn.BorderSizePixel = 0
+            buyBtn.AutoButtonColor = false
             buyBtn.Parent = row
             shared.corner(buyBtn, UDim.new(0, 4))
 
@@ -1796,6 +1932,7 @@ return function(config, components)
         buyBtn.Font = Enum.Font.GothamBold
         buyBtn.TextSize = 9
         buyBtn.BorderSizePixel = 0
+        buyBtn.AutoButtonColor = false
         buyBtn.Parent = row
         shared.corner(buyBtn, UDim.new(0, 4))
 
@@ -1939,6 +2076,7 @@ return function(config, components)
             btn.Text = rarity
             btn.Size = UDim2.new(0, 62, 0, 22)
             btn.Position = UDim2.new(0, 10 + ((i - 1) % 4) * 68, 0, 358 + math.floor((i - 1) / 4) * 28)
+            btn.AutoButtonColor = false
             btn.BackgroundColor3 = LYRA.panel2
             btn.BackgroundTransparency = 0.4
             btn.TextColor3 = LYRA.dim
@@ -1987,7 +2125,7 @@ return function(config, components)
         shared.corner(accentPreview, UDim.new(0, 4))
 
         local darkThemeBtn = Instance.new("TextButton")
-        darkThemeBtn.Text = "Halloween (Gold)"
+        darkThemeBtn.Text = "Santa (Red & Gold)"
         darkThemeBtn.Size = UDim2.new(0.48, -10, 0, 28)
         darkThemeBtn.Position = UDim2.new(0, 10, 0, 522)
         darkThemeBtn.BackgroundColor3 = LYRA.accent
@@ -1995,11 +2133,12 @@ return function(config, components)
         darkThemeBtn.Font = Enum.Font.GothamBold
         darkThemeBtn.TextSize = 11
         darkThemeBtn.BorderSizePixel = 0
+        darkThemeBtn.AutoButtonColor = false
         darkThemeBtn.Parent = scroll
         shared.corner(darkThemeBtn, UDim.new(0, 6))
 
         local lightThemeBtn = Instance.new("TextButton")
-        lightThemeBtn.Text = "Fruit (Green)"
+        lightThemeBtn.Text = "Holly (Green & Gold)"
         lightThemeBtn.Size = UDim2.new(0.48, -10, 0, 28)
         lightThemeBtn.Position = UDim2.new(0.5, 5, 0, 522)
         lightThemeBtn.BackgroundColor3 = LYRA.panel2
@@ -2007,6 +2146,7 @@ return function(config, components)
         lightThemeBtn.Font = Enum.Font.GothamBold
         lightThemeBtn.TextSize = 11
         lightThemeBtn.BorderSizePixel = 0
+        lightThemeBtn.AutoButtonColor = false
         lightThemeBtn.Parent = scroll
         shared.corner(lightThemeBtn, UDim.new(0, 6))
 
@@ -2231,10 +2371,11 @@ return function(config, components)
         clearLogsBtn.Size = UDim2.new(0, 100, 0, 26)
         clearLogsBtn.Position = UDim2.new(1, -110, 1, -36)
         clearLogsBtn.BackgroundColor3 = LYRA.danger
-        clearLogsBtn.TextColor3 = LYRA.text
+        clearLogsBtn.TextColor3 = LYRA.bg
         clearLogsBtn.Font = Enum.Font.GothamBold
         clearLogsBtn.TextSize = 11
         clearLogsBtn.BorderSizePixel = 0
+        clearLogsBtn.AutoButtonColor = false
         clearLogsBtn.Parent = Tabs.Logs
         shared.corner(clearLogsBtn, UDim.new(0, 8))
 
@@ -2259,7 +2400,7 @@ return function(config, components)
             local function apply()
                 local c = btn.BackgroundColor3
                 local lum = 0.299 * c.R + 0.587 * c.G + 0.114 * c.B
-                btn.TextColor3 = (lum > 0.55) and LYRA.bg or LYRA.text
+                btn.TextColor3 = (lum > 0.5) and LYRA.bg or LYRA.text
             end
             apply()
             btn:GetPropertyChangedSignal("BackgroundColor3"):Connect(apply)

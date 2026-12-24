@@ -275,7 +275,12 @@ return function(gui, config)
             characterAddedConn = nil
         end
 
-        -- 8) Destroy the ScreenGui
+        -- 8) Show the shared unload card, then destroy the ScreenGui
+        pcall(function()
+            if gui and gui.PlayUnload then
+                gui.PlayUnload()
+            end
+        end)
         pcall(function()
             if gui and gui.Destroy then
                 gui.Destroy()
