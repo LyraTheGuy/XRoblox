@@ -1,5 +1,5 @@
 -- BuildABeehive/gui.lua
--- LockedInFishing-style layout: dark rounded window, 52px top bar, 160px
+-- Christmas hub layout: evergreen rounded window, 52px top bar, 160px
 -- sidebar with pill tabs, card-based pages and pill/row controls.
 -- Keeps the full external contract (Stats.*, ActionStats.*, CollectButton,
 -- *IntervalInput, FlowerCheckListHost, MinimizedPanel, ...) so core/modules
@@ -98,7 +98,7 @@ return function(config, components)
     main.Size = UDim2.fromOffset(W, H)
     main.AnchorPoint = Vector2.new(0.5, 0.5)
     main.Position = UDim2.new(0.5, 0, 0.5, 0)
-    main.BackgroundColor3 = theme.bg or Color3.fromRGB(12, 12, 12)
+    main.BackgroundColor3 = theme.bg or Color3.fromRGB(7, 18, 13)
     main.BorderSizePixel = 0
     main.ZIndex = 2
     main.ClipsDescendants = true
@@ -122,24 +122,11 @@ return function(config, components)
     topBar.Parent = main
     shared.corner(topBar, UDim.new(0, 14))
 
-    local topLine = Instance.new("Frame")
-    topLine.Size = UDim2.new(1, 0, 0, 1)
-    topLine.Position = UDim2.new(0, 0, 1, -1)
-    topLine.BackgroundColor3 = theme.divider or theme.panel2
-    topLine.BackgroundTransparency = 0.4
-    topLine.BorderSizePixel = 0
-    topLine.ZIndex = 4
-    topLine.Parent = topBar
+    shared.festiveBand(topBar, { ZIndex = 4 })
 
-    local logo = Instance.new("Frame")
-    logo.Size = UDim2.fromOffset(9, 9)
-    logo.Position = UDim2.fromOffset(18, 22)
-    logo.BackgroundColor3 = theme.accent
-    logo.BorderSizePixel = 0
-    logo.ZIndex = 4
-    logo.Parent = topBar
-    shared.corner(logo, UDim.new(1, 0))
-    shared.glow(logo, theme.glow or theme.accent, 2, 0.45)
+    local logo = shared.ornament(topBar, {
+        Size = 12, Position = UDim2.fromOffset(23, 26), ZIndex = 4,
+    })
 
     label({
         Parent = topBar, Text = config.Window.Title, Position = UDim2.fromOffset(36, 10),
@@ -155,12 +142,12 @@ return function(config, components)
     local minBtn = components.button({
         Parent = topBar, Size = UDim2.fromOffset(28, 26), Position = UDim2.new(1, -72, 0, 13),
         Text = "—", TextSize = 12, Color = theme.panel2, TextColor = theme.text,
-        HoverColor = theme.accent2, CornerRadius = UDim.new(0, 8), ZIndex = 6, Glow = false,
+        HoverColor = theme.accent:Lerp(Color3.new(1, 1, 1), 0.12), CornerRadius = UDim.new(0, 8), ZIndex = 6, Glow = false,
     })
     local closeBtn = components.button({
         Parent = topBar, Size = UDim2.fromOffset(28, 26), Position = UDim2.new(1, -40, 0, 13),
-        Text = "✕", TextSize = 11, Color = theme.danger:Lerp(theme.panel, 0.72), TextColor = theme.danger,
-        HoverColor = theme.danger:Lerp(theme.panel, 0.4), CornerRadius = UDim.new(0, 8), ZIndex = 6, Glow = false,
+        Text = "✕", TextSize = 11, Color = theme.danger:Lerp(theme.panel, 0.72), TextColor = theme.danger:Lerp(theme.text, 0.55),
+        HoverColor = theme.danger:Lerp(theme.panel, 0.58), CornerRadius = UDim.new(0, 8), ZIndex = 6, Glow = false,
     })
 
     local dragHit = Instance.new("TextButton")
@@ -260,7 +247,7 @@ return function(config, components)
     sideChip.Parent = sidebar
     shared.corner(sideChip, UDim.new(1, 0))
     label({
-        Parent = sideChip, Text = "v1.2 · LYRAHUB UI", Size = UDim2.new(1, 0, 1, 0),
+        Parent = sideChip, Text = "v1.2 · CHRISTMAS", Size = UDim2.new(1, 0, 1, 0),
         TextSize = 8, Font = Enum.Font.GothamBold, Color = theme.faint or theme.dim,
         TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 4,
     })
@@ -361,7 +348,7 @@ return function(config, components)
 
     local status = label({
         Parent = statusBadge, Text = "Status: OFF", Size = UDim2.new(1, 0, 1, 0),
-        TextSize = 10, Font = Enum.Font.GothamBold, Color = theme.danger,
+        TextSize = 10, Font = Enum.Font.GothamBold, Color = theme.danger:Lerp(theme.text, 0.55),
         TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 4,
     })
 
@@ -426,7 +413,7 @@ return function(config, components)
 
     local resetCountersBtn = components.button({
         Parent = actionCard, Size = UDim2.fromOffset(68, 22), Position = UDim2.new(1, -80, 0, 8),
-        Text = "Reset", TextSize = 9, Color = theme.panel2, TextColor = theme.dim,
+        Text = "Reset", TextSize = 9, Color = theme.panel2, TextColor = theme.text,
         HoverColor = theme.accent, CornerRadius = UDim.new(0, 6), ZIndex = 5, Glow = false,
     })
 
@@ -613,11 +600,11 @@ return function(config, components)
         Size = UDim2.new(1, -28, 0, 16), TextSize = 12, Font = Enum.Font.GothamBold, ZIndex = 4,
     })
     label({
-        Parent = themeCard, Text = "Halloween palette · honey gold accent · charcoal cards",
+        Parent = themeCard, Text = "Christmas palette · evergreen, cranberry, gold & holly",
         Position = UDim2.fromOffset(14, 30), Size = UDim2.new(1, -140, 0, 16), TextSize = 9,
         Color = theme.dim, ZIndex = 4, TextTruncate = Enum.TextTruncate.AtEnd,
     })
-    for i, swatchColor in ipairs({ theme.accent, theme.accent2, theme.glow, theme.danger }) do
+    for i, swatchColor in ipairs({ theme.accent, theme.success, theme.glow, theme.text }) do
         local sw = Instance.new("Frame")
         sw.Size = UDim2.fromOffset(16, 16)
         sw.Position = UDim2.new(1, -34 - (4 - i) * 22, 0, 30)
@@ -773,6 +760,7 @@ return function(config, components)
 
     return {
         Theme = theme,
+        PlayUnload = function() components.unload(config, theme) end,
         Toast = components.toast,
         ScreenGui = screenGui,
         Main = main,

@@ -527,11 +527,11 @@ return function(ctx)
         ctx.autoFishEnabled = on
         if on then
             gui.AutoFish.ToggleBtn.Text = "Auto Fish: ON"
-            gui.AutoFish.ToggleBtn.BackgroundColor3 = THEME.success
+            ctx.setBtnTone(gui.AutoFish.ToggleBtn, "success")
             task.spawn(autoFishLoop)
         else
             gui.AutoFish.ToggleBtn.Text = "Auto Fish: OFF"
-            gui.AutoFish.ToggleBtn.BackgroundColor3 = THEME.accent
+            ctx.setBtnTone(gui.AutoFish.ToggleBtn, "accent")
             pcall(function()
                 VIM:SendMouseButtonEvent(0, 0, 0, false, game, 0)
             end)

@@ -35,13 +35,11 @@ return function(ctx)
     local function updateShopGachaStopUI()
         for rarity, btn in pairs(gui.ShopGacha.StopButtons) do
             if shopGachaStopRarities[rarity] then
-                btn.BackgroundColor3 = THEME.success
+                ctx.setBtnTone(btn, "success")
                 btn.BackgroundTransparency = 0.2
-                btn.TextColor3 = Color3.new(1, 1, 1)
             else
-                btn.BackgroundColor3 = THEME.panel2
+                ctx.setBtnTone(btn, "panel")
                 btn.BackgroundTransparency = 0.6
-                btn.TextColor3 = THEME.dim
             end
         end
     end
@@ -202,7 +200,7 @@ return function(ctx)
                 log("ShopGacha: STOPPED - " .. lastItemName .. " (" .. lastRarity .. ") after " .. shopGachaRolls .. " rolls!", rarityColor(lastRarity))
                 ctx.shopGachaEnabled = false
                 gui.ShopGacha.ToggleBtn.Text = "Shop Gacha: OFF"
-                gui.ShopGacha.ToggleBtn.BackgroundColor3 = THEME.accent
+                ctx.setBtnTone(gui.ShopGacha.ToggleBtn, "accent")
 
                 sendWebhookRaw({
                     embeds = {{
@@ -240,11 +238,11 @@ return function(ctx)
         ctx.shopGachaEnabled = on
         if on then
             gui.ShopGacha.ToggleBtn.Text = "Shop Gacha: ON"
-            gui.ShopGacha.ToggleBtn.BackgroundColor3 = THEME.success
+            ctx.setBtnTone(gui.ShopGacha.ToggleBtn, "success")
             task.spawn(shopGachaLoop)
         else
             gui.ShopGacha.ToggleBtn.Text = "Shop Gacha: OFF"
-            gui.ShopGacha.ToggleBtn.BackgroundColor3 = THEME.accent
+            ctx.setBtnTone(gui.ShopGacha.ToggleBtn, "accent")
             gui.ShopGacha.Status.Text = "Status: Stopped | Rolls: " .. shopGachaRolls
             gui.ShopGacha.Status.TextColor3 = THEME.dim
         end

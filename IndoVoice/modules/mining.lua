@@ -823,11 +823,11 @@ return function(ctx)
         ctx.autoMineEnabled = on
         if on then
             gui.Mining.ToggleBtn.Text = "Auto Mine: ON"
-            gui.Mining.ToggleBtn.BackgroundColor3 = THEME.success
+            ctx.setBtnTone(gui.Mining.ToggleBtn, "success")
             task.spawn(autoMineLoop)
         else
             gui.Mining.ToggleBtn.Text = "Auto Mine: OFF"
-            gui.Mining.ToggleBtn.BackgroundColor3 = THEME.accent
+            ctx.setBtnTone(gui.Mining.ToggleBtn, "accent")
         end
     end
     ctx.setAutoMine = setAutoMine
@@ -862,11 +862,12 @@ return function(ctx)
                 row.Font = Enum.Font.GothamBold
                 row.TextSize = 10
                 row.BorderSizePixel = 0
+                row.AutoButtonColor = false
                 row.Parent = list
                 -- Ensure the button can receive input (not blocked by siblings)
                 row.ZIndex = 2
                 if ctx.mineFollowTarget == player then
-                    row.BackgroundColor3 = THEME.success
+                    ctx.setBtnTone(row, "success")
                     row.Text = player.Name .. " ✓"
                 end
                 row.MouseButton1Click:Connect(function()
@@ -907,14 +908,14 @@ return function(ctx)
                     ctx.followTarget = nil
                     ctx.followTargetName = "None"
                     gui.FishZone.FollowBtn.Text = "Follow: OFF"
-                    gui.FishZone.FollowBtn.BackgroundColor3 = THEME.danger
+                    ctx.setBtnTone(gui.FishZone.FollowBtn, "danger")
                     gui.FishZone.FollowSelectedLbl.Text = "Following: None"
                     unfreezeCharacter()
                 end
                 log("Fish Follow disabled — enabling Mine Follow", THEME.dim)
             end
             gui.Mining.FollowBtn.Text = "Follow: ON"
-            gui.Mining.FollowBtn.BackgroundColor3 = THEME.success
+            ctx.setBtnTone(gui.Mining.FollowBtn, "success")
             if ctx.mineFollowTarget then
                 log("Mine Follow started → " .. ctx.mineFollowTargetName, THEME.success)
             else
@@ -922,7 +923,7 @@ return function(ctx)
             end
         else
             gui.Mining.FollowBtn.Text = "Follow: OFF"
-            gui.Mining.FollowBtn.BackgroundColor3 = THEME.danger
+            ctx.setBtnTone(gui.Mining.FollowBtn, "danger")
             ctx.mineFollowTarget = nil
             ctx.mineFollowTargetName = "None"
             gui.Mining.FollowSelectedLbl.Text = "Following: None"
@@ -974,7 +975,7 @@ return function(ctx)
         elseif ctx.mineFollowEnabled and ctx.mineFollowTarget and not ctx.mineFollowTarget.Parent then
             ctx.mineFollowEnabled = false
             gui.Mining.FollowBtn.Text = "Follow: OFF"
-            gui.Mining.FollowBtn.BackgroundColor3 = THEME.danger
+            ctx.setBtnTone(gui.Mining.FollowBtn, "danger")
             gui.Mining.FollowSelectedLbl.Text = "Following: None (left)"
             gui.Mining.FollowSelectedLbl.TextColor3 = THEME.warn
             ctx.mineFollowTarget = nil
@@ -988,10 +989,10 @@ return function(ctx)
     local function updateMineTPBtnUI()
         if ctx.autoMineTPEnabled then
             gui.Mining.TPBtn.Text = "Auto TP Stone Hotspot: ON"
-            gui.Mining.TPBtn.BackgroundColor3 = THEME.success
+            ctx.setBtnTone(gui.Mining.TPBtn, "success")
         else
             gui.Mining.TPBtn.Text = "Auto TP Stone Hotspot: OFF"
-            gui.Mining.TPBtn.BackgroundColor3 = THEME.tp
+            ctx.setBtnTone(gui.Mining.TPBtn, "tp")
         end
     end
     ctx.updateMineTPBtnUI = updateMineTPBtnUI
@@ -1027,11 +1028,11 @@ return function(ctx)
         ctx.mineESPOn = on
         if on then
             gui.Mining.ESPBtn.Text = "Hotspot ESP: ON"
-            gui.Mining.ESPBtn.BackgroundColor3 = THEME.success
+            ctx.setBtnTone(gui.Mining.ESPBtn, "success")
             log("AutoMine: Hotspot ESP ON", THEME.success)
         else
             gui.Mining.ESPBtn.Text = "Hotspot ESP: OFF"
-            gui.Mining.ESPBtn.BackgroundColor3 = THEME.warn
+            ctx.setBtnTone(gui.Mining.ESPBtn, "warn")
             log("AutoMine: Hotspot ESP OFF", THEME.dim)
         end
         refreshMineESP()
@@ -1073,13 +1074,11 @@ return function(ctx)
     local function updateOreSellRarityUI()
         for rarity, btn in pairs(gui.Mining.SellRarityButtons) do
             if ctx.oreSellRarities[rarity] then
-                btn.BackgroundColor3 = THEME.success
+                ctx.setBtnTone(btn, "success")
                 btn.BackgroundTransparency = 0.2
-                btn.TextColor3 = Color3.new(1, 1, 1)
             else
-                btn.BackgroundColor3 = THEME.panel2
+                ctx.setBtnTone(btn, "panel")
                 btn.BackgroundTransparency = 0.6
-                btn.TextColor3 = THEME.dim
             end
         end
     end
@@ -1222,7 +1221,7 @@ return function(ctx)
         ctx.autoSellOreEnabled = on
         if on then
             gui.Mining.AutoSellBtn.Text = "Auto Sell Ore: ON"
-            gui.Mining.AutoSellBtn.BackgroundColor3 = THEME.success
+            ctx.setBtnTone(gui.Mining.AutoSellBtn, "success")
             log("Auto Sell Ore: ON (interval " .. ctx.ORE_SELL_INTERVAL .. "s)", THEME.success)
             task.spawn(function()
                 while ctx.autoSellOreEnabled and not ctx.destroyed do
@@ -1237,7 +1236,7 @@ return function(ctx)
             end)
         else
             gui.Mining.AutoSellBtn.Text = "Auto Sell Ore: OFF"
-            gui.Mining.AutoSellBtn.BackgroundColor3 = THEME.warn
+            ctx.setBtnTone(gui.Mining.AutoSellBtn, "warn")
             log("Auto Sell Ore: OFF", THEME.dim)
         end
     end

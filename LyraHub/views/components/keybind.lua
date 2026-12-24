@@ -1,5 +1,5 @@
 -- LyraHub/views/components/keybind.lua
--- LockedInFishing-style keybind picker: a clean rounded field that shows the
+-- Hub-style keybind picker: a clean rounded field that shows the
 -- bound key with a REC dot while listening. Backspace / Delete / right-click
 -- clears the bind to None. Esc or clicking anywhere cancels capture.
 

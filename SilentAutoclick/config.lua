@@ -4,7 +4,7 @@
 return {
     Window = {
         Title = "Silent Hub",
-        Subtitle = "Universal Autoclicker",
+        Subtitle = "Universal Autoclicker · Christmas",
         Size = Vector2.new(420, 520),
     },
 
@@ -33,23 +33,23 @@ return {
     },
 
     Theme = {
-        -- MakeANewFruit palette (green accent on dark neutral)
-        bg = Color3.fromRGB(10, 13, 10),
-        bg2 = Color3.fromRGB(14, 18, 14),
-        panel = Color3.fromRGB(18, 23, 18),
-        panel2 = Color3.fromRGB(26, 33, 25),
-        sidebar = Color3.fromRGB(7, 10, 7),
-        topbar = Color3.fromRGB(12, 16, 12),
-        text = Color3.fromRGB(255, 255, 255),
-        dim = Color3.fromRGB(190, 202, 188),
-        faint = Color3.fromRGB(120, 134, 118),
-        accent = Color3.fromRGB(116, 219, 108),
-        accent2 = Color3.fromRGB(170, 245, 152),
-        glow = Color3.fromRGB(150, 245, 130),
-        divider = Color3.fromRGB(40, 54, 38),
-        success = Color3.fromRGB(116, 219, 108),
+        -- Christmas palette (deep evergreen + cranberry red + warm gold)
+        bg = Color3.fromRGB(7, 18, 13),
+        bg2 = Color3.fromRGB(12, 33, 23),
+        panel = Color3.fromRGB(14, 38, 27),
+        panel2 = Color3.fromRGB(20, 50, 36),
+        sidebar = Color3.fromRGB(5, 13, 9),
+        topbar = Color3.fromRGB(9, 25, 17),
+        text = Color3.fromRGB(247, 251, 248),
+        dim = Color3.fromRGB(183, 202, 190),
+        faint = Color3.fromRGB(127, 153, 137),
+        accent = Color3.fromRGB(190, 40, 53),
+        accent2 = Color3.fromRGB(243, 139, 137),
+        glow = Color3.fromRGB(246, 201, 107),
+        divider = Color3.fromRGB(47, 83, 64),
+        success = Color3.fromRGB(93, 201, 138),
         danger = Color3.fromRGB(232, 96, 96),
-        warn = Color3.fromRGB(240, 190, 90),
+        warn = Color3.fromRGB(246, 201, 107),
     },
 
     ComponentDefaults = {

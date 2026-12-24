@@ -1,5 +1,5 @@
 -- LyraHub/views/components/toast.lua
--- LockedInFishing-style notification toasts: bottom-right card stack with a
+-- Hub-style notification toasts: bottom-right card stack with a
 -- colored glyph tile, small uppercase title, body text and a left accent bar.
 -- API unchanged: toast.show({ Text, Variant, Duration, Size, ScreenGui }).
 
@@ -81,7 +81,7 @@ return function(theme, shared)
             toastSize = UDim2.new(toastSize.X.Scale, toastSize.X.Offset, 0, 62)
         end
         toast.Size = toastSize
-        toast.BackgroundColor3 = theme.panel2 or Color3.fromRGB(32, 30, 26)
+        toast.BackgroundColor3 = theme.panel2 or Color3.fromRGB(20, 50, 36)
         toast.BackgroundTransparency = 0.04
         toast.AutoButtonColor = false
         toast.BorderSizePixel = 0

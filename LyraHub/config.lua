@@ -1,17 +1,16 @@
 -- LyraHub/config.lua
 -- Model layer: theme palette + window/default settings.
 --
--- Halloween palette: near-black / charcoal backgrounds, gold + warm-orange
--- accents, clean white text and subtle gold borders. No purple / blue / pink /
--- green. This mirrors IndoVoice/config.lua so the shared kit widgets (toast,
--- keybind, update chip) match the main UI.
+-- Christmas palette: deep evergreen backgrounds, cranberry red accents, warm
+-- gold highlights and snow-white text. This mirrors IndoVoice/config.lua so
+-- the shared kit widgets (toast, keybind, update chip) match the main UI.
 
-local accentColor = Color3.fromRGB(255, 165, 0) -- warm orange, shared by Theme + Defaults.tint
+local accentColor = Color3.fromRGB(190, 40, 53) -- cranberry red, shared by Theme + Defaults.tint
 
 return {
     Window = {
         Title = "LyraHub",
-        Subtitle = "MVC UI Kit v1.2",
+        Subtitle = "MVC UI Kit · Christmas",
         Size = Vector2.new(620, 420), -- IndoVoice-style wide layout
     },
 
@@ -23,29 +22,29 @@ return {
     },
 
     Theme = {
-        -- Backgrounds (near-black / charcoal)
-        bg = Color3.fromRGB(12, 12, 12),
-        bg2 = Color3.fromRGB(18, 18, 18),
-        panel = Color3.fromRGB(20, 20, 20),
-        panel2 = Color3.fromRGB(32, 30, 26),
-        sidebar = Color3.fromRGB(10, 10, 10),
-        topbar = Color3.fromRGB(16, 16, 16),
+        -- Backgrounds (deep evergreen / pine)
+        bg = Color3.fromRGB(7, 18, 13),
+        bg2 = Color3.fromRGB(12, 33, 23),
+        panel = Color3.fromRGB(14, 38, 27),
+        panel2 = Color3.fromRGB(20, 50, 36),
+        sidebar = Color3.fromRGB(5, 13, 9),
+        topbar = Color3.fromRGB(9, 25, 17),
 
-        -- Text (white / muted grey)
-        text = Color3.fromRGB(255, 255, 255),
-        dim = Color3.fromRGB(190, 190, 190),
-        faint = Color3.fromRGB(138, 138, 138),
+        -- Text (snow white / frosted sage)
+        text = Color3.fromRGB(247, 251, 248),
+        dim = Color3.fromRGB(183, 202, 190),
+        faint = Color3.fromRGB(127, 153, 137),
 
-        -- Accents (gold / warm orange with subtle glow)
+        -- Accents (cranberry red / warm gold with subtle glow)
         accent = accentColor,
-        accent2 = Color3.fromRGB(255, 190, 90),
-        glow = Color3.fromRGB(255, 205, 80),
-        divider = Color3.fromRGB(70, 55, 25),
+        accent2 = Color3.fromRGB(243, 139, 137),
+        glow = Color3.fromRGB(246, 201, 107),
+        divider = Color3.fromRGB(47, 83, 64),
 
         -- Semantic colors
-        success = Color3.fromRGB(255, 205, 80),
-        danger = Color3.fromRGB(210, 95, 55),
-        warn = Color3.fromRGB(255, 165, 0),
+        success = Color3.fromRGB(93, 201, 138),
+        danger = Color3.fromRGB(232, 96, 96),
+        warn = Color3.fromRGB(246, 201, 107),
     },
 
     -- Demo defaults — single source of truth: the model seeds from here and
@@ -63,14 +62,14 @@ return {
         tint = accentColor, -- custom accent color
     },
 
-    -- Accent presets used by the dropdown demo (ordered for display). Names are
-    -- kept for compatibility; colors are all within the Halloween palette.
-    AccentOrder = { "Gold", "Amber", "Ember", "Bone" },
+    -- Accent presets used by the dropdown demo (ordered for display).
+    -- All four colors come from the Christmas palette.
+    AccentOrder = { "Gold", "Cranberry", "Holly", "Snow" },
     Accents = {
-        Gold = Color3.fromRGB(255, 205, 80),
-        Amber = Color3.fromRGB(255, 165, 0),
-        Ember = Color3.fromRGB(210, 95, 55),
-        Bone = Color3.fromRGB(255, 225, 150),
+        Gold = Color3.fromRGB(246, 201, 107),
+        Cranberry = Color3.fromRGB(190, 40, 53),
+        Holly = Color3.fromRGB(93, 201, 138),
+        Snow = Color3.fromRGB(247, 251, 248),
     },
 
     ComponentDefaults = {

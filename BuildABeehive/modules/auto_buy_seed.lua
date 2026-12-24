@@ -68,22 +68,24 @@ return function(ctx)
 		selectAllBtn.Name = "SelectAllBtn"
 		selectAllBtn.Size = UDim2.new(0, 70, 0, 20)
 		selectAllBtn.Position = UDim2.new(1, -150, 0, 2)
-		selectAllBtn.BackgroundColor3 = (ctx.config.Theme and ctx.config.Theme.accent) or Color3.fromRGB(255, 165, 0)
-		selectAllBtn.TextColor3 = (ctx.config.Theme and ctx.config.Theme.bg) or Color3.fromRGB(12, 12, 12)
+		selectAllBtn.BackgroundColor3 = (ctx.config.Theme and ctx.config.Theme.accent) or Color3.fromRGB(190, 40, 53)
+		selectAllBtn.TextColor3 = (ctx.config.Theme and ctx.config.Theme.text) or Color3.fromRGB(247, 251, 248)
 		selectAllBtn.Font = Enum.Font.Gotham
 		selectAllBtn.TextSize = 12
 		selectAllBtn.Text = "All"
+		selectAllBtn.AutoButtonColor = false
 		selectAllBtn.Parent = listFrame
 
 		local clearAllBtn = Instance.new("TextButton")
 		clearAllBtn.Name = "ClearAllBtn"
 		clearAllBtn.Size = UDim2.new(0, 70, 0, 20)
 		clearAllBtn.Position = UDim2.new(1, -76, 0, 2)
-		clearAllBtn.BackgroundColor3 = (ctx.config.Theme and ctx.config.Theme.danger) or Color3.fromRGB(210, 95, 55)
-		clearAllBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+		clearAllBtn.BackgroundColor3 = (ctx.config.Theme and ctx.config.Theme.danger) or Color3.fromRGB(232, 96, 96)
+		clearAllBtn.TextColor3 = (ctx.config.Theme and ctx.config.Theme.bg) or Color3.fromRGB(7, 18, 13)
 		clearAllBtn.Font = Enum.Font.Gotham
 		clearAllBtn.TextSize = 12
 		clearAllBtn.Text = "None"
+		clearAllBtn.AutoButtonColor = false
 		clearAllBtn.Parent = listFrame
 
 		local scroll = Instance.new("ScrollingFrame")
@@ -103,11 +105,14 @@ return function(ctx)
 		listLayout.Parent = scroll
 
 		local function setCheckboxVisual(box, checked)
+			local theme = ctx.config.Theme or {}
 			if checked then
-				box.BackgroundColor3 = (ctx.config.Theme and ctx.config.Theme.success) or Color3.fromRGB(255, 205, 80)
-				box.Text = "X"
+				box.BackgroundColor3 = theme.success or Color3.fromRGB(93, 201, 138)
+				box.TextColor3 = theme.bg or Color3.fromRGB(7, 18, 13)
+				box.Text = "✓"
 			else
-				box.BackgroundColor3 = (ctx.config.Theme and ctx.config.Theme.panel2) or Color3.fromRGB(32, 30, 26)
+				box.BackgroundColor3 = theme.panel2 or Color3.fromRGB(20, 50, 36)
+				box.TextColor3 = theme.dim or Color3.fromRGB(183, 202, 190)
 				box.Text = ""
 			end
 		end

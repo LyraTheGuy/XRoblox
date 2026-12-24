@@ -3,36 +3,36 @@
 -- Must return a plain table. No logic here.
 
 -- ----------------------------------------------------------------------------
--- THEME — LockedInFishing Halloween palette: charcoal surfaces, warm orange
--- accents and gold highlights. Matches IndoVoice's config.Theme palette.
+-- THEME — Christmas palette: deep evergreen surfaces, cranberry red accents,
+-- warm gold highlights and snow-white text. Matches IndoVoice's config.Theme.
 -- ----------------------------------------------------------------------------
 local THEME = {
-    bg        = Color3.fromRGB(12, 12, 12),
-    bg2       = Color3.fromRGB(18, 18, 18),
-    sidebar   = Color3.fromRGB(10, 10, 10),
-    topbar    = Color3.fromRGB(16, 16, 16),
-    panel     = Color3.fromRGB(20, 20, 20),
-    panel2    = Color3.fromRGB(32, 30, 26),
-    surface   = Color3.fromRGB(32, 30, 26),
-    accent    = Color3.fromRGB(255, 165, 0),
-    accent2   = Color3.fromRGB(255, 190, 90),
-    accentDark= Color3.fromRGB(70, 55, 25),
-    accentGlow= Color3.fromRGB(255, 205, 80),
-    text      = Color3.fromRGB(255, 255, 255),
-    dim       = Color3.fromRGB(190, 190, 190),
-    faint     = Color3.fromRGB(138, 138, 138),
-    border    = Color3.fromRGB(70, 55, 25),
-    divider   = Color3.fromRGB(70, 55, 25),  -- alias used by the views/components kit
-    glow      = Color3.fromRGB(255, 205, 80), -- subtle bloom used by the views/components kit
-    success   = Color3.fromRGB(255, 205, 80),
-    danger    = Color3.fromRGB(210, 95, 55),
-    warn      = Color3.fromRGB(255, 165, 0),
+    bg        = Color3.fromRGB(7, 18, 13),
+    bg2       = Color3.fromRGB(12, 33, 23),
+    sidebar   = Color3.fromRGB(5, 13, 9),
+    topbar    = Color3.fromRGB(9, 25, 17),
+    panel     = Color3.fromRGB(14, 38, 27),
+    panel2    = Color3.fromRGB(20, 50, 36),
+    surface   = Color3.fromRGB(20, 50, 36),
+    accent    = Color3.fromRGB(190, 40, 53),
+    accent2   = Color3.fromRGB(243, 139, 137),
+    accentDark= Color3.fromRGB(70, 22, 27),
+    accentGlow= Color3.fromRGB(246, 201, 107),
+    text      = Color3.fromRGB(247, 251, 248),
+    dim       = Color3.fromRGB(183, 202, 190),
+    faint     = Color3.fromRGB(127, 153, 137),
+    border    = Color3.fromRGB(47, 83, 64),
+    divider   = Color3.fromRGB(47, 83, 64),  -- alias used by the views/components kit
+    glow      = Color3.fromRGB(246, 201, 107), -- subtle bloom used by the views/components kit
+    success   = Color3.fromRGB(93, 201, 138),
+    danger    = Color3.fromRGB(232, 96, 96),
+    warn      = Color3.fromRGB(246, 201, 107),
 }
 
 return {
     Window = {
         Title = "IndoHangout",
-        Subtitle = "Automation Suite",
+        Subtitle = "Automation Suite · Christmas",
         Size = Vector2.new(660, 460),
     },
 
@@ -152,7 +152,7 @@ return {
         Enabled = true,
         Password = "UkVMRUFTRQ==",
         Title = "IndoHangout",
-        Subtitle = "Access Gate",
-        Footer = "IndoHangout",
+        Subtitle = "Access Gate · Christmas",
+        Footer = "IndoHangout est. 2026 • by Ahzencal",
     },
 }

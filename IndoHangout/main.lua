@@ -3,6 +3,7 @@
 -- Handles duplicate-run guard, cleanup wrapping, and module orchestration.
 
 local BASE_URL = ...
+local LYRAHUB_URL = BASE_URL:gsub("/IndoHangout/", "/LyraHub/")
 
 -- ----------------------------------------------------------------------------
 -- DUPLICATE-RUN GUARD
@@ -73,14 +74,14 @@ local function showErrorGui(msg)
     frame.Size = UDim2.new(0, 400, 0, 120)
     frame.AnchorPoint = Vector2.new(0.5, 0.5)
     frame.Position = UDim2.new(0.5, 0, 0.5, 0)
-    frame.BackgroundColor3 = THEME.panel or Color3.fromRGB(15, 21, 31)
+    frame.BackgroundColor3 = THEME.panel or Color3.fromRGB(40, 16, 20)
     frame.BorderSizePixel = 0
     frame.Parent = errGui
     local corner = Instance.new("UICorner")
     corner.CornerRadius = UDim.new(0, 10)
     corner.Parent = frame
     local stroke = Instance.new("UIStroke")
-    stroke.Color = THEME.danger or Color3.fromRGB(219, 84, 108)
+    stroke.Color = THEME.danger or Color3.fromRGB(232, 96, 96)
     stroke.Thickness = 1.5
     stroke.Parent = frame
 
@@ -89,7 +90,7 @@ local function showErrorGui(msg)
     lbl.Position = UDim2.new(0, 10, 0, 10)
     lbl.BackgroundTransparency = 1
     lbl.Text = "IndoHangout Error:\n" .. tostring(msg)
-    lbl.TextColor3 = THEME.danger or Color3.fromRGB(219, 84, 108)
+    lbl.TextColor3 = THEME.danger or Color3.fromRGB(247, 142, 142)
     lbl.Font = Enum.Font.GothamBold
     lbl.TextSize = 12
     lbl.TextWrapped = true
@@ -148,6 +149,11 @@ do
     end
     shared = sharedFactory(config)
     components.shared = shared
+    local unloadOk, unloadFn = pcall(function()
+        local chunk = compile(fetch(LYRAHUB_URL .. "views/components/unload.lua", "unload.lua"), "unload.lua")
+        return chunk()
+    end)
+    if unloadOk then components.unload = unloadFn end
 end
 
 for _, name in ipairs({ "button", "toggle", "dropdown", "slider", "textinput" }) do

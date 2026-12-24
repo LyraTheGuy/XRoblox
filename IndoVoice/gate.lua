@@ -1,5 +1,5 @@
 -- IndoVoice/gate.lua
--- Password gate UI — must pass before main loads (LockedInFishing card style).
+-- Password gate UI — must pass before main loads (Christmas card style).
 --
 -- PASSWORD BYPASS SUPPORT (session persistence):
 --   The factory now accepts an optional second argument `opts`:
@@ -11,7 +11,7 @@ return function(config, opts)
     local Players = game:GetService("Players")
     local TweenService = game:GetService("TweenService")
     local lp = Players.LocalPlayer
-    -- Centralized Halloween theme (config.Theme) — no hardcoded colors here.
+    -- Centralized Christmas theme (config.Theme) — no hardcoded colors here.
     local T = (config and config.Theme) or {}
 
     -- ------------------------------------------------------------------
@@ -67,59 +67,100 @@ return function(config, opts)
     -- Background overlay
     local Overlay = Instance.new("Frame")
     Overlay.Size = UDim2.new(1, 0, 1, 0)
-    Overlay.BackgroundColor3 = T.bg or Color3.fromRGB(12, 12, 12)
+    Overlay.BackgroundColor3 = T.bg or Color3.fromRGB(7, 18, 13)
     Overlay.BackgroundTransparency = 0.12
     Overlay.BorderSizePixel = 0
     Overlay.Parent = GateGui
 
-    -- Main card (LockedInFishing-style rounded window)
+    -- Main card (Christmas rounded window)
     local Card = Instance.new("Frame")
     Card.Size = UDim2.fromOffset(400, 342)
     Card.AnchorPoint = Vector2.new(0.5, 0.5)
     Card.Position = UDim2.new(0.5, 0, 0.5, 0)
-    Card.BackgroundColor3 = T.bg or Color3.fromRGB(12, 12, 12)
+    Card.BackgroundColor3 = T.bg or Color3.fromRGB(7, 18, 13)
     Card.BorderSizePixel = 0
     Card.ClipsDescendants = true
     Card.Parent = GateGui
     Instance.new("UICorner", Card).CornerRadius = UDim.new(0, 14)
 
     local CardGradient = Instance.new("UIGradient")
-    CardGradient.Color = ColorSequence.new(T.bg or Color3.fromRGB(12, 12, 12), T.bg2 or Color3.fromRGB(18, 18, 18))
+    CardGradient.Color = ColorSequence.new(T.bg or Color3.fromRGB(7, 18, 13), T.bg2 or Color3.fromRGB(12, 33, 23))
     CardGradient.Rotation = 90
     CardGradient.Parent = Card
 
     local CardStroke = Instance.new("UIStroke", Card)
-    CardStroke.Color = T.accent or Color3.fromRGB(255, 165, 0)
+    CardStroke.Color = T.accent or Color3.fromRGB(190, 40, 53)
     CardStroke.Thickness = 1.4
     CardStroke.Transparency = 0.25
 
     local CardGlow = Instance.new("UIStroke", Card)
-    CardGlow.Color = T.glow or T.accent or Color3.fromRGB(255, 205, 80)
+    CardGlow.Color = T.glow or T.accent or Color3.fromRGB(246, 201, 107)
     CardGlow.Thickness = 5
     CardGlow.Transparency = 0.9
 
     -- Top bar strip
     local TopStrip = Instance.new("Frame")
     TopStrip.Size = UDim2.new(1, 0, 0, 52)
-    TopStrip.BackgroundColor3 = T.topbar or T.bg2 or Color3.fromRGB(16, 16, 16)
+    TopStrip.BackgroundColor3 = T.topbar or T.bg2 or Color3.fromRGB(9, 25, 17)
     TopStrip.BorderSizePixel = 0
     TopStrip.Parent = Card
 
     local TopLine = Instance.new("Frame")
-    TopLine.Size = UDim2.new(1, 0, 0, 1)
-    TopLine.Position = UDim2.new(0, 0, 1, -1)
-    TopLine.BackgroundColor3 = T.divider or Color3.fromRGB(70, 55, 25)
-    TopLine.BackgroundTransparency = 0.4
+    TopLine.Size = UDim2.new(1, -28, 0, 2)
+    TopLine.AnchorPoint = Vector2.new(0.5, 1)
+    TopLine.Position = UDim2.new(0.5, 0, 1, 0)
+    TopLine.BackgroundColor3 = T.accent or Color3.fromRGB(190, 40, 53)
+    TopLine.BackgroundTransparency = 0.15
     TopLine.BorderSizePixel = 0
     TopLine.Parent = TopStrip
+    local TopLineGradient = Instance.new("UIGradient")
+    TopLineGradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, T.accent or Color3.fromRGB(190, 40, 53)),
+        ColorSequenceKeypoint.new(0.42, T.glow or Color3.fromRGB(246, 201, 107)),
+        ColorSequenceKeypoint.new(0.72, T.accent or Color3.fromRGB(190, 40, 53)),
+        ColorSequenceKeypoint.new(1, T.success or Color3.fromRGB(93, 201, 138)),
+    })
+    TopLineGradient.Parent = TopLine
 
+    -- Bauble ornament: same 12px glass + gold cap + shine as the main top bar
     local AccentDot = Instance.new("Frame")
-    AccentDot.Size = UDim2.fromOffset(9, 9)
-    AccentDot.Position = UDim2.fromOffset(18, 22)
-    AccentDot.BackgroundColor3 = T.accent or Color3.fromRGB(255, 165, 0)
+    AccentDot.Size = UDim2.fromOffset(12, 12)
+    AccentDot.AnchorPoint = Vector2.new(0.5, 0.5)
+    AccentDot.Position = UDim2.fromOffset(23, 26)
+    AccentDot.BackgroundColor3 = T.accent or Color3.fromRGB(190, 40, 53)
     AccentDot.BorderSizePixel = 0
     AccentDot.Parent = TopStrip
     Instance.new("UICorner", AccentDot).CornerRadius = UDim.new(1, 0)
+    local AccentStroke = Instance.new("UIStroke")
+    AccentStroke.Color = T.glow or Color3.fromRGB(246, 201, 107)
+    AccentStroke.Thickness = 1
+    AccentStroke.Transparency = 0.15
+    AccentStroke.Parent = AccentDot
+    local AccentGlow = Instance.new("UIStroke")
+    AccentGlow.Color = T.glow or Color3.fromRGB(246, 201, 107)
+    AccentGlow.Thickness = 2
+    AccentGlow.Transparency = 0.55
+    AccentGlow.Parent = AccentDot
+    local AccentCap = Instance.new("Frame")
+    AccentCap.Name = "Cap"
+    AccentCap.Size = UDim2.fromOffset(4, 3)
+    AccentCap.AnchorPoint = Vector2.new(0.5, 1)
+    AccentCap.Position = UDim2.new(0.5, 0, 0, 1)
+    AccentCap.BackgroundColor3 = T.glow or Color3.fromRGB(246, 201, 107)
+    AccentCap.BorderSizePixel = 0
+    AccentCap.ZIndex = 2
+    AccentCap.Parent = AccentDot
+    Instance.new("UICorner", AccentCap).CornerRadius = UDim.new(1, 0)
+    local AccentShine = Instance.new("Frame")
+    AccentShine.Name = "Shine"
+    AccentShine.Size = UDim2.fromOffset(2, 2)
+    AccentShine.Position = UDim2.fromOffset(2, 3)
+    AccentShine.BackgroundColor3 = T.text or Color3.fromRGB(247, 251, 248)
+    AccentShine.BackgroundTransparency = 0.3
+    AccentShine.BorderSizePixel = 0
+    AccentShine.ZIndex = 2
+    AccentShine.Parent = AccentDot
+    Instance.new("UICorner", AccentShine).CornerRadius = UDim.new(1, 0)
 
     -- Title
     local Title = Instance.new("TextLabel")
@@ -127,7 +168,7 @@ return function(config, opts)
     Title.Position = UDim2.fromOffset(36, 10)
     Title.BackgroundTransparency = 1
     Title.Text = config.Window and config.Window.Title or "LyraHub"
-    Title.TextColor3 = T.text or Color3.fromRGB(255, 255, 255)
+    Title.TextColor3 = T.text or Color3.fromRGB(247, 251, 248)
     Title.Font = Enum.Font.GothamBold
     Title.TextSize = 14
     Title.TextXAlignment = Enum.TextXAlignment.Left
@@ -137,8 +178,8 @@ return function(config, opts)
     Subtitle.Size = UDim2.new(1, -70, 0, 12)
     Subtitle.Position = UDim2.fromOffset(36, 28)
     Subtitle.BackgroundTransparency = 1
-    Subtitle.Text = "ACCESS GATE"
-    Subtitle.TextColor3 = T.faint or Color3.fromRGB(138, 138, 138)
+    Subtitle.Text = "ACCESS GATE · CHRISTMAS"
+    Subtitle.TextColor3 = T.faint or Color3.fromRGB(127, 153, 137)
     Subtitle.Font = Enum.Font.GothamBold
     Subtitle.TextSize = 8
     Subtitle.TextXAlignment = Enum.TextXAlignment.Left
@@ -150,7 +191,7 @@ return function(config, opts)
     Heading.Position = UDim2.fromOffset(26, 68)
     Heading.BackgroundTransparency = 1
     Heading.Text = "Enter your access password"
-    Heading.TextColor3 = T.text or Color3.fromRGB(255, 255, 255)
+    Heading.TextColor3 = T.text or Color3.fromRGB(247, 251, 248)
     Heading.Font = Enum.Font.GothamBold
     Heading.TextSize = 13
     Heading.TextXAlignment = Enum.TextXAlignment.Left
@@ -161,7 +202,7 @@ return function(config, opts)
     Hint.Position = UDim2.fromOffset(26, 90)
     Hint.BackgroundTransparency = 1
     Hint.Text = "This build is protected. Enter the password to continue."
-    Hint.TextColor3 = T.dim or Color3.fromRGB(190, 190, 190)
+    Hint.TextColor3 = T.dim or Color3.fromRGB(183, 202, 190)
     Hint.Font = Enum.Font.Gotham
     Hint.TextSize = 10
     Hint.TextXAlignment = Enum.TextXAlignment.Left
@@ -172,10 +213,10 @@ return function(config, opts)
     local InputBox = Instance.new("TextBox")
     InputBox.Size = UDim2.new(1, -52, 0, 36)
     InputBox.Position = UDim2.fromOffset(26, 114)
-    InputBox.BackgroundColor3 = T.panel2 or Color3.fromRGB(32, 30, 26)
-    InputBox.TextColor3 = T.text or Color3.fromRGB(255, 255, 255)
+    InputBox.BackgroundColor3 = T.panel2 or Color3.fromRGB(20, 50, 36)
+    InputBox.TextColor3 = T.text or Color3.fromRGB(247, 251, 248)
     InputBox.PlaceholderText = "Password"
-    InputBox.PlaceholderColor3 = T.faint or Color3.fromRGB(138, 138, 138)
+    InputBox.PlaceholderColor3 = T.dim or Color3.fromRGB(183, 202, 190)
     InputBox.Text = ""
     InputBox.Font = Enum.Font.Gotham
     InputBox.TextSize = 12
@@ -185,7 +226,7 @@ return function(config, opts)
     InputBox.Parent = Card
     Instance.new("UICorner", InputBox).CornerRadius = UDim.new(0, 8)
     local InputStroke = Instance.new("UIStroke", InputBox)
-    InputStroke.Color = T.divider or Color3.fromRGB(70, 55, 25)
+    InputStroke.Color = T.divider or Color3.fromRGB(47, 83, 64)
     InputStroke.Thickness = 1
     InputStroke.Transparency = 0.35
     local InputPad = Instance.new("UIPadding", InputBox)
@@ -219,7 +260,7 @@ return function(config, opts)
     StatusLbl.Position = UDim2.fromOffset(26, 156)
     StatusLbl.BackgroundTransparency = 1
     StatusLbl.Text = ""
-    StatusLbl.TextColor3 = T.danger or Color3.fromRGB(210, 95, 55)
+    StatusLbl.TextColor3 = T.danger or Color3.fromRGB(232, 96, 96)
     StatusLbl.Font = Enum.Font.Gotham
     StatusLbl.TextSize = 10
     StatusLbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -229,8 +270,8 @@ return function(config, opts)
     local EnterBtn = Instance.new("TextButton")
     EnterBtn.Size = UDim2.new(1, -52, 0, 38)
     EnterBtn.Position = UDim2.fromOffset(26, 176)
-    EnterBtn.BackgroundColor3 = T.accent or Color3.fromRGB(255, 165, 0)
-    EnterBtn.TextColor3 = T.bg or Color3.fromRGB(12, 12, 12)
+    EnterBtn.BackgroundColor3 = T.accent or Color3.fromRGB(190, 40, 53)
+    EnterBtn.TextColor3 = T.text or Color3.fromRGB(247, 251, 248)
     EnterBtn.Font = Enum.Font.GothamBold
     EnterBtn.TextSize = 12
     EnterBtn.Text = "Enter"
@@ -239,7 +280,7 @@ return function(config, opts)
     EnterBtn.Parent = Card
     Instance.new("UICorner", EnterBtn).CornerRadius = UDim.new(0, 8)
     local EnterStroke = Instance.new("UIStroke", EnterBtn)
-    EnterStroke.Color = T.accent or Color3.fromRGB(255, 165, 0)
+    EnterStroke.Color = T.accent or Color3.fromRGB(190, 40, 53)
     EnterStroke.Thickness = 1
     EnterStroke.Transparency = 0.45
 
@@ -247,8 +288,8 @@ return function(config, opts)
     local DiscordBtn = Instance.new("TextButton")
     DiscordBtn.Size = UDim2.new(0.5, -30, 0, 32)
     DiscordBtn.Position = UDim2.fromOffset(26, 228)
-    DiscordBtn.BackgroundColor3 = T.panel2 or Color3.fromRGB(32, 30, 26)
-    DiscordBtn.TextColor3 = T.text or Color3.fromRGB(255, 255, 255)
+    DiscordBtn.BackgroundColor3 = T.panel2 or Color3.fromRGB(20, 50, 36)
+    DiscordBtn.TextColor3 = T.text or Color3.fromRGB(247, 251, 248)
     DiscordBtn.Font = Enum.Font.GothamBold
     DiscordBtn.TextSize = 11
     DiscordBtn.Text = "DM Ahzencal"
@@ -257,7 +298,7 @@ return function(config, opts)
     DiscordBtn.Parent = Card
     Instance.new("UICorner", DiscordBtn).CornerRadius = UDim.new(0, 8)
     local DiscordStroke = Instance.new("UIStroke", DiscordBtn)
-    DiscordStroke.Color = T.divider or Color3.fromRGB(70, 55, 25)
+    DiscordStroke.Color = T.divider or Color3.fromRGB(47, 83, 64)
     DiscordStroke.Thickness = 1
     DiscordStroke.Transparency = 0.45
 
@@ -265,8 +306,8 @@ return function(config, opts)
     local SaweriaBtn = Instance.new("TextButton")
     SaweriaBtn.Size = UDim2.new(0.5, -30, 0, 32)
     SaweriaBtn.Position = UDim2.new(0.5, 4, 0, 228)
-    SaweriaBtn.BackgroundColor3 = T.panel2 or Color3.fromRGB(32, 30, 26)
-    SaweriaBtn.TextColor3 = T.accent2 or Color3.fromRGB(255, 190, 90)
+    SaweriaBtn.BackgroundColor3 = T.panel2 or Color3.fromRGB(20, 50, 36)
+    SaweriaBtn.TextColor3 = T.accent2 or Color3.fromRGB(243, 139, 137)
     SaweriaBtn.Font = Enum.Font.GothamBold
     SaweriaBtn.TextSize = 11
     SaweriaBtn.Text = "Saweria"
@@ -275,7 +316,7 @@ return function(config, opts)
     SaweriaBtn.Parent = Card
     Instance.new("UICorner", SaweriaBtn).CornerRadius = UDim.new(0, 8)
     local SaweriaStroke = Instance.new("UIStroke", SaweriaBtn)
-    SaweriaStroke.Color = T.divider or Color3.fromRGB(70, 55, 25)
+    SaweriaStroke.Color = T.divider or Color3.fromRGB(47, 83, 64)
     SaweriaStroke.Thickness = 1
     SaweriaStroke.Transparency = 0.45
 
@@ -285,7 +326,7 @@ return function(config, opts)
     Footer.Position = UDim2.new(0, 0, 1, -30)
     Footer.BackgroundTransparency = 1
     Footer.Text = "LyraHub est. 2026 • by Ahzencal"
-    Footer.TextColor3 = T.faint or Color3.fromRGB(138, 138, 138)
+    Footer.TextColor3 = T.faint or Color3.fromRGB(127, 153, 137)
     Footer.Font = Enum.Font.Gotham
     Footer.TextSize = 9
     Footer.Parent = Card
@@ -315,14 +356,22 @@ return function(config, opts)
     TopStrip.BackgroundTransparency = 1
     TopLine.BackgroundTransparency = 1
     AccentDot.BackgroundTransparency = 1
+    AccentStroke.Transparency = 1
+    AccentGlow.Transparency = 1
+    AccentCap.BackgroundTransparency = 1
+    AccentShine.BackgroundTransparency = 1
 
     local fadeIn = TweenInfo.new(0.4, Enum.EasingStyle.Quart)
     TweenService:Create(Card, fadeIn, { BackgroundTransparency = 0 }):Play()
     TweenService:Create(CardStroke, fadeIn, { Transparency = 0.25 }):Play()
     TweenService:Create(CardGlow, fadeIn, { Transparency = 0.9 }):Play()
     TweenService:Create(TopStrip, fadeIn, { BackgroundTransparency = 0 }):Play()
-    TweenService:Create(TopLine, fadeIn, { BackgroundTransparency = 0.4 }):Play()
+    TweenService:Create(TopLine, fadeIn, { BackgroundTransparency = 0.15 }):Play()
     TweenService:Create(AccentDot, fadeIn, { BackgroundTransparency = 0 }):Play()
+    TweenService:Create(AccentStroke, fadeIn, { Transparency = 0.15 }):Play()
+    TweenService:Create(AccentGlow, fadeIn, { Transparency = 0.55 }):Play()
+    TweenService:Create(AccentCap, fadeIn, { BackgroundTransparency = 0 }):Play()
+    TweenService:Create(AccentShine, fadeIn, { BackgroundTransparency = 0.3 }):Play()
     task.wait(0.15)
     TweenService:Create(Title, fadeIn, { TextTransparency = 0 }):Play()
     TweenService:Create(Subtitle, fadeIn, { TextTransparency = 0 }):Play()
@@ -369,9 +418,10 @@ return function(config, opts)
         if input == REAL_PASS then
             authenticated = true
             StatusLbl.Text = ""
-            EnterBtn.Text = "✓"
-            EnterBtn.BackgroundColor3 = T.success or Color3.fromRGB(255, 205, 80)
-            EnterBtn.TextColor3 = T.bg or Color3.fromRGB(12, 12, 12)
+            EnterBtn.Text = "Unlocked"
+            EnterBtn.BackgroundColor3 = T.success or Color3.fromRGB(93, 201, 138)
+            EnterBtn.TextColor3 = T.bg or Color3.fromRGB(7, 18, 13)
+            EnterStroke.Color = T.success or Color3.fromRGB(93, 201, 138)
             -- Fade out
             task.wait(0.3)
             local fadeOut = TweenInfo.new(0.35, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
@@ -382,6 +432,10 @@ return function(config, opts)
             TweenService:Create(TopStrip, fadeOut, { BackgroundTransparency = 1 }):Play()
             TweenService:Create(TopLine, fadeOut, { BackgroundTransparency = 1 }):Play()
             TweenService:Create(AccentDot, fadeOut, { BackgroundTransparency = 1 }):Play()
+            TweenService:Create(AccentStroke, fadeOut, { Transparency = 1 }):Play()
+            TweenService:Create(AccentGlow, fadeOut, { Transparency = 1 }):Play()
+            TweenService:Create(AccentCap, fadeOut, { BackgroundTransparency = 1 }):Play()
+            TweenService:Create(AccentShine, fadeOut, { BackgroundTransparency = 1 }):Play()
             TweenService:Create(Title, fadeOut, { TextTransparency = 1 }):Play()
             TweenService:Create(Subtitle, fadeOut, { TextTransparency = 1 }):Play()
             TweenService:Create(Heading, fadeOut, { TextTransparency = 1 }):Play()
@@ -400,7 +454,7 @@ return function(config, opts)
             GateGui:Destroy()
         else
             StatusLbl.Text = "Invalid password"
-            StatusLbl.TextColor3 = T.danger or Color3.fromRGB(210, 95, 55)
+            StatusLbl.TextColor3 = T.danger or Color3.fromRGB(232, 96, 96)
             -- Shake animation
             local orig = Card.Position
             for i = 1, 3 do

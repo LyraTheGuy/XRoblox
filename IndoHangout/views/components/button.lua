@@ -78,8 +78,11 @@ return function(theme, shared)
         function view.SetColor(color)
             color = color or theme.panel2
             baseColor = color
-            hoverColor = color:Lerp(Color3.new(1, 1, 1), 0.15)
+            hoverColor = color:Lerp(Color3.new(1, 1, 1), 0.12)
             shared.tween(button, { BackgroundColor3 = color }, 0.15)
+        end
+        function view.SetTextColor(color)
+            button.TextColor3 = color or theme.text
         end
         return view
     end

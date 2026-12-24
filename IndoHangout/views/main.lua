@@ -115,15 +115,9 @@ return function(config, components)
     shared.corner(topbar, UDim.new(0, 14))
     view.TopBar = topbar
 
-    local logo = Instance.new("Frame")
-    logo.Size = UDim2.fromOffset(9, 9)
-    logo.Position = UDim2.fromOffset(18, 22)
-    logo.BackgroundColor3 = theme.accent
-    logo.BorderSizePixel = 0
-    logo.ZIndex = 4
-    logo.Parent = topbar
-    shared.corner(logo, UDim.new(1, 0))
-    shared.glow(logo, theme.glow, 2, 0.45)
+    local logo = shared.ornament(topbar, {
+        Size = 12, Position = UDim2.fromOffset(23, 26), ZIndex = 4,
+    })
 
     local title = Instance.new("TextLabel")
     title.Size = UDim2.fromOffset(240, 18)
@@ -132,7 +126,7 @@ return function(config, components)
     title.Text = win.Title
     title.TextColor3 = theme.text
     title.Font = Enum.Font.GothamBold
-    title.TextSize = 15
+    title.TextSize = 14
     title.TextXAlignment = Enum.TextXAlignment.Left
     title.ZIndex = 2
     title.Parent = topbar
@@ -172,7 +166,7 @@ return function(config, components)
     -- winter makeover): deep panel mixed with the theme's danger colour.
     closeBtn.BackgroundColor3 = theme.danger:Lerp(theme.panel, 0.78)
     closeBtn.Text = "✕"
-    closeBtn.TextColor3 = theme.danger
+    closeBtn.TextColor3 = theme.danger:Lerp(theme.text, 0.55)
     closeBtn.Font = Enum.Font.GothamBold
     closeBtn.TextSize = 12
     closeBtn.AutoButtonColor = false
@@ -195,14 +189,10 @@ return function(config, components)
     dragHit.Parent = main
     view.DragHit = dragHit
 
-    local divider = Instance.new("Frame")
-    divider.Size = UDim2.new(1, 0, 0, 1)
-    divider.Position = UDim2.fromOffset(0, 51)
-    divider.BackgroundColor3 = theme.divider
-    divider.BackgroundTransparency = 0.4
-    divider.BorderSizePixel = 0
-    divider.ZIndex = 1
-    divider.Parent = main
+    shared.festiveBand(main, {
+        Size = UDim2.new(1, -28, 0, 2), AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.new(0.5, 0, 0, 51), ZIndex = 3,
+    })
 
     --------------------------------------------------------------------
     -- SIDEBAR
@@ -249,7 +239,7 @@ return function(config, components)
     chip.Parent = sidebar
     shared.corner(chip, UDim.new(1, 0))
     label({
-        Parent = chip, Text = tostring(config.Build or "v1.0.0") .. " · modular",
+        Parent = chip, Text = tostring(config.Build or "v1.0.0") .. " · Christmas",
         Size = UDim2.new(1, 0, 1, 0), TextSize = 8, Color = theme.faint,
         TextXAlignment = Enum.TextXAlignment.Center,
     })
@@ -506,7 +496,7 @@ return function(config, components)
         local handle = button({
             Parent = row, Size = UDim2.new(1, -8, 0, 30), Position = UDim2.fromOffset(4, 5),
             Text = labelText or "Button", TextSize = 11, Color = theme.accent,
-            TextColor = theme.bg, HoverColor = theme.accent2,
+            TextColor = theme.text, HoverColor = theme.accent:Lerp(Color3.new(1, 1, 1), 0.12),
             CornerRadius = UDim.new(0, 8), ZIndex = 3, Glow = false,
         })
         handle.Instance.MouseButton1Click:Connect(function()
@@ -618,7 +608,7 @@ return function(config, components)
                 })
             end
             aboutLabel("IndoHangout", 22, theme.accentGlow, true)
-            aboutLabel("Automation tools for IndoHangout — Version " .. tostring(config.Build or "v1.0.0"), 11, theme.dim)
+            aboutLabel("Automation tools for IndoHangout — Christmas Edition · Version " .. tostring(config.Build or "v1.0.0"), 11, theme.dim)
             local function aboutSep()
                 local sep = Instance.new("Frame")
                 sep.Size = UDim2.new(1, 0, 0, 1)
@@ -649,7 +639,7 @@ return function(config, components)
                 copyBtn.AnchorPoint = Vector2.new(1, 0.5)
                 copyBtn.Position = UDim2.new(1, -6, 0.5, 0)
                 copyBtn.BackgroundColor3 = theme.accent
-                copyBtn.TextColor3 = theme.bg
+                copyBtn.TextColor3 = theme.text
                 copyBtn.Font = Enum.Font.GothamBold
                 copyBtn.TextSize = 11
                 copyBtn.Text = "Copy"
@@ -666,8 +656,14 @@ return function(config, components)
                         end
                     end)
                     copyBtn.Text = "Copied!"
+                    copyBtn.BackgroundColor3 = theme.success
+                    copyBtn.TextColor3 = theme.bg
                     task.delay(1.5, function()
-                        if copyBtn and copyBtn.Parent then copyBtn.Text = "Copy" end
+                        if copyBtn and copyBtn.Parent then
+                            copyBtn.Text = "Copy"
+                            copyBtn.BackgroundColor3 = theme.accent
+                            copyBtn.TextColor3 = theme.text
+                        end
                     end)
                 end)
             end
@@ -858,6 +854,13 @@ return function(config, components)
 
     minBtn.MouseButton1Click:Connect(function() setMinimized(true) end)
     expandBtn.MouseButton1Click:Connect(function() setMinimized(false) end)
+
+    --------------------------------------------------------------------
+    -- UNLOAD CARD (shared helper from the LyraHub UI kit)
+    --------------------------------------------------------------------
+    view.PlayUnload = function()
+        if components.unload then components.unload(config, theme) end
+    end
 
     --------------------------------------------------------------------
     -- TEARDOWN

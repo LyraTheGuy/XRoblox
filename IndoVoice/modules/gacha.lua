@@ -35,13 +35,11 @@ return function(ctx)
     local function updateGachaStopUI()
         for rarity, btn in pairs(gui.Gacha.StopButtons) do
             if gachaStopRarities[rarity] then
-                btn.BackgroundColor3 = THEME.success
+                ctx.setBtnTone(btn, "success")
                 btn.BackgroundTransparency = 0.2
-                btn.TextColor3 = Color3.new(1, 1, 1)
             else
-                btn.BackgroundColor3 = THEME.panel2
+                ctx.setBtnTone(btn, "panel")
                 btn.BackgroundTransparency = 0.6
-                btn.TextColor3 = THEME.dim
             end
         end
     end
@@ -198,7 +196,7 @@ return function(ctx)
                 log("AutoGacha: STOPPED - obtained " .. lastPetName .. " (" .. lastRarity .. ") after " .. autoGachaRolls .. " rolls!", rarityColor(lastRarity))
                 ctx.autoGachaEnabled = false
                 gui.Gacha.ToggleBtn.Text = "Auto Gacha: OFF"
-                gui.Gacha.ToggleBtn.BackgroundColor3 = THEME.accent
+                ctx.setBtnTone(gui.Gacha.ToggleBtn, "accent")
 
                 sendWebhookRaw({
                     embeds = {{
@@ -235,11 +233,11 @@ return function(ctx)
         ctx.autoGachaEnabled = on
         if on then
             gui.Gacha.ToggleBtn.Text = "Auto Gacha: ON"
-            gui.Gacha.ToggleBtn.BackgroundColor3 = THEME.success
+            ctx.setBtnTone(gui.Gacha.ToggleBtn, "success")
             task.spawn(autoGachaLoop)
         else
             gui.Gacha.ToggleBtn.Text = "Auto Gacha: OFF"
-            gui.Gacha.ToggleBtn.BackgroundColor3 = THEME.accent
+            ctx.setBtnTone(gui.Gacha.ToggleBtn, "accent")
             gui.Gacha.Status.Text = "Status: Stopped | Rolls: " .. autoGachaRolls
             gui.Gacha.Status.TextColor3 = THEME.dim
         end

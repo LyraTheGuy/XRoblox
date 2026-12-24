@@ -1453,6 +1453,7 @@ return function(gui, config)
         end
         table.clear(ctx.connections)
 
+        pcall(function() if gui.PlayUnload then gui.PlayUnload() end end)
         pcall(function() gui.Destroy() end)
 
         _G.MAKEANEWFRUIT_RUNNING = nil

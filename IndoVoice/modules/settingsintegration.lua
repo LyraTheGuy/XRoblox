@@ -92,7 +92,7 @@ return function(ctx)
 
         -- General: hotkeys + theme
         data.hideKey = keyName(ctx.HIDE_KEY)
-        data.theme = ctx.activeThemeVariant or "Frost"
+        data.theme = ctx.activeThemeVariant or "Santa"
 
         -- Auto Clicker
         data.clicker = {
@@ -377,7 +377,7 @@ return function(ctx)
                 run(function()
                     ctx.webhookEnabled = w.enabled and true or false
                     ctx.gui.Settings.WebhookToggleBtn.Text = ctx.webhookEnabled and "Webhook: ON" or "Webhook: OFF"
-                    ctx.gui.Settings.WebhookToggleBtn.BackgroundColor3 = ctx.webhookEnabled and THEME.success or THEME.panel2
+                    ctx.setBtnTone(ctx.gui.Settings.WebhookToggleBtn, ctx.webhookEnabled and "success" or "panel")
                 end)
             end
             if w.logSells ~= nil then
@@ -459,9 +459,11 @@ return function(ctx)
                 if name == autoLoad then marks = marks .. " [auto]" end
                 row.Text = name .. marks
             end
-            row.BackgroundColor3 = (name == autoLoad) and THEME.success or ((name == active) and THEME.accentDark or THEME.panel2)
+            local isAuto = name == autoLoad
+            local isActive = name == active
+            row.BackgroundColor3 = isAuto and THEME.success or (isActive and THEME.accentDark or THEME.panel2)
             row.BackgroundTransparency = 0.25
-            row.TextColor3 = (name == active) and THEME.text or THEME.dim
+            row.TextColor3 = isAuto and THEME.bg or (isActive and THEME.text or THEME.dim)
             row.Font = Enum.Font.GothamBold
             row.TextSize = 10
             row.TextXAlignment = Enum.TextXAlignment.Left

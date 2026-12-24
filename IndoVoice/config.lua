@@ -2,60 +2,60 @@
 -- Config table only (NOT a function wrapper)
 
 -- ============================================================================
--- WINTER THEME PALETTE (centralized)
+-- CHRISTMAS THEME PALETTE (centralized)
 -- ============================================================================
--- LockedInFishing Halloween look: charcoal surfaces, warm orange accents and
--- gold highlights. Every UI file must read colors from
--- config.Theme (never hardcode them in gui.lua / core.lua / modules).
+-- Santa: deep evergreen surfaces, cranberry red accents, warm gold trims and
+-- snow-white text. Every UI file must read colors from config.Theme (never
+-- hardcode them in gui.lua / core.lua / modules).
 --
 -- The variant tables below are the single source of truth for the palette.
 -- `Theme` is the active palette the whole UI reads; `ThemeVariants` holds the
--- alternatives the Settings theme buttons switch between.
+-- two Christmas variants the Settings theme buttons switch between.
 -- ============================================================================
-local WINTER_FROST = {
-    Background = Color3.fromRGB(12, 12, 12),   -- charcoal black
-    Secondary  = Color3.fromRGB(18, 18, 18),   -- raised charcoal
-    Panel      = Color3.fromRGB(20, 20, 20),   -- flat panel
-    Surface    = Color3.fromRGB(32, 30, 26),   -- warm card surface
-    Sidebar    = Color3.fromRGB(10, 10, 10),
-    Topbar     = Color3.fromRGB(16, 16, 16),
-    Accent     = Color3.fromRGB(255, 165, 0),   -- pumpkin orange
-    AccentSoft = Color3.fromRGB(255, 190, 90),
-    AccentDark = Color3.fromRGB(70, 55, 25),
-    Snow       = Color3.fromRGB(255, 205, 80),  -- warm gold accent
-    Ice        = Color3.fromRGB(255, 205, 80),  -- success / ON state
-    Frost      = Color3.fromRGB(255, 165, 0),   -- warn / waiting
-    Danger     = Color3.fromRGB(210, 95, 55),   -- errors and close
-    Text       = Color3.fromRGB(255, 255, 255),
-    SubText    = Color3.fromRGB(190, 190, 190),
-    Faint      = Color3.fromRGB(138, 138, 138),
-    Border     = Color3.fromRGB(70, 55, 25),
-    Bone       = Color3.fromRGB(255, 205, 80),
-    Beam       = Color3.fromRGB(255, 205, 80),
+local SANTA = {
+    Background = Color3.fromRGB(7, 18, 13),     -- deep evergreen
+    Secondary  = Color3.fromRGB(12, 33, 23),    -- raised pine
+    Panel      = Color3.fromRGB(14, 38, 27),    -- card / panel surface
+    Surface    = Color3.fromRGB(20, 50, 36),    -- raised card surface
+    Sidebar    = Color3.fromRGB(5, 13, 9),      -- darkest pine
+    Topbar     = Color3.fromRGB(9, 25, 17),     -- title bar
+    Accent     = Color3.fromRGB(190, 40, 53),   -- cranberry red
+    AccentSoft = Color3.fromRGB(243, 139, 137), -- holly-berry highlight
+    AccentDark = Color3.fromRGB(70, 22, 27),    -- deep cranberry
+    Snow       = Color3.fromRGB(246, 201, 107), -- warm gold accent
+    Ice        = Color3.fromRGB(93, 201, 138),  -- holly green (success / ON)
+    Frost      = Color3.fromRGB(246, 201, 107), -- warm gold (warn / waiting)
+    Danger     = Color3.fromRGB(232, 96, 96),   -- soft red (errors and close)
+    Text       = Color3.fromRGB(247, 251, 248), -- snow white
+    SubText    = Color3.fromRGB(183, 202, 190), -- frosted sage
+    Faint      = Color3.fromRGB(127, 153, 137), -- muted pine
+    Border     = Color3.fromRGB(47, 83, 64),    -- pine edge
+    Bone       = Color3.fromRGB(120, 86, 28),   -- bronze-gold (TP buttons)
+    Beam       = Color3.fromRGB(246, 201, 107), -- warm gold
 }
 
--- Brighter "Snow" variant used by the alternate theme button (same winter
--- palette: steel-blue surfaces with brighter ice accents).
-local WINTER_SNOW = {
-    Background = Color3.fromRGB(10, 13, 10),
-    Secondary  = Color3.fromRGB(14, 18, 14),
-    Panel      = Color3.fromRGB(18, 23, 18),
-    Surface    = Color3.fromRGB(26, 33, 25),
-    Sidebar    = Color3.fromRGB(7, 10, 7),
-    Topbar     = Color3.fromRGB(12, 16, 12),
-    Accent     = Color3.fromRGB(116, 219, 108),
-    AccentSoft = Color3.fromRGB(170, 245, 152),
-    AccentDark = Color3.fromRGB(40, 54, 38),
-    Snow       = Color3.fromRGB(170, 245, 152),
-    Ice        = Color3.fromRGB(116, 219, 108),
-    Frost      = Color3.fromRGB(240, 190, 90),
+-- Holly variant for the alternate theme button: the same evergreen base with
+-- holly-green accents and warm gold highlights for a second Christmas look.
+local HOLLY = {
+    Background = Color3.fromRGB(7, 20, 13),
+    Secondary  = Color3.fromRGB(11, 35, 22),
+    Panel      = Color3.fromRGB(13, 41, 26),
+    Surface    = Color3.fromRGB(18, 54, 35),
+    Sidebar    = Color3.fromRGB(5, 14, 9),
+    Topbar     = Color3.fromRGB(8, 27, 17),
+    Accent     = Color3.fromRGB(40, 122, 77),   -- holly green
+    AccentSoft = Color3.fromRGB(126, 217, 164), -- holly highlight
+    AccentDark = Color3.fromRGB(24, 73, 46),
+    Snow       = Color3.fromRGB(246, 201, 107), -- warm gold accent
+    Ice        = Color3.fromRGB(93, 201, 138),  -- success / ON
+    Frost      = Color3.fromRGB(246, 201, 107), -- warn / waiting
     Danger     = Color3.fromRGB(232, 96, 96),
-    Text       = Color3.fromRGB(255, 255, 255),
-    SubText    = Color3.fromRGB(190, 202, 188),
-    Faint      = Color3.fromRGB(120, 134, 118),
-    Border     = Color3.fromRGB(40, 54, 38),
-    Bone       = Color3.fromRGB(170, 245, 152),
-    Beam       = Color3.fromRGB(150, 245, 130),
+    Text       = Color3.fromRGB(247, 251, 248),
+    SubText    = Color3.fromRGB(183, 202, 190),
+    Faint      = Color3.fromRGB(127, 153, 137),
+    Border     = Color3.fromRGB(42, 88, 62),
+    Bone       = Color3.fromRGB(120, 86, 28),
+    Beam       = Color3.fromRGB(246, 201, 107),
 }
 
 -- Maps a palette variant to the flat key set the UI historically reads
@@ -123,11 +123,11 @@ return {
     Window = {
         Title = "LyraHub",
         Subtitle = "IndoVoice Automation",
-        Size = Vector2.new(680, 520), -- LockedInFishing-style layout
+        Size = Vector2.new(680, 520), -- wide hub layout
     },
 
     -- Version marker compared by the update-checker against the live raw config
-    Build = "Halloween Edition",
+    Build = "Christmas Edition",
 
     Clicker = {
         DefaultCPS = 20,
@@ -242,26 +242,27 @@ return {
     -- ========================================================================
     -- THEME
     -- ========================================================================
-    Theme = toTheme(WINTER_FROST),
+    Theme = toTheme(SANTA),
 
-    -- Theme buttons in Settings switch the live Theme between these variants.
-    -- "Dark"/"Ember" are legacy aliases so profiles saved before the winter
-    -- makeover still restore the matching palette.
+    -- Theme buttons in Settings switch between these Christmas variants.
+    -- Legacy keys (Frost / Snow / Dark / Ember) keep older saved profiles working.
     ThemeVariants = {
-        Frost = toTheme(WINTER_FROST),
-        Snow = toTheme(WINTER_SNOW),
-        Dark = toTheme(WINTER_FROST), -- legacy alias -> Frost
-        Ember = toTheme(WINTER_SNOW), -- legacy alias -> Snow
+        Santa = toTheme(SANTA),
+        Holly = toTheme(HOLLY),
+        Frost = toTheme(SANTA), -- legacy alias -> Santa
+        Dark = toTheme(SANTA),  -- legacy alias -> Santa
+        Snow = toTheme(HOLLY),  -- legacy alias -> Holly
+        Ember = toTheme(HOLLY), -- legacy alias -> Holly
     },
 
-    -- Snow/ice swatches used by the Players tab beam + ESP colour pickers.
+    -- Christmas swatches used by the Players tab beam + ESP colour pickers.
     ThemePresets = {
-        Color3.fromRGB(255, 255, 255),
-        Color3.fromRGB(255, 205, 80),
-        Color3.fromRGB(255, 165, 0),
-        Color3.fromRGB(255, 190, 90),
-        Color3.fromRGB(210, 95, 55),
-        Color3.fromRGB(70, 55, 25),
+        Color3.fromRGB(247, 251, 248), -- snow white
+        Color3.fromRGB(246, 201, 107), -- warm gold
+        Color3.fromRGB(190, 40, 53),   -- cranberry red
+        Color3.fromRGB(93, 201, 138),  -- holly green
+        Color3.fromRGB(243, 139, 137), -- holly-berry pink
+        Color3.fromRGB(47, 83, 64),    -- pine edge
     },
 
     AutoSell = {

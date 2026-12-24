@@ -125,16 +125,18 @@ return function(gui, config)
             gui.StatusLbl.TextColor3 = THEME.success
             gui.ToggleBtn.SetText("Stop [" .. keyName .. "]")
             gui.ToggleBtn.SetColor(THEME.danger)
+            if gui.ToggleBtn.SetTextColor then gui.ToggleBtn.SetTextColor(THEME.bg) end
         else
             gui.StatusLbl.Text = "Status: OFF"
-            gui.StatusLbl.TextColor3 = THEME.danger
+            gui.StatusLbl.TextColor3 = THEME.danger:Lerp(THEME.text, 0.55)
             gui.ToggleBtn.SetText("Start [" .. keyName .. "]")
             gui.ToggleBtn.SetColor(THEME.accent)
+            if gui.ToggleBtn.SetTextColor then gui.ToggleBtn.SetTextColor(THEME.text) end
         end
         gui.MethodLbl.Text = useVIM and "Mode: Silent" or "Mode: Fallback"
         gui.MethodLbl.TextColor3 = useVIM and THEME.success or THEME.warn
         gui.MiniStats.StatusVal.Text = ctx.clicking and "ON" or "OFF"
-        gui.MiniStats.StatusVal.TextColor3 = ctx.clicking and THEME.success or THEME.danger
+        gui.MiniStats.StatusVal.TextColor3 = ctx.clicking and THEME.success or THEME.danger:Lerp(THEME.text, 0.55)
         if ctx.mode == "fixed" then
             gui.PosLbl.Visible = true
             if ctx.fixedX and ctx.fixedY then
@@ -184,6 +186,7 @@ return function(gui, config)
     -- DESTROY
     -- ═══════════════════════════════════════════
     local function destroyAll()
+        if ctx.destroyed then return end
         ctx.destroyed = true
         ctx.clicking = false
 
@@ -195,6 +198,7 @@ return function(gui, config)
         if ctx.noclipConnection then pcall(function() ctx.noclipConnection:Disconnect() end) end
         if ctx.infJumpConnection then pcall(function() ctx.infJumpConnection:Disconnect() end) end
         for i = #ctx.connections, 1, -1 do pcall(function() ctx.connections[i]:Disconnect() end); table.remove(ctx.connections, i) end
+        pcall(function() if gui.PlayUnload then gui.PlayUnload() end end)
         pcall(function() gui.ScreenGui:Destroy() end)
     end
     ctx.destroyAll = destroyAll
